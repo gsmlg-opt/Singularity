@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Engineering stories</title>
+    <link>https://news.example.org/</link>
+    <item>
+      <title>Pipeline &amp; queues</title>
+      <description><![CDATA[<p>Two <em>queues</em></p>]]></description>
+      <link>https://NEWS.example.org/stories/queues#test</link>
+      <pubDate>Wed, 25 Nov 2026 16:45:12 +0800</pubDate>
+    </item>
+    <item><title>Missing URL</title></item>
+    <item><link>/stories/queues</link></item>
+    <item>
+      <title>External reference</title>
+      <guid>https://books.example.org/epub</guid>
+    </item>
+  </channel>
+</rss>

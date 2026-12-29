@@ -20,6 +20,7 @@ config :singularity, Styx,
     default: 5,
     collect: 1,
     book_import: 1,
+    web_content: [limit: 1, rate_limit: [allowed: 1, period: 3]],
     github_web: [limit: 1, rate_limit: [allowed: 1, period: 30]],
     github_api: [limit: 1, rate_limit: [allowed: 1, period: 2]],
     rfc_editor: [limit: 1, rate_limit: [allowed: 1, period: 60]]
@@ -36,6 +37,7 @@ config :singularity, Styx,
   ]
 
 config :singularity, :collectors, [
+  Singularity.Collectors.Rss,
   Singularity.Collectors.GithubTrending,
   Singularity.Collectors.GithubStars,
   Singularity.Collectors.IetfRfc

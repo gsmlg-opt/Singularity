@@ -70,6 +70,22 @@ defmodule SingularityWeb.SourceLive.Manual do
         <h1 class="text-2xl font-bold">{dgettext("source", "Manual")}</h1>
         <div class="flex flex-wrap items-center gap-2">
           <.dm_btn
+            id="add-document"
+            size="sm"
+            variant="outline"
+            navigate={~p"/source/manual/documents/new"}
+          >
+            {dgettext("source", "Add document")}
+          </.dm_btn>
+          <.dm_btn
+            id="add-bookmark"
+            size="sm"
+            variant="outline"
+            navigate={~p"/source/manual/bookmarks/new"}
+          >
+            {dgettext("source", "Add bookmark")}
+          </.dm_btn>
+          <.dm_btn
             id="import-books"
             variant="outline"
             size="sm"

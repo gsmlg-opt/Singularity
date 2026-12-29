@@ -237,6 +237,9 @@ defmodule Singularity.Knowledge do
     |> Enum.each(&Repo.insert_all(ItemChange, &1))
   end
 
+  defp keep_details!(%Item{kind: "article"} = item, _entry, now),
+    do: Singularity.Knowledge.Library.enqueue_article!(item, now)
+
   defp keep_details!(item, %Entry{details: nil}, now), do: maybe_enqueue_details!(item, now)
   defp keep_details!(item, %Entry{details: details}, now), do: apply_details!(item, details, now)
 
@@ -369,6 +372,7 @@ defmodule Singularity.Knowledge do
     )
   end
 
+  defp replace_on_conflict("article"), do: @replace_on_conflict
   defp replace_on_conflict(@project), do: @replace_on_conflict
   defp replace_on_conflict(_kind), do: @replace_on_conflict ++ @authoritative_fields
 
@@ -645,6 +649,16 @@ defmodule Singularity.Knowledge do
     |> Repo.all()
     |> Map.new(&{&1.external_id, &1})
   end
+
+  defdelegate document_upload_limit(), to: Singularity.Knowledge.Library
+  defdelegate document_extensions(), to: Singularity.Knowledge.Library
+  defdelegate upload_document(path, filename), to: Singularity.Knowledge.Library
+  defdelegate bookmark(url), to: Singularity.Knowledge.Library
+  defdelegate library_items(page), to: Singularity.Knowledge.Library
+  defdelegate library_item!(id), to: Singularity.Knowledge.Library
+  defdelegate download_document(id), to: Singularity.Knowledge.Library
+  defdelegate refresh_library_item(id), to: Singularity.Knowledge.Library
+  defdelegate subscribe_library_item(id), to: Singularity.Knowledge.Library
 
   defdelegate book_upload_limit(), to: Books
   defdelegate queue_book_import(location), to: Books

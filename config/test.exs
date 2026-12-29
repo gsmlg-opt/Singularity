@@ -25,7 +25,13 @@ config :singularity, Styx, testing: :manual
 config :singularity, :book_import_ssh_hosts, ["reader@books.example"]
 config :singularity, :book_import_ssh, Singularity.Test.FakeBookImportSSH
 
+config :singularity, :web_content_hosts, ["news.example.org"]
+
+config :singularity, Singularity.Knowledge.WebContent,
+  adapter: {HTTP.Test, Singularity.Knowledge.WebContent}
+
 config :singularity, :collectors, [
+  Singularity.Collectors.Rss,
   Singularity.Collectors.GithubTrending,
   Singularity.Collectors.GithubStars,
   Singularity.Collectors.IetfRfc,

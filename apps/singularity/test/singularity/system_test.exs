@@ -20,7 +20,8 @@ defmodule Singularity.SystemTest do
              "default",
              "github_api",
              "github_web",
-             "rfc_editor"
+             "rfc_editor",
+             "web_content"
            ]
 
     assert %{available: 1, executing: 0, retryable: 0} =

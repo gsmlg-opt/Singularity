@@ -49,13 +49,13 @@ msgstr[1] ""
 msgid "Actions"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:158
+#: lib/singularity_web/live/source_live/manual.ex:174
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:96
-#: lib/singularity_web/live/source_live/manual.ex:127
+#: lib/singularity_web/live/source_live/manual.ex:112
+#: lib/singularity_web/live/source_live/manual.ex:143
 #, elixir-autogen, elixir-format
 msgid "Add project"
 msgstr ""
@@ -76,7 +76,7 @@ msgstr ""
 msgid "Collect now"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:367
+#: lib/singularity_web/live/source_live/form.ex:385
 #, elixir-autogen, elixir-format
 msgid "Collection interval (minutes)"
 msgstr ""
@@ -170,9 +170,9 @@ msgstr ""
 msgid "Latest run"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:333
+#: lib/singularity_web/live/source_live/form.ex:345
 #: lib/singularity_web/live/source_live/index.ex:61
-#: lib/singularity_web/live/source_live/manual.ex:134
+#: lib/singularity_web/live/source_live/manual.ex:150
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
@@ -202,12 +202,12 @@ msgstr ""
 msgid "Recent runs"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:142
+#: lib/singularity_web/live/source_live/manual.ex:158
 #, elixir-autogen, elixir-format
 msgid "Repository address"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:373
+#: lib/singularity_web/live/source_live/form.ex:391
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
@@ -278,28 +278,28 @@ msgid "Range"
 msgstr ""
 
 #: lib/singularity_web/components/rfc_components.ex:48
-#: lib/singularity_web/live/source_live/manual.ex:121
+#: lib/singularity_web/live/source_live/manual.ex:137
 #, elixir-autogen, elixir-format
 msgid "Added"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:147
+#: lib/singularity_web/live/source_live/manual.ex:163
 #, elixir-autogen, elixir-format
 msgid "Any git address: https://host/path, git@host:path or owner/repo for GitHub. GitHub projects get their details fetched automatically."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:118
+#: lib/singularity_web/live/source_live/manual.ex:134
 #: lib/singularity_web/live/source_live/run_show.ex:149
 #, elixir-autogen, elixir-format
 msgid "Details"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:114
+#: lib/singularity_web/live/source_live/manual.ex:130
 #, elixir-autogen, elixir-format
 msgid "Host"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:115
+#: lib/singularity_web/live/source_live/manual.ex:131
 #, elixir-autogen, elixir-format
 msgid "Labels"
 msgstr ""
@@ -310,7 +310,7 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:106
+#: lib/singularity_web/live/source_live/manual.ex:122
 #, elixir-autogen, elixir-format
 msgid "Project"
 msgstr ""
@@ -397,32 +397,32 @@ msgstr ""
 msgid "View run"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:314
+#: lib/singularity_web/live/source_live/form.ex:326
 #, elixir-autogen, elixir-format
 msgid "Add a project manually"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:275
+#: lib/singularity_web/live/source_live/form.ex:287
 #, elixir-autogen, elixir-format
 msgid "Back to sources"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:284
+#: lib/singularity_web/live/source_live/form.ex:296
 #, elixir-autogen, elixir-format
 msgid "Choose another source type"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:207
+#: lib/singularity_web/live/source_live/form.ex:219
 #, elixir-autogen, elixir-format
 msgid "Collect items from this source into your knowledge base."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:208
+#: lib/singularity_web/live/source_live/form.ex:220
 #, elixir-autogen, elixir-format
 msgid "Configure the source in the next step"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:184
+#: lib/singularity_web/live/source_live/form.ex:186
 #, elixir-autogen, elixir-format
 msgid "Enter a GitHub username"
 msgstr ""
@@ -437,7 +437,7 @@ msgstr ""
 msgid "GitHub Trending"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:307
+#: lib/singularity_web/live/source_live/form.ex:319
 #, elixir-autogen, elixir-format
 msgid "Have a specific project in mind?"
 msgstr ""
@@ -447,49 +447,49 @@ msgstr ""
 msgid "IETF RFCs"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:198
+#: lib/singularity_web/live/source_live/form.ex:200
 #, elixir-autogen, elixir-format
 msgid "Set a name and collection interval"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:170
+#: lib/singularity_web/live/source_live/form.ex:172
 #, elixir-autogen, elixir-format
 msgid "Choose a time range and an optional language"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:180
+#: lib/singularity_web/live/source_live/form.ex:182
 #, elixir-autogen, elixir-format
 msgid "Follow the repositories a GitHub user stars as their collection changes."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:194
+#: lib/singularity_web/live/source_live/form.ex:196
 #, elixir-autogen, elixir-format
 msgid "Read full-text RFCs from the RFC Editor and track changes to each document."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:192
+#: lib/singularity_web/live/source_live/form.ex:194
 #, elixir-autogen, elixir-format
 msgid "Reference documents"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:289
+#: lib/singularity_web/live/source_live/form.ex:301
 #, elixir-autogen, elixir-format
 msgid "Select a source to start adding projects or reference documents to your knowledge base."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:164
-#: lib/singularity_web/live/source_live/form.ex:178
+#: lib/singularity_web/live/source_live/form.ex:166
+#: lib/singularity_web/live/source_live/form.ex:180
 #, elixir-autogen, elixir-format
 msgid "Software projects"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:166
+#: lib/singularity_web/live/source_live/form.ex:168
 #, elixir-autogen, elixir-format
 msgid "Track repositories on GitHub’s daily, weekly, or monthly trending charts."
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_form.ex:15
-#: lib/singularity_web/live/source_live/manual.ex:87
+#: lib/singularity_web/live/source_live/manual.ex:103
 #, elixir-autogen, elixir-format
 msgid "Add book"
 msgstr ""
@@ -499,17 +499,18 @@ msgstr ""
 msgid "Book uploaded."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:101
+#: lib/singularity_web/live/source_live/manual.ex:117
 #, elixir-autogen, elixir-format
 msgid "Manually added projects"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/manual.ex:103
+#: lib/singularity_web/live/source_live/manual.ex:119
 #, elixir-autogen, elixir-format
 msgid "No manually added projects."
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_form.ex:102
+#: lib/singularity_web/live/source_live/library_form.ex:139
 #, elixir-autogen, elixir-format
 msgid "Remove file"
 msgstr ""
@@ -520,11 +521,13 @@ msgid "This file is not a valid EPUB."
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_form.ex:110
+#: lib/singularity_web/live/source_live/library_form.ex:147
 #, elixir-autogen, elixir-format
 msgid "Upload progress"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_form.ex:128
+#: lib/singularity_web/live/source_live/library_form.ex:157
 #, elixir-autogen, elixir-format
 msgid "Uploading…"
 msgstr ""
@@ -555,7 +558,7 @@ msgid "Enter an SSH target and an absolute directory path."
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_import.ex:12
-#: lib/singularity_web/live/source_live/manual.ex:78
+#: lib/singularity_web/live/source_live/manual.ex:94
 #, elixir-autogen, elixir-format
 msgid "Import books via SSH"
 msgstr ""
@@ -645,4 +648,106 @@ msgstr ""
 #: lib/singularity_web/live/source_live/book_import.ex:70
 #, elixir-autogen, elixir-format
 msgid "Use an SSH target configured on the server. EPUB and PDF files in subdirectories are included."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:14
+#: lib/singularity_web/live/source_live/manual.ex:86
+#, elixir-autogen, elixir-format
+msgid "Add bookmark"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:23
+#: lib/singularity_web/live/source_live/manual.ex:78
+#, elixir-autogen, elixir-format
+msgid "Add document"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:374
+#, elixir-autogen, elixir-format
+msgid "Add the feed host and article hosts to WEB_CONTENT_HOSTS. Links on other hosts are saved without fetching their contents."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:208
+#, elixir-autogen, elixir-format
+msgid "Articles"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:52
+#, elixir-autogen, elixir-format
+msgid "Choose a document to upload."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:72
+#, elixir-autogen, elixir-format
+msgid "Choose one document at a time."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:69
+#, elixir-autogen, elixir-format
+msgid "Could not save this item. Try again."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:113
+#, elixir-autogen, elixir-format
+msgid "Document"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:210
+#, elixir-autogen, elixir-format
+msgid "Enter a feed URL on a configured host"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:158
+#, elixir-autogen, elixir-format
+msgid "Feed URL"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:97
+#, elixir-autogen, elixir-format
+msgid "Only sites listed in WEB_CONTENT_HOSTS are fetched. Other addresses are saved as links."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:92
+#, elixir-autogen, elixir-format
+msgid "Page URL"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:159
+#, elixir-autogen, elixir-format
+msgid "RSS / Atom"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:209
+#, elixir-autogen, elixir-format
+msgid "Save articles from a feed as they are published."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:102
+#, elixir-autogen, elixir-format
+msgid "Save bookmark"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:71
+#, elixir-autogen, elixir-format
+msgid "This document exceeds the size limit."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:120
+#, elixir-autogen, elixir-format
+msgid "Up to %{size} MiB. Supported extensions include %{extensions}."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:158
+#, elixir-autogen, elixir-format
+msgid "Upload document"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:62
+#, elixir-autogen, elixir-format
+msgid "Use an HTTP or HTTPS address on its default port, without credentials."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/library_form.ex:73
+#, elixir-autogen, elixir-format
+msgid "Use one of the supported document formats."
 msgstr ""

@@ -15,6 +15,12 @@ defmodule SingularityWeb.ItemComponents do
 
   def item_path(%{kind: "published_book", id: id}), do: ~p"/knowledge/books/#{id}"
 
+  def item_path(%{kind: kind, item_id: id})
+      when kind in ["article", "document"] and is_integer(id), do: ~p"/knowledge/library/#{id}"
+
+  def item_path(%{kind: kind, id: id}) when kind in ["article", "document"] and is_integer(id),
+    do: ~p"/knowledge/library/#{id}"
+
   def item_path(_item), do: nil
 
   @doc """

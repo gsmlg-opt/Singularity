@@ -75,7 +75,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:115
+#: lib/singularity_web/live/overview_live/index.ex:121
 #, elixir-autogen, elixir-format
 msgid "Popular labels"
 msgstr ""
@@ -115,7 +115,7 @@ msgstr ""
 msgid "%{rfcs} RFCs · %{books} books"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:108
+#: lib/singularity_web/live/overview_live/index.ex:114
 #, elixir-autogen, elixir-format
 msgid "Added"
 msgstr ""
@@ -125,7 +125,12 @@ msgstr ""
 msgid "Recent reading"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:105
+#: lib/singularity_web/live/overview_live/index.ex:111
 #, elixir-autogen, elixir-format
 msgid "Title"
+msgstr ""
+
+#: lib/singularity_web/live/overview_live/index.ex:105
+#, elixir-autogen, elixir-format
+msgid "%{docs} documents · %{articles} articles"
 msgstr ""

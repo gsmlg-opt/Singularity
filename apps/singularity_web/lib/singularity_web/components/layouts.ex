@@ -131,6 +131,12 @@ defmodule SingularityWeb.Layouts do
             label: dgettext("knowledge", "Published books"),
             to: "/knowledge/books",
             icon: "book-open-variant"
+          },
+          %{
+            id: "knowledge-library",
+            label: dgettext("knowledge", "Documents and articles"),
+            to: "/knowledge/library",
+            icon: "file-document-outline"
           }
         ]
       }

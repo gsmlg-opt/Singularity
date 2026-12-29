@@ -4,7 +4,7 @@ defmodule Singularity.MixProject do
   def project do
     [
       app: :singularity,
-      version: "0.4.0",
+      version: "0.5.0",
       build_path: "../../_build",
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
@@ -23,7 +23,7 @@ defmodule Singularity.MixProject do
   def application do
     [
       mod: {Singularity.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :xmerl]
     ]
   end
 

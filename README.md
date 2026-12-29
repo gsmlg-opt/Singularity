@@ -22,3 +22,7 @@ Run `mix format --check-formatted`, `MIX_ENV=test mix compile --warnings-as-erro
 ## Books
 
 Search by title, author or ISBN in **Published books**. The reader supports paged EPUB text and PDF Markdown, covers, metadata corrections and original downloads. Install Poppler for PDF first-page previews. Scanned pages require an existing text layer. After an upgrade queue old originals with `bin/singularity rpc 'Singularity.Knowledge.backfill_book_content()'`. [Supported formats and limits](docs/superpowers/specs/2026-12-29-book-content-design.md).
+
+## Documents, bookmarks and RSS
+
+**Source → Manual** accepts documents (50 MiB), including Markdown, HTML, PDF and common Office formats, or a bookmark URL. Find extracted text under **Knowledge → Documents and articles**. Set `WEB_CONTENT_HOSTS` to comma-separated, trusted public hostnames for feed and article retrieval. Links to other hosts are stored without fetching. Use final URLs on standard HTTP(S) ports. **Source → Sources → RSS / Atom** imports new articles hourly by default. [Details and limits](docs/superpowers/specs/2026-12-29-library-design.md).

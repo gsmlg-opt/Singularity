@@ -154,7 +154,9 @@ defmodule SingularityWeb.SourceLive.Form do
       dgettext_noop("source", "Range"),
       dgettext_noop("source", "GitHub Trending"),
       dgettext_noop("source", "GitHub Stars"),
-      dgettext_noop("source", "IETF RFCs")
+      dgettext_noop("source", "IETF RFCs"),
+      dgettext_noop("source", "Feed URL"),
+      dgettext_noop("source", "RSS / Atom")
     ]
 
   defp type_presentation("github_trending") do
@@ -196,6 +198,16 @@ defmodule SingularityWeb.SourceLive.Form do
           "Read full-text RFCs from the RFC Editor and track changes to each document."
         ),
       setup: dgettext("source", "Set a name and collection interval")
+    }
+  end
+
+  defp type_presentation("rss") do
+    %{
+      icon: "rss",
+      tone: "bg-tertiary-container text-on-tertiary-container",
+      category: dgettext("source", "Articles"),
+      description: dgettext("source", "Save articles from a feed as they are published."),
+      setup: dgettext("source", "Enter a feed URL on a configured host")
     }
   end
 
@@ -358,6 +370,12 @@ defmodule SingularityWeb.SourceLive.Form do
             value={config_value(@form, field.name)}
           />
         </div>
+        <p :if={@type.kind == "rss"} class="text-sm text-on-surface-variant">
+          {dgettext(
+            "source",
+            "Add the feed host and article hosts to WEB_CONTENT_HOSTS. Links on other hosts are saved without fetching their contents."
+          )}
+        </p>
         <.field_errors form={@form} field={:config} />
 
         <.dm_input

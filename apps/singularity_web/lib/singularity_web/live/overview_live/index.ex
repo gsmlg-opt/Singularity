@@ -101,6 +101,12 @@ defmodule SingularityWeb.OverviewLive.Index do
             books: Map.get(@counts, "published_book", 0)
           )}
         </p>
+        <p class="text-sm text-on-surface-variant">
+          {dgettext("overview", "%{docs} documents · %{articles} articles",
+            docs: Map.get(@counts, "document", 0),
+            articles: Map.get(@counts, "article", 0)
+          )}
+        </p>
         <.dm_table id="recent-materials" data={@materials} hover>
           <:col :let={item} label={dgettext("overview", "Title")}>
             <.link navigate={item_path(item)}>{item.title}</.link>

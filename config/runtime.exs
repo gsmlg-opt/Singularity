@@ -14,6 +14,12 @@ if System.get_env("PHX_SERVER") do
   config :singularity_web, SingularityWeb.Endpoint, server: true
 end
 
+if hosts = System.get_env("WEB_CONTENT_HOSTS") do
+  config :singularity,
+         :web_content_hosts,
+         hosts |> String.downcase() |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+end
+
 if hosts = System.get_env("BOOK_IMPORT_SSH_HOSTS") do
   config :singularity,
          :book_import_ssh_hosts,

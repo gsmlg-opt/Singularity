@@ -65,6 +65,8 @@ defmodule SingularityWeb.KnowledgeLive.Search do
   defp kind_label("software_project"), do: dgettext("knowledge", "Project")
   defp kind_label("ietf_rfc"), do: dgettext("knowledge", "RFC")
   defp kind_label("published_book"), do: dgettext("knowledge", "Book")
+  defp kind_label("article"), do: dgettext("knowledge", "Article")
+  defp kind_label("document"), do: dgettext("knowledge", "Document")
   defp kind_label(kind), do: kind
 
   defp kind_variant("ietf_rfc"), do: "secondary"
