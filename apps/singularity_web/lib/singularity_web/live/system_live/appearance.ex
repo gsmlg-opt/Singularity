@@ -26,9 +26,9 @@ defmodule SingularityWeb.SystemLive.Appearance do
 
   defp options do
     [
-      {"auto", "monitor", dgettext("system", "Auto")},
-      {"sunshine", "white-balance-sunny", dgettext("system", "Light")},
-      {"moonlight", "weather-night", dgettext("system", "Dark")}
+      {"auto", "ui:theme-auto", dgettext("system", "Auto")},
+      {"sunshine", "ui:sun", dgettext("system", "Light")},
+      {"moonlight", "ui:moon", dgettext("system", "Dark")}
     ]
   end
 
@@ -66,7 +66,7 @@ defmodule SingularityWeb.SystemLive.Appearance do
           phx-click="set_theme"
           phx-value-theme={value}
         >
-          <.dm_mdi name={icon} class="segment-icon" />
+          <.dm_icon name={icon} class="segment-icon" />
           <span>{label}</span>
         </button>
       </div>

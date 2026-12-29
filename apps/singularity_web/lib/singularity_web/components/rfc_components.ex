@@ -70,7 +70,7 @@ defmodule SingularityWeb.RfcComponents do
         <dt class="text-on-surface-variant">{name}</dt>
         <dd class="min-w-0 break-words">
           <span class="text-on-surface-variant line-through">{field_value(old)}</span>
-          <.dm_mdi name="arrow-right" class="mx-1 inline h-3 w-3" />
+          <.dm_icon name="ui:arrow-right" class="mx-1 inline h-3 w-3" />
           <span>{field_value(new)}</span>
         </dd>
       <% end %>

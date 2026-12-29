@@ -27,7 +27,7 @@ defmodule SingularityWeb.Layouts do
     <div class="min-h-full bg-surface text-on-surface">
       <header class="appbar appbar-sticky appbar-primary app-header">
         <.link navigate="/" class="appbar-brand no-underline">
-          <.dm_mdi name="bookshelf" class="h-8 w-8" />
+          <.dm_icon name="brand:singularity" variant="mono" class="size-8" />
           <span class="appbar-title">Singularity</span>
         </.link>
         <nav class="appbar-actions ml-auto" aria-label={gettext("Main navigation")}>
@@ -55,7 +55,7 @@ defmodule SingularityWeb.Layouts do
           nav_label={gettext("Section navigation")}
           expand_label={gettext("Expand navigation")}
           collapse_label={gettext("Collapse navigation")}
-          class="app-sidebar lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] bg-secondary text-secondary-content"
+          class="app-sidebar nested-menu-secondary lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] text-secondary-content"
         />
         <main class="min-w-0 flex-1">
           <div class="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -89,13 +89,13 @@ defmodule SingularityWeb.Layouts do
             id: "overview-home",
             label: gettext("Overview"),
             to: "/",
-            icon: "view-dashboard-outline"
+            icon: "ui:dashboard"
           },
           %{
             id: "overview-activity",
             label: gettext("Activity"),
             to: "/overview/activity",
-            icon: "timeline-clock-outline"
+            icon: "ui:activity"
           }
         ]
       }
@@ -112,37 +112,37 @@ defmodule SingularityWeb.Layouts do
             id: "knowledge-all",
             label: gettext("All knowledge"),
             to: "/knowledge",
-            icon: "bookshelf"
+            icon: "ui:bookmarks"
           },
           %{
             id: "knowledge-projects",
             label: gettext("Software projects"),
             to: "/knowledge/projects",
-            icon: "source-repository"
+            icon: "ui:git-repository"
           },
           %{
             id: "knowledge-software",
             label: dgettext("knowledge", "Software records"),
             to: "/knowledge/software",
-            icon: "package-variant-closed"
+            icon: "ui:package"
           },
           %{
             id: "knowledge-rfcs",
             label: gettext("IETF RFCs"),
             to: "/knowledge/ietf-rfcs",
-            icon: "file-document-multiple-outline"
+            icon: "ui:file-text"
           },
           %{
             id: "knowledge-books",
             label: dgettext("knowledge", "Published books"),
             to: "/knowledge/books",
-            icon: "book-open-variant"
+            icon: "ui:book-open"
           },
           %{
             id: "knowledge-library",
             label: dgettext("knowledge", "Documents and articles"),
             to: "/knowledge/library",
-            icon: "file-document-outline"
+            icon: "ui:folder"
           }
         ]
       }
@@ -155,18 +155,23 @@ defmodule SingularityWeb.Layouts do
         id: "source",
         label: gettext("Source"),
         items: [
-          %{id: "source-sources", label: gettext("Sources"), to: "/source/sources", icon: "rss"},
+          %{
+            id: "source-sources",
+            label: gettext("Sources"),
+            to: "/source/sources",
+            icon: "ui:broadcast"
+          },
           %{
             id: "source-manual",
             label: gettext("Manual"),
             to: "/source/manual",
-            icon: "hand-back-right-outline"
+            icon: "ui:file-add"
           },
           %{
             id: "source-runs",
             label: gettext("Collection runs"),
             to: "/source/runs",
-            icon: "history"
+            icon: "ui:history"
           }
         ]
       }
@@ -183,31 +188,31 @@ defmodule SingularityWeb.Layouts do
             id: "system-accounts",
             label: gettext("Accounts"),
             to: "/system/accounts",
-            icon: "account-key-outline"
+            icon: "ui:account-token"
           },
           %{
             id: "system-embeddings",
             label: dgettext("system", "Embeddings"),
             to: "/system/embeddings",
-            icon: "vector-polyline"
+            icon: "ui:network"
           },
           %{
             id: "system-agents",
             label: dgettext("system", "Agent access"),
             to: "/system/agents",
-            icon: "key-outline"
+            icon: "ui:key"
           },
           %{
             id: "system-appearance",
             label: gettext("Appearance"),
             to: "/system/appearance",
-            icon: "palette-outline"
+            icon: "ui:palette"
           },
           %{
             id: "system-status",
             label: gettext("System status"),
             to: "/system/status",
-            icon: "server"
+            icon: "ui:server"
           }
         ]
       }

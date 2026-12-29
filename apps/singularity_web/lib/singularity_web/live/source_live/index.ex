@@ -96,14 +96,14 @@ defmodule SingularityWeb.SourceLive.Index do
             <.row_action
               :if={source.enabled}
               id={"collect-#{source.id}"}
-              icon="play-circle-outline"
+              icon="ui:play"
               label={dgettext("source", "Collect now")}
               phx-click="collect"
               phx-value-id={source.id}
             />
             <.row_action
               id={"toggle-#{source.id}"}
-              icon={if source.enabled, do: "pause-circle-outline", else: "check-circle-outline"}
+              icon={if source.enabled, do: "ui:pause", else: "ui:check-circle"}
               label={
                 if source.enabled,
                   do: dgettext("source", "Disable"),
@@ -114,13 +114,13 @@ defmodule SingularityWeb.SourceLive.Index do
             />
             <.row_action
               id={"edit-#{source.id}"}
-              icon="pencil-outline"
+              icon="ui:edit"
               label={dgettext("source", "Edit")}
               navigate={~p"/source/sources/#{source.id}/edit"}
             />
             <.row_action
               id={"delete-#{source.id}"}
-              icon="delete-outline"
+              icon="ui:trash"
               label={dgettext("source", "Delete")}
               destructive
               phx-click="delete"

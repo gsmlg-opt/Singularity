@@ -134,7 +134,7 @@ defmodule SingularityWeb.ItemComponents do
         class="tabular-nums"
       >
         <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <.dm_mdi name="star-outline" class="size-4 text-on-surface-variant" aria-hidden="true" />
+          <.dm_icon name="ui:star" class="size-4 text-on-surface-variant" aria-hidden="true" />
           {format_count(project.attributes["stars"])}
         </span>
       </:col>

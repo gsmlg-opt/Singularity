@@ -16,7 +16,10 @@ defmodule SingularityWeb.NavigationTest do
      [
        {"/knowledge", "All knowledge"},
        {"/knowledge/projects", "Software projects"},
-       {"/knowledge/software", "Software records"}
+       {"/knowledge/software", "Software records"},
+       {"/knowledge/ietf-rfcs", "IETF RFCs"},
+       {"/knowledge/books", "Published books"},
+       {"/knowledge/library", "Documents and articles"}
      ]},
     {"/source/sources", "source", "source-sources",
      [
@@ -38,6 +41,13 @@ defmodule SingularityWeb.NavigationTest do
     for {path, section, active, items} <- @sections do
       {:ok, view, _html} = live(conn, path)
 
+      assert has_element?(
+               view,
+               ".appbar-brand[href='/'] svg[data-icon='brand:singularity'][data-icon-variant='mono'][aria-hidden='true']"
+             )
+
+      refute has_element?(view, "svg[data-icon-missing], svg[data-icon-provider]")
+
       for {top_path, label} <- @top do
         assert has_element?(view, "header.appbar a[href='#{top_path}']", label)
       end
@@ -47,6 +57,7 @@ defmodule SingularityWeb.NavigationTest do
 
       for {item_path, label} <- items do
         assert has_element?(view, "#section-menu a[href='#{item_path}'][aria-label='#{label}']")
+        assert has_element?(view, "#section-menu a[href='#{item_path}'] svg[data-icon^='ui:']")
       end
     end
   end

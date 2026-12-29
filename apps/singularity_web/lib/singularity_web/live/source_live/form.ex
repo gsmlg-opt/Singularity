@@ -183,7 +183,7 @@ defmodule SingularityWeb.SourceLive.Form do
 
   defp type_presentation("github_trending") do
     %{
-      icon: "trending-up",
+      icon: "ui:chart-line",
       tone: "bg-tertiary-container text-on-tertiary-container",
       category: dgettext("source", "Software projects"),
       description:
@@ -197,7 +197,7 @@ defmodule SingularityWeb.SourceLive.Form do
 
   defp type_presentation("github_stars") do
     %{
-      icon: "star-outline",
+      icon: "ui:star",
       tone: "bg-secondary-container text-on-secondary-container",
       category: dgettext("source", "Software projects"),
       description:
@@ -211,7 +211,7 @@ defmodule SingularityWeb.SourceLive.Form do
 
   defp type_presentation("ietf_rfc") do
     %{
-      icon: "file-document-multiple-outline",
+      icon: "ui:file-text",
       tone: "bg-primary-container text-on-primary-container",
       category: dgettext("source", "Reference documents"),
       description:
@@ -225,7 +225,7 @@ defmodule SingularityWeb.SourceLive.Form do
 
   defp type_presentation("rss") do
     %{
-      icon: "rss",
+      icon: "ui:broadcast",
       tone: "bg-tertiary-container text-on-tertiary-container",
       category: dgettext("source", "Articles"),
       description: dgettext("source", "Save articles from a feed as they are published."),
@@ -238,7 +238,7 @@ defmodule SingularityWeb.SourceLive.Form do
     directory? = kind in ~w(github_organization gitlab_group)
 
     %{
-      icon: if(String.starts_with?(kind, "github_"), do: "github", else: "source-repository"),
+      icon: if(directory?, do: "ui:organization", else: "ui:git-repository"),
       tone: "bg-secondary-container text-on-secondary-container",
       category: dgettext("source", "Software projects"),
       description:
@@ -262,7 +262,7 @@ defmodule SingularityWeb.SourceLive.Form do
   defp type_presentation(kind)
        when kind in ~w(hex_package npm_package pypi_package crates_package go_module pub_package) do
     %{
-      icon: "package-variant",
+      icon: "ui:package",
       tone: "bg-primary-container text-on-primary-container",
       category: dgettext("source", "Software packages"),
       description:
@@ -277,7 +277,7 @@ defmodule SingularityWeb.SourceLive.Form do
 
   defp type_presentation(_kind) do
     %{
-      icon: "rss",
+      icon: "ui:broadcast",
       tone: "bg-primary-container text-on-primary-container",
       category: nil,
       description: dgettext("source", "Collect items from this source into your knowledge base."),
@@ -317,7 +317,7 @@ defmodule SingularityWeb.SourceLive.Form do
           "source-type-banner flex items-center justify-between px-5 py-4 sm:px-6",
           @presentation.tone
         ]}>
-          <.dm_mdi name={@presentation.icon} class="size-9" aria-hidden="true" />
+          <.dm_icon name={@presentation.icon} class="size-9" aria-hidden="true" />
           <span :if={@presentation.category} class="text-xs font-medium">{@presentation.category}</span>
         </div>
         <div class="flex flex-1 flex-col gap-3 bg-surface-container p-5 text-on-surface sm:p-6">
@@ -335,7 +335,7 @@ defmodule SingularityWeb.SourceLive.Form do
               {@presentation.setup}
             </p>
             <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container group-hover:bg-primary group-hover:text-primary-content group-focus-visible:bg-primary group-focus-visible:text-primary-content">
-              <.dm_mdi name="arrow-right" class="size-4" aria-hidden="true" />
+              <.dm_icon name="ui:arrow-right" class="size-4" aria-hidden="true" />
             </span>
           </div>
         </div>
@@ -357,7 +357,7 @@ defmodule SingularityWeb.SourceLive.Form do
           navigate={~p"/source/sources"}
           class="inline-flex items-center gap-2 rounded text-sm text-on-surface-variant hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-surface"
         >
-          <.dm_mdi name="arrow-left" class="h-4 w-4" aria-hidden="true" />
+          <.dm_icon name="ui:arrow-left" class="h-4 w-4" aria-hidden="true" />
           {dgettext("source", "Back to sources")}
         </.link>
         <.link
@@ -366,7 +366,7 @@ defmodule SingularityWeb.SourceLive.Form do
           navigate={~p"/source/sources/new"}
           class="inline-flex items-center gap-2 rounded text-sm text-on-surface-variant hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-surface"
         >
-          <.dm_mdi name="arrow-left" class="h-4 w-4" aria-hidden="true" />
+          <.dm_icon name="ui:arrow-left" class="h-4 w-4" aria-hidden="true" />
           {dgettext("source", "Choose another source type")}
         </.link>
         <div class="space-y-3">
@@ -389,7 +389,7 @@ defmodule SingularityWeb.SourceLive.Form do
         </div>
         <div class="flex flex-col gap-4 border-t border-outline-variant pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-3 text-sm text-on-surface-variant">
-            <.dm_mdi name="hand-back-right-outline" class="h-5 w-5 shrink-0" aria-hidden="true" />
+            <.dm_icon name="ui:file-add" class="h-5 w-5 shrink-0" aria-hidden="true" />
             <p>{dgettext("source", "Have a specific project in mind?")}</p>
           </div>
           <.link
@@ -398,7 +398,7 @@ defmodule SingularityWeb.SourceLive.Form do
             class="inline-flex items-center gap-2 self-start rounded-md bg-primary-container px-3 py-2 text-sm font-medium text-on-primary-container hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-surface sm:self-auto"
           >
             {dgettext("source", "Add a project manually")}
-            <.dm_mdi name="arrow-right" class="h-4 w-4" aria-hidden="true" />
+            <.dm_icon name="ui:arrow-right" class="h-4 w-4" aria-hidden="true" />
           </.link>
         </div>
       </div>

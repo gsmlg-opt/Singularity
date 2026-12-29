@@ -137,7 +137,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
               variant="secondary"
               phx-click="refetch"
             >
-              <.dm_mdi name="refresh" class="h-4 w-4" />{dgettext("knowledge", "Fetch again")}
+              <.dm_icon name="ui:refresh" class="h-4 w-4" />{dgettext("knowledge", "Fetch again")}
             </.dm_btn>
             <.dm_btn
               :if={!@project.deprecated_at}
@@ -147,7 +147,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
               command="show-modal"
               commandfor="deprecate-modal"
             >
-              <.dm_mdi name="archive-alert-outline" class="h-4 w-4" />
+              <.dm_icon name="ui:archive" class="h-4 w-4" />
               {dgettext("knowledge", "Mark deprecated")}
             </.dm_btn>
             <.dm_btn
@@ -158,7 +158,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
               phx-click="undeprecate"
               data-confirm={dgettext("knowledge", "Clear the deprecated mark?")}
             >
-              <.dm_mdi name="archive-arrow-up-outline" class="h-4 w-4" />
+              <.dm_icon name="ui:archive-restore" class="h-4 w-4" />
               {dgettext("knowledge", "Not deprecated")}
             </.dm_btn>
           </div>
@@ -173,7 +173,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
             class="inline-flex items-center gap-1"
             title={dgettext("knowledge", "Stars")}
           >
-            <.dm_mdi name="star-outline" class="h-4 w-4" />
+            <.dm_icon name="ui:star" class="h-4 w-4" />
             <span class="font-medium text-on-surface">{format_count(@project.attributes["stars"])}</span>
           </li>
           <li
@@ -181,7 +181,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
             class="inline-flex items-center gap-1"
             title={dgettext("knowledge", "Forks")}
           >
-            <.dm_mdi name="source-fork" class="h-4 w-4" />
+            <.dm_icon name="ui:git-fork" class="h-4 w-4" />
             <span class="font-medium text-on-surface">{format_count(@project.attributes["forks"])}</span>
           </li>
           <li
@@ -189,21 +189,18 @@ defmodule SingularityWeb.KnowledgeLive.Show do
             class="inline-flex items-center gap-1"
             title={dgettext("knowledge", "Language")}
           >
-            <.dm_mdi name="code-tags" class="h-4 w-4" />{@project.attributes["language"]}
+            <.dm_icon name="ui:code" class="h-4 w-4" />{@project.attributes["language"]}
           </li>
           <li
             :if={@project.attributes["license"]}
             class="inline-flex items-center gap-1"
             title={dgettext("knowledge", "License")}
           >
-            <.dm_mdi name="scale-balance" class="h-4 w-4" />{@project.attributes["license"]}
+            <.dm_icon name="ui:certificate" class="h-4 w-4" />{@project.attributes["license"]}
           </li>
           <li :if={web_url?(@project.url)}>
             <.external_link href={@project.url} class="inline-flex items-center gap-1 text-primary">
-              <.dm_mdi
-                name={if @details_supported?, do: "github", else: "source-repository"}
-                class="h-4 w-4"
-              />
+              <.dm_icon name="ui:git-repository" class="h-4 w-4" />
               {if @details_supported?, do: "GitHub", else: dgettext("knowledge", "Repository")}
             </.external_link>
           </li>
@@ -212,7 +209,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
               href={@project.attributes["homepage"]}
               class="inline-flex items-center gap-1 text-primary"
             >
-              <.dm_mdi name="open-in-new" class="h-4 w-4" />{dgettext("knowledge", "Homepage")}
+              <.dm_icon name="ui:external-link" class="h-4 w-4" />{dgettext("knowledge", "Homepage")}
             </.external_link>
           </li>
         </ul>
@@ -249,7 +246,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
                 command="show-modal"
                 commandfor="instruction-modal"
               >
-                <.dm_mdi name="pencil-outline" class="h-4 w-4" />{dgettext("knowledge", "Edit")}
+                <.dm_icon name="ui:edit" class="h-4 w-4" />{dgettext("knowledge", "Edit")}
               </.dm_btn>
             </.card_header>
             <.markdown :if={@project.instruction} id="instruction-body" source={@project.instruction} />
@@ -342,7 +339,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
                     phx-value-name={label.name}
                     aria-label={dgettext("knowledge", "Remove label %{name}", name: label.name)}
                   >
-                    <.dm_mdi name="close" class="h-3 w-3" />
+                    <.dm_icon name="ui:close" class="h-3 w-3" />
                   </button>
                 </.dm_badge>
               </li>
@@ -369,7 +366,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
                 />
               </div>
               <.dm_btn type="submit" size="sm" variant="outline">
-                <.dm_mdi name="plus" class="h-4 w-4" />{dgettext("knowledge", "Add")}
+                <.dm_icon name="ui:add" class="h-4 w-4" />{dgettext("knowledge", "Add")}
               </.dm_btn>
             </.form>
             <.field_errors form={@label_form} field={:name} />

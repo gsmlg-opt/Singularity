@@ -36,16 +36,16 @@ defmodule Singularity.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3"},
       {:phoenix_pubsub, "~> 2.4"},
-      {:ecto_sql, "~> 3.13"},
-      {:postgrex, ">= 0.0.0"},
-      {:jason, "~> 1.2"},
-      {:styx, "~> 0.2.0"},
-      {:http_fetch, "~> 1.0.0-rc.11"},
-      {:http_test, "~> 1.0.0-rc.11", only: :test},
-      {:floki, ">= 0.30.0"},
-      {:xberg, "~> 1.3.10"}
+      {:ecto_sql, "~> 3.15"},
+      {:postgrex, "~> 0.23"},
+      {:jason, "~> 1.4"},
+      {:styx, "~> 0.2"},
+      {:http_fetch, "~> 1.0"},
+      {:http_test, "~> 1.0", only: :test},
+      {:floki, "~> 0.38"},
+      {:xberg, "~> 1.5"}
     ]
   end
 

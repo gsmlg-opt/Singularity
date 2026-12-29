@@ -49,7 +49,7 @@ defmodule SingularityWeb.SourceLive.Runs do
           <.row_actions>
             <.row_action
               id={"view-run-#{run.id}"}
-              icon="eye-outline"
+              icon="ui:eye"
               label={dgettext("source", "View run")}
               navigate={~p"/source/runs/#{run.id}"}
             />

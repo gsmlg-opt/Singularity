@@ -78,7 +78,7 @@ defmodule SingularityWeb.KnowledgeLive.SoftwareIndex do
       <.search_toolbar
         id="software-filters"
         title={@page_title}
-        icon="package-variant"
+        icon="ui:package"
         count_id="record-count"
         count_text={
           dngettext(

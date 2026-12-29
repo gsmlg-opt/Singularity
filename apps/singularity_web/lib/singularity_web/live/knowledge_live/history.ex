@@ -146,7 +146,7 @@ defmodule SingularityWeb.KnowledgeLive.History do
             <.row_actions>
               <.row_action
                 id={"link-#{item.id}"}
-                icon="link-plus"
+                icon="ui:link"
                 label={dgettext("knowledge", "Link item")}
                 phx-click="link"
                 phx-value-id={item.id}
@@ -170,7 +170,7 @@ defmodule SingularityWeb.KnowledgeLive.History do
             <.row_actions>
               <.row_action
                 id={"unlink-#{edge.id}"}
-                icon="link-off"
+                icon="ui:link-off"
                 label={dgettext("knowledge", "Remove link")}
                 phx-click="unlink"
                 phx-value-id={edge.id}
@@ -195,7 +195,7 @@ defmodule SingularityWeb.KnowledgeLive.History do
             <.row_actions>
               <.row_action
                 id={"preview-#{v.revision}"}
-                icon="eye-outline"
+                icon="ui:eye"
                 label={dgettext("knowledge", "Preview version")}
                 phx-click="preview"
                 phx-value-id={v.revision}

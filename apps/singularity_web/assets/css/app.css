@@ -18,27 +18,17 @@
   padding: 0.375rem 0.75rem;
 }
 
-/*
- * Sidebar on secondary, as the DuskMoon design conventions prescribe (see DESIGN.md).
- * TODO(upstream): duskmoon-dev/duskmoonui#79
- * WORKAROUND(upstream): duskmoon-dev/duskmoonui#79 — `.nested-menu` only knows
- * surface tokens, so remap them to secondary inside the sidebar. Remove once
- * dm_left_menu / nested-menu ships a secondary variant and we use it.
- */
 .app-sidebar {
   border-right: 1px solid color-mix(in oklch, var(--color-secondary-content), transparent 72%);
-  --color-on-surface: var(--color-secondary-content);
-  --color-on-surface-variant: color-mix(in oklch, var(--color-secondary-content), transparent 30%);
-  --color-surface-container: color-mix(in oklch, var(--color-secondary-content), transparent 88%);
-  --color-primary-container: var(--color-secondary-content);
-  --color-on-primary-container: var(--color-secondary);
 }
 
-/* WORKAROUND(upstream): duskmoon-dev/duskmoonui#86 — Tailwind preflight makes
-   images block-level and .markdown-body does not reset them, so README badge
-   rows stack. Remove once @duskmoon-dev/core sets this itself. */
-.markdown-body img {
-  display: inline;
+/* The collapse button sits outside the nested menu, on the same background. */
+.app-sidebar [data-left-menu-toggle] {
+  color: var(--nested-menu-fg);
+}
+
+.app-sidebar [data-left-menu-toggle]:hover {
+  background-color: var(--nested-menu-hover);
 }
 
 /* Stack the app navigation above the content when a sidebar cannot fit. */

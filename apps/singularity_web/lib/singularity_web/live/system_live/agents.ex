@@ -117,7 +117,7 @@ defmodule SingularityWeb.SystemLive.Agents do
       <.settings_container id="agent-settings">
         <.settings_header
           id="agent-status"
-          icon="account-key-outline"
+          icon="ui:key"
           eyebrow={dgettext("system", "Authentication")}
           title={dgettext("system", "MCP and JSON API")}
         >
@@ -203,7 +203,7 @@ defmodule SingularityWeb.SystemLive.Agents do
                 <.row_action
                   id={"rotate-agent-#{token.id}"}
                   label={dgettext("system", "Rotate token")}
-                  icon="refresh"
+                  icon="ui:key-rotate"
                   phx-click="rotate"
                   phx-value-id={token.id}
                   phx-value-generation={token.generation}
@@ -219,7 +219,7 @@ defmodule SingularityWeb.SystemLive.Agents do
                 <.row_action
                   id={"revoke-agent-#{token.id}"}
                   label={dgettext("system", "Revoke token")}
-                  icon="delete-outline"
+                  icon="ui:key-revoke"
                   phx-click="revoke"
                   phx-value-id={token.id}
                   phx-value-generation={token.generation}

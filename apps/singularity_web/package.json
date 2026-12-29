@@ -2,8 +2,8 @@
   "name": "singularity_web",
   "private": true,
   "dependencies": {
-    "@duskmoon-dev/core": "2.0.0-rc.3",
-    "@duskmoon-dev/el-alert": "2.0.0-rc.3",
-    "duskmoon_phoenix": "2.0.0-rc.3"
+    "@duskmoon-dev/core": "2.10.0",
+    "@duskmoon-dev/el-alert": "2.10.0",
+    "duskmoon_phoenix": "2.10.0"
   }
 }

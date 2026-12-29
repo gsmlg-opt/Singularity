@@ -119,7 +119,7 @@ defmodule SingularityWeb.KnowledgeLive.Index do
       <.search_toolbar
         id="project-filters"
         title={@page_title}
-        icon="source-repository"
+        icon="ui:git-repository"
         count_id="project-result-count"
         count_text={
           dngettext("knowledge", "%{number} project", "%{number} projects", @total,
@@ -167,7 +167,7 @@ defmodule SingularityWeb.KnowledgeLive.Index do
         id="projects-empty"
         class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant px-4 py-10 text-sm text-on-surface-variant"
       >
-        <.dm_mdi name="magnify" class="size-7" aria-hidden="true" />
+        <.dm_icon name="ui:search" class="size-7" aria-hidden="true" />
         {dgettext("knowledge", "No software projects match.")}
       </p>
       <div :if={!@projects_empty?} class="overflow-hidden rounded-xl border border-outline-variant">

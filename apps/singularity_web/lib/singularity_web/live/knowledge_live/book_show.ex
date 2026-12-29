@@ -94,7 +94,7 @@ defmodule SingularityWeb.KnowledgeLive.BookShow do
             {dgettext("knowledge", "Extract again")}
           </.dm_btn>
           <.dm_btn variant="secondary" href={~p"/knowledge/books/#{@book.id}/download"}>
-            <.dm_mdi name="download" class="size-4" aria-hidden="true" />
+            <.dm_icon name="ui:download" class="size-4" aria-hidden="true" />
             {if @book.attributes["format"] == "pdf",
               do: dgettext("knowledge", "Download PDF"),
               else: dgettext("knowledge", "Download EPUB")}

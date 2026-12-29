@@ -7,7 +7,7 @@ defmodule SingularityWeb.SettingsComponents do
   """
   use Phoenix.Component
 
-  import DuskmoonPhoenix.Component.Icon.Icons
+  import DuskmoonPhoenix.Component.Icon.Original, only: [dm_icon: 1]
 
   @doc """
   The configuration container. Pass `entries` (maps with `:id`, `:label`,
@@ -47,7 +47,7 @@ defmodule SingularityWeb.SettingsComponents do
             )
           ]}
         >
-          <.dm_mdi name={entry.icon} class="h-4 w-4" />{entry.label}
+          <.dm_icon name={entry.icon} class="h-4 w-4" />{entry.label}
         </.link>
       </nav>
       <div class="min-w-0 flex-1 space-y-6">
@@ -76,7 +76,7 @@ defmodule SingularityWeb.SettingsComponents do
           :if={@icon}
           class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary-container"
         >
-          <.dm_mdi name={@icon} class="h-7 w-7" />
+          <.dm_icon name={@icon} class="h-7 w-7" />
         </div>
         <div class="min-w-0 flex-1 space-y-1">
           <p class="text-xs font-semibold text-on-surface-variant">{@eyebrow}</p>

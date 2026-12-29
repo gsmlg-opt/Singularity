@@ -3,7 +3,7 @@ defmodule SingularityWeb.TableComponents do
   use Phoenix.Component
 
   import DuskmoonPhoenix.Component.Action.Button
-  import DuskmoonPhoenix.Component.Icon.Icons
+  import DuskmoonPhoenix.Component.Icon.Original, only: [dm_icon: 1]
 
   @doc """
   A row action: an icon-only button whose `title` (and accessible name) is the
@@ -27,7 +27,7 @@ defmodule SingularityWeb.TableComponents do
       aria-label={@label}
       {@rest}
     >
-      <.dm_mdi name={@icon} class={["h-4 w-4", @destructive && "text-error"]} />
+      <.dm_icon name={@icon} class={["h-4 w-4", @destructive && "text-error"]} />
     </.dm_btn>
     """
   end

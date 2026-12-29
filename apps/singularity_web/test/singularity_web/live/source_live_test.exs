@@ -40,13 +40,19 @@ defmodule SingularityWeb.SourceLiveTest do
       source = source_fixture()
       {:ok, view, _html} = live(conn, ~p"/source/sources")
 
-      for {id, title} <- [
-            {"collect", "Collect now"},
-            {"toggle", "Disable"},
-            {"edit", "Edit"},
-            {"delete", "Delete"}
+      for {id, title, icon} <- [
+            {"collect", "Collect now", "ui:play"},
+            {"toggle", "Disable", "ui:pause"},
+            {"edit", "Edit", "ui:edit"},
+            {"delete", "Delete", "ui:trash"}
           ] do
         assert has_element?(view, "##{id}-#{source.id}[title='#{title}'][aria-label='#{title}']")
+
+        assert has_element?(
+                 view,
+                 "##{id}-#{source.id} svg[data-icon='#{icon}'][aria-hidden='true']"
+               )
+
         refute has_element?(view, "##{id}-#{source.id}", title)
       end
 
@@ -59,6 +65,7 @@ defmodule SingularityWeb.SourceLiveTest do
 
       view |> element("#toggle-#{source.id}") |> render_click()
       refute Sources.get_source!(source.id).enabled
+      assert has_element?(view, "#toggle-#{source.id} svg[data-icon='ui:check-circle']")
 
       view |> element("#delete-#{source.id}") |> render_click()
       assert Sources.get_source(source.id) == nil
@@ -77,7 +84,16 @@ defmodule SingularityWeb.SourceLiveTest do
                )
       end
 
+      refute has_element?(picker, "svg[data-icon-missing], svg[data-icon-provider]")
       assert has_element?(picker, "#type-fake", "Collect items from this source")
+      assert has_element?(picker, "#type-github_repository svg[data-icon='ui:git-repository']")
+      assert has_element?(picker, "#type-gitlab_group svg[data-icon='ui:organization']")
+      assert has_element?(picker, "#type-hex_package svg[data-icon='ui:package']")
+      assert has_element?(picker, "#type-rss svg[data-icon='ui:broadcast']")
+      assert has_element?(picker, "#type-github_trending svg[data-icon='ui:chart-line']")
+      assert has_element?(picker, "#type-github_stars svg[data-icon='ui:star']")
+      assert has_element?(picker, "#type-ietf_rfc svg[data-icon='ui:file-text']")
+      assert has_element?(picker, "#type-fake svg[data-icon='ui:broadcast']")
 
       {:ok, view, html} =
         picker

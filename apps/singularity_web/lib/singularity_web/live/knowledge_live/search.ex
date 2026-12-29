@@ -143,29 +143,36 @@ defmodule SingularityWeb.KnowledgeLive.Search do
       ]}>
         <h1 class="sr-only">{@page_title}</h1>
         <div class="grid w-full max-w-2xl gap-6">
-          <svg
-            :if={@query == ""}
-            id="knowledge-wordmark"
-            viewBox="0 12 356 72"
-            class="h-auto w-64 max-w-full justify-self-center text-on-surface sm:w-80"
-            fill="none"
-            aria-hidden="true"
-          >
-            <g stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-              <path
-                class="text-secondary"
-                d="M43 24C39 20 33 18 26 18C16 18 10 23 10 30C10 37 17 40 26 42C36 44 43 48 43 55C43 62 36 66 26 66C18 66 12 63 8 58"
-              />
-              <path d="M57 35V63M73 35V63M73 47C73 39 79 35 87 35C95 35 100 40 100 48V63" />
-              <path d="M139 49C139 41 134 35 126 35C118 35 112 41 112 49C112 57 118 63 126 63C134 63 139 57 139 49ZM139 35V63C139 74 134 79 125 79C120 79 115 77 112 75" />
-              <path d="M153 35V51C153 59 158 63 166 63C174 63 179 58 179 50M179 35V63M193 18V63" />
-              <path d="M232 49C232 41 227 35 219 35C211 35 206 41 206 49C206 57 211 63 219 63C227 63 232 57 232 49ZM232 35V63M247 35V63M247 47C247 40 253 35 261 35" />
-              <path d="M274 35V63M294 24V53C294 61 300 65 307 63M286 36H306" />
-              <path class="text-secondary" d="M319 35L332 62M347 35L332 68C329 75 325 78 319 79" />
-            </g>
-            <circle class="text-tertiary" fill="currentColor" cx="57" cy="22" r="4.5" />
-            <circle class="text-tertiary" fill="currentColor" cx="274" cy="22" r="4.5" />
-          </svg>
+          <div :if={@query == ""} class="flex items-center justify-center gap-2 sm:gap-3">
+            <.dm_icon name="brand:singularity" variant="mono" class="size-12 shrink-0 sm:size-16" />
+            <svg
+              id="knowledge-wordmark"
+              viewBox="0 12 356 72"
+              class="h-auto w-56 min-w-0 text-on-surface sm:w-72"
+              fill="none"
+              aria-hidden="true"
+            >
+              <g
+                stroke="currentColor"
+                stroke-width="6.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  class="text-secondary"
+                  d="M43 24C39 20 33 18 26 18C16 18 10 23 10 30C10 37 17 40 26 42C36 44 43 48 43 55C43 62 36 66 26 66C18 66 12 63 8 58"
+                />
+                <path d="M57 35V63M73 35V63M73 47C73 39 79 35 87 35C95 35 100 40 100 48V63" />
+                <path d="M139 49C139 41 134 35 126 35C118 35 112 41 112 49C112 57 118 63 126 63C134 63 139 57 139 49ZM139 35V63C139 74 134 79 125 79C120 79 115 77 112 75" />
+                <path d="M153 35V51C153 59 158 63 166 63C174 63 179 58 179 50M179 35V63M193 18V63" />
+                <path d="M232 49C232 41 227 35 219 35C211 35 206 41 206 49C206 57 211 63 219 63C227 63 232 57 232 49ZM232 35V63M247 35V63M247 47C247 40 253 35 261 35" />
+                <path d="M274 35V63M294 24V53C294 61 300 65 307 63M286 36H306" />
+                <path class="text-secondary" d="M319 35L332 62M347 35L332 68C329 75 325 78 319 79" />
+              </g>
+              <circle class="text-tertiary" fill="currentColor" cx="57" cy="22" r="4.5" />
+              <circle class="text-tertiary" fill="currentColor" cx="274" cy="22" r="4.5" />
+            </svg>
+          </div>
 
           <form
             id="knowledge-search"
@@ -193,7 +200,7 @@ defmodule SingularityWeb.KnowledgeLive.Search do
               aria-label={dgettext("knowledge", "Search")}
               class="absolute end-2 top-1/2 -translate-y-1/2"
             >
-              <.dm_mdi name="magnify" class="size-5" aria-hidden="true" />
+              <.dm_icon name="ui:search" class="size-5" aria-hidden="true" />
             </.dm_btn>
           </form>
         </div>

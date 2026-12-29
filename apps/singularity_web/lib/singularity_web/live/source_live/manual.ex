@@ -99,7 +99,7 @@ defmodule SingularityWeb.SourceLive.Manual do
             size="sm"
             navigate={~p"/source/manual/books/new"}
           >
-            <.dm_mdi name="book-open-variant" class="size-4" aria-hidden="true" />
+            <.dm_icon name="ui:book-open" class="size-4" aria-hidden="true" />
             {dgettext("source", "Add book")}
           </.dm_btn>
           <.dm_btn
@@ -109,7 +109,7 @@ defmodule SingularityWeb.SourceLive.Manual do
             command="show-modal"
             commandfor="add-project-modal"
           >
-            <.dm_mdi name="plus" class="h-4 w-4" />{dgettext("source", "Add project")}
+            <.dm_icon name="ui:add" class="h-4 w-4" />{dgettext("source", "Add project")}
           </.dm_btn>
         </div>
       </div>

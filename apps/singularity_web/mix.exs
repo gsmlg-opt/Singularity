@@ -38,23 +38,24 @@ defmodule SingularityWeb.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "~> 1.8.16"},
-      {:phoenix_ecto, "~> 4.5"},
-      {:phoenix_html, "~> 4.1"},
-      {:phoenix_live_reload, "~> 1.2", only: :dev},
-      {:phoenix_live_view, "~> 1.2.0"},
-      {:lazy_html, ">= 0.1.0"},
-      {:mdex, "~> 0.16.1"},
-      {:mdex_native, "~> 0.5.0"},
-      {:duskmoon_phoenix, "2.0.0-rc.3"},
+      {:phoenix, "~> 1.8"},
+      {:phoenix_ecto, "~> 4.7"},
+      {:phoenix_html, "~> 4.4"},
+      {:phoenix_live_reload, "~> 1.7", only: :dev},
+      {:phoenix_live_view, "~> 1.2"},
+      {:lazy_html, "~> 0.1"},
+      {:mdex, "~> 0.16"},
+      {:mdex_native, "~> 0.5"},
+      {:mdex_gfm, "~> 0.3"},
+      {:duskmoon_phoenix, "2.10.0"},
       {:duskmoon_bundler_runtime, "~> 10.1"},
       {:duskmoon_bundler, "~> 10.1", runtime: Mix.env() != :prod},
-      {:telemetry_metrics, "~> 1.0"},
-      {:telemetry_poller, "~> 1.0"},
+      {:telemetry_metrics, "~> 1.2"},
+      {:telemetry_poller, "~> 1.3"},
       {:singularity, in_umbrella: true},
-      {:gettext, "~> 1.0"},
-      {:jason, "~> 1.2"},
-      {:bandit, "~> 1.5"}
+      {:gettext, "~> 1.1"},
+      {:jason, "~> 1.4"},
+      {:bandit, "~> 1.16"}
     ]
   end
 

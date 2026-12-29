@@ -101,7 +101,7 @@ defmodule SingularityWeb.KnowledgeLive.SoftwareShow do
             href={url}
             class="text-primary hover:underline"
           >
-            {label} <.dm_mdi name="open-in-new" class="size-4 inline" aria-hidden="true" />
+            {label} <.dm_icon name="ui:external-link" class="size-4 inline" aria-hidden="true" />
           </.external_link>
         </div>
       </header>

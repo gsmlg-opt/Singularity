@@ -128,7 +128,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
           class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-on-surface-variant"
         >
           <li class="inline-flex items-center gap-1" title={dgettext("knowledge", "Published")}>
-            <.dm_mdi name="calendar-month-outline" class="h-4 w-4" />
+            <.dm_icon name="ui:calendar" class="h-4 w-4" />
             <span class="text-on-surface">{published_month(@rfc.published_at)}</span>
           </li>
           <li
@@ -136,12 +136,12 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
             class="inline-flex items-center gap-1"
             title={dgettext("knowledge", "Pages")}
           >
-            <.dm_mdi name="file-outline" class="h-4 w-4" />
+            <.dm_icon name="ui:file" class="h-4 w-4" />
             <span class="text-on-surface">{format_count(@attributes["page_count"])}</span>
           </li>
           <li>
             <.external_link href={@rfc.url} class="inline-flex items-center gap-1 text-primary">
-              <.dm_mdi name="open-in-new" class="h-4 w-4" />rfc-editor.org
+              <.dm_icon name="ui:external-link" class="h-4 w-4" />rfc-editor.org
             </.external_link>
           </li>
           <li :if={@attributes["doi"]}>
@@ -149,7 +149,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
               href={"https://doi.org/" <> @attributes["doi"]}
               class="inline-flex items-center gap-1 text-primary"
             >
-              <.dm_mdi name="link-variant" class="h-4 w-4" />DOI
+              <.dm_icon name="ui:link" class="h-4 w-4" />DOI
             </.external_link>
           </li>
           <li :if={@attributes["errata_url"]}>
@@ -157,7 +157,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
               href={@attributes["errata_url"]}
               class="inline-flex items-center gap-1 text-primary"
             >
-              <.dm_mdi name="alert-circle-outline" class="h-4 w-4" />{dgettext("knowledge", "Errata")}
+              <.dm_icon name="ui:warning-triangle" class="h-4 w-4" />{dgettext("knowledge", "Errata")}
             </.external_link>
           </li>
         </ul>
@@ -258,7 +258,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
                     phx-value-name={label.name}
                     aria-label={dgettext("knowledge", "Remove label %{name}", name: label.name)}
                   >
-                    <.dm_mdi name="close" class="h-3 w-3" />
+                    <.dm_icon name="ui:close" class="h-3 w-3" />
                   </button>
                 </.dm_badge>
               </li>
@@ -285,7 +285,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
                 />
               </div>
               <.dm_btn type="submit" size="sm" variant="outline">
-                <.dm_mdi name="plus" class="h-4 w-4" />{dgettext("knowledge", "Add")}
+                <.dm_icon name="ui:add" class="h-4 w-4" />{dgettext("knowledge", "Add")}
               </.dm_btn>
             </.form>
             <.field_errors form={@label_form} field={:name} />

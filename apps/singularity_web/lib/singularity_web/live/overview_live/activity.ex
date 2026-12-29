@@ -44,8 +44,8 @@ defmodule SingularityWeb.OverviewLive.Activity do
   defp added_via(nil), do: dgettext("overview", "Added manually")
   defp added_via(source), do: dgettext("overview", "Added from %{source}", source: source.name)
 
-  defp event_icon(:addition), do: "plus-box-outline"
-  defp event_icon(:run), do: "history"
+  defp event_icon(:addition), do: "ui:plus-circle"
+  defp event_icon(:run), do: "ui:history"
 
   attr :type, :atom, required: true
   attr :event, :map, required: true
@@ -96,7 +96,7 @@ defmodule SingularityWeb.OverviewLive.Activity do
         </:col>
         <:col :let={{type, _at, event}} label={dgettext("overview", "Event")}>
           <div class="flex items-center gap-2">
-            <.dm_mdi name={event_icon(type)} class="h-5 w-5 shrink-0" />
+            <.dm_icon name={event_icon(type)} class="h-5 w-5 shrink-0" />
             <.event_summary type={type} event={event} />
           </div>
         </:col>

@@ -40,7 +40,9 @@ defmodule SingularityWeb.SystemLive.Accounts do
 
   # One entry per account type; a new account adds an entry and a panel.
   defp entries,
-    do: [%{id: "github", label: "GitHub", icon: "github", to: ~p"/system/accounts/github"}]
+    do: [
+      %{id: "github", label: "GitHub", icon: "ui:account-token", to: ~p"/system/accounts/github"}
+    ]
 
   defp load(socket),
     do:
@@ -73,7 +75,7 @@ defmodule SingularityWeb.SystemLive.Accounts do
     ~H"""
     <.settings_header
       id="account-github"
-      icon="github"
+      icon="ui:account-token"
       eyebrow={dgettext("system", "Account")}
       title="GitHub"
     >
@@ -96,7 +98,7 @@ defmodule SingularityWeb.SystemLive.Accounts do
           command="show-modal"
           commandfor="github-modal"
         >
-          <.dm_mdi name="cog-outline" class="h-4 w-4" />{dgettext("system", "Configure")}
+          <.dm_icon name="ui:settings" class="h-4 w-4" />{dgettext("system", "Configure")}
         </.dm_btn>
       </:actions>
     </.settings_header>

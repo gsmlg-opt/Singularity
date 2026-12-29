@@ -15,12 +15,10 @@
 | 区域 | 规定 |
 |---|---|
 | 应用栏 | `appbar appbar-sticky appbar-primary`。左边是品牌（图标 + Singularity），右边是四个板块：Overview、Knowledge、Source、System。当前板块用 `bg-primary-container text-on-primary-container` 标出 |
-| 左侧菜单 | `dm_left_menu`，sticky，底色 **secondary**（`app-sidebar bg-secondary text-secondary-content`），文字 secondary-content，选中项是 secondary-content 底色配 secondary 文字 |
+| 左侧菜单 | `dm_left_menu`，sticky，底色 **secondary**（`app-sidebar nested-menu-secondary text-secondary-content`），文字 secondary-content，选中项是 secondary-content 底色配 secondary 文字 |
 | 内容区 | `<main>` 内用 `mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8`，最上面是 `dm_flash_group` |
 
 窄屏（小于 `lg`）时应用栏分两行，四个板块仍全部可见；区域菜单使用全宽和自然高度，不占满视口。桌面保持 sticky 侧栏。
-
-左侧菜单的 secondary 配色暂时由 `assets/css/app.css` 里的 `.app-sidebar` 在侧栏范围内重新映射 token 实现，标记为 `WORKAROUND(upstream): duskmoon-dev/duskmoonui#79`。上游提供 secondary 变体后，删除这段 CSS，改用上游的写法。不要在别处复制这种 token 重映射。
 
 ## 3. 颜色
 
@@ -29,7 +27,7 @@
 3. **层级从低到高嵌套**：surface（页面）→ surface-container（卡片）→ surface-container-high（浮层、导航条）→ surface-container-highest（对话框）。不要把低层级放进高层级里。
 4. **语义色只表示状态**：`success`、`warning`、`error`、`info` 只用来表示状态（如"详情获取失败"用 error，"获取中"用 info），不用于装饰或品牌。
 5. **角色分工**：primary 是品牌和主操作；secondary 是辅助操作和导航（侧栏）；tertiary 是少量强调。
-6. **图标继承颜色**：`dm_mdi` 不设 `color`，除非图标必须和周围文字不同色。
+6. **图标继承颜色**：使用 DuskMoon 的 `dm_icon` 和 `ui:` 图标，默认继承文字颜色。应用栏和搜索字标旁使用 `brand:singularity` 的 `mono` 版本，浏览器标签页使用 `small` 版本。
 7. 边框：装饰性分隔线用 `border-outline-variant`，可交互元素的边框用 `border-outline`。
 
 ## 4. 组件
@@ -103,7 +101,7 @@ moonlight 下 `error` 按钮的文字对比度偏低，属于上游主题的问�
    - 空内容用虚线框提示（`border border-dashed border-outline-variant`）。
 4. **历史表格**：全宽，每个表格上面是一个 `<h2>`（来源、来源记录）。
 
-Markdown 一律用 `ItemComponents.markdown/1` 渲染（服务端渲染并 sanitize），长内容在卡片里限高滚动。`markdown-body` 里图片恢复为 inline 的规则在 `assets/css/app.css`，标记为 `WORKAROUND(upstream): duskmoon-dev/duskmoonui#86`；上游修复后删除。
+Markdown 一律用 `ItemComponents.markdown/1` 渲染（服务端渲染并 sanitize），长内容在卡片里限高滚动。图片沿用 DuskMoon Core 的 `markdown-body` 行内样式。
 
 ### 外部链接
 

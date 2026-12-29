@@ -132,7 +132,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcIndex do
       <.search_toolbar
         id="rfc-filters"
         title={@page_title}
-        icon="file-document-multiple-outline"
+        icon="ui:file-text"
         count_id="rfcs-total"
         count_text={
           dngettext("knowledge", "%{number} RFC", "%{number} RFCs", @total,
@@ -151,7 +151,7 @@ defmodule SingularityWeb.KnowledgeLive.RfcIndex do
         id="rfcs-empty"
         class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant px-4 py-10 text-sm text-on-surface-variant"
       >
-        <.dm_mdi name="magnify" class="size-7" aria-hidden="true" />
+        <.dm_icon name="ui:search" class="size-7" aria-hidden="true" />
         {dgettext("knowledge", "No RFCs match.")}
       </p>
 

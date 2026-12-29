@@ -9,7 +9,9 @@ defmodule SingularityWeb.KnowledgeSearchLiveTest do
     rfc_fixture(8446)
 
     {:ok, view, _html} = live(conn, ~p"/knowledge")
+    assert has_element?(view, "main svg[data-icon='brand:singularity']")
     assert has_element?(view, "main svg#knowledge-wordmark")
+    assert has_element?(view, "#knowledge-search button svg[data-icon='ui:search']")
     assert has_element?(view, "main form[role='search'] input[type='search']")
     refute has_element?(view, "main table")
     refute has_element?(view, "#knowledge-search-empty")
@@ -37,6 +39,7 @@ defmodule SingularityWeb.KnowledgeSearchLiveTest do
     assert_patch(view, ~p"/knowledge?#{%{q: "TLS protocol"}}")
 
     refute has_element?(view, "#knowledge-wordmark")
+    refute has_element?(view, "main svg[data-icon='brand:singularity']")
     assert has_element?(view, "#knowledge-results a[href='/knowledge/projects/#{project.id}']")
     assert has_element?(view, "#knowledge-results a[href='/knowledge/ietf-rfcs/8446']")
     assert has_element?(view, "#knowledge-results tr .line-clamp-1", "The second paragraph.")

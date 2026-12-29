@@ -95,7 +95,7 @@ defmodule SingularityWeb.SystemLive.Status do
       <div class="flex flex-wrap gap-4 items-center justify-between">
         <h1 class="text-2xl font-bold">{@page_title}</h1>
         <.dm_btn id="refresh-status" size="sm" variant="secondary" phx-click="refresh">
-          <.dm_mdi name="refresh" class="h-4 w-4" />{dgettext("system", "Refresh")}
+          <.dm_icon name="ui:refresh" class="h-4 w-4" />{dgettext("system", "Refresh")}
         </.dm_btn>
       </div>
       <div id="storage-stats" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -162,7 +162,7 @@ defmodule SingularityWeb.SystemLive.Status do
             <.row_actions>
               <.row_action
                 id={"retry-job-#{job.id}"}
-                icon="refresh"
+                icon="ui:refresh"
                 label={dgettext("system", "Retry job")}
                 phx-click="retry-job"
                 phx-value-id={job.id}
@@ -220,7 +220,7 @@ defmodule SingularityWeb.SystemLive.Status do
             <:col :let={issue} label={dgettext("system", "Actions")} label_class="text-right">
               <.row_actions :if={issue.status == :orphan}>
                 <.row_action
-                  icon="archive-outline"
+                  icon="ui:archive"
                   label={dgettext("system", "Quarantine file")}
                   destructive
                   phx-click="quarantine"

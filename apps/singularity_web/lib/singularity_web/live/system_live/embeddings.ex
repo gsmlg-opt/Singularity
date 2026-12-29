@@ -129,7 +129,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
           id="embedding-overview"
           eyebrow={dgettext("system", "Search")}
           title={dgettext("system", "Embedding models")}
-          icon="database-search-outline"
+          icon="ui:network"
         >
           <:description>
             {dgettext(
@@ -231,7 +231,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
                 :if={model.available}
                 id={"probe-#{model.id}"}
                 label={dgettext("system", "Test connection")}
-                icon="connection"
+                icon="ui:connection"
                 phx-click="test"
                 phx-value-id={model.id}
                 aria-disabled={@testing != nil}
@@ -240,7 +240,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
                 :if={@status.passages and model.available and !model.active}
                 id={"activate-#{model.id}"}
                 label={dgettext("system", "Activate model")}
-                icon="play-circle-outline"
+                icon="ui:play"
                 phx-click="activate"
                 phx-value-id={model.id}
                 data-confirm={
@@ -256,7 +256,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
                 :if={model.active}
                 id="embedding-rebuild"
                 label={dgettext("system", "Rebuild active index")}
-                icon="refresh"
+                icon="ui:refresh"
                 destructive
                 phx-click="rebuild"
                 phx-value-id={model.id}
@@ -271,7 +271,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
                 :if={model.managed and !model.selected}
                 id={"remove-#{model.id}"}
                 label={dgettext("system", "Remove profile")}
-                icon="delete-outline"
+                icon="ui:trash"
                 destructive
                 phx-click="remove"
                 phx-value-id={model.id}
