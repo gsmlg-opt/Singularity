@@ -225,12 +225,12 @@ defmodule Singularity.Backup do
   end
 
   # Never export application credentials, job arguments or raw errors. The
-  # source config currently supports only public identifiers and feed URLs.
+  # source config currently supports identifiers, scope, access mode and feed URLs.
   defp check_urls! do
     ensure!(
       rows("""
         SELECT 1 FROM sources
-        WHERE (config - ARRAY['language', 'since', 'user', 'url']::text[]) <> '{}'::jsonb
+        WHERE (config - ARRAY['language', 'since', 'user', 'url', 'repo', 'organization', 'project', 'group', 'scope', 'access', 'package']::text[]) <> '{}'::jsonb
         LIMIT 1
       """) == [],
       :unsupported_source_config

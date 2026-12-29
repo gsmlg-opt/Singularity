@@ -10,8 +10,8 @@ defmodule SingularityWeb.KnowledgeSearch do
   attr :query, :string, required: true
   attr :placeholder, :string, required: true
   attr :reset_path, :string, required: true
-  attr :label, :string, required: true
-  attr :clear_label_path, :string, required: true
+  attr :label, :string, default: nil
+  attr :clear_label_path, :string, default: nil
   slot :filters
 
   def search_toolbar(assigns) do

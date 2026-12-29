@@ -1,10 +1,10 @@
 # Singularity
 
-A self-hosted, single-user knowledge base built with Elixir, Phoenix LiveView, Duskmoon, PostgreSQL 17 and Styx. Search software projects, IETF RFCs, books, documents and articles from **Knowledge**.
+A self-hosted, single-user knowledge base built with Elixir, Phoenix LiveView, Duskmoon, PostgreSQL 17 and Styx. Search software projects, packages, release notes, issues, IETF RFCs, books, documents and articles from **Knowledge**.
 
 ## Use the library
 
-- **Source → Sources** runs GitHub Trending, GitHub Stars, RFC Editor and RSS/Atom syncs. The first boot seeds daily Trending sources. GitHub metadata and README refreshes share a rate-limited queue. Set `GITHUB_TOKEN` through the environment if needed. RFC sync requires outbound rsync.
+- **Source → Sources** runs GitHub Trending, GitHub Stars, RFC Editor, RSS/Atom and [software subscriptions](#software-subscriptions). The first boot seeds daily Trending sources. GitHub metadata and README refreshes share a rate-limited queue. Set `GITHUB_TOKEN` through the environment if needed. RFC sync requires outbound rsync.
 - **Source → Manual** adds any Git address or uploads an EPUB or PDF (up to 1000 MiB). Originals are content-addressed in `DATA_DIR/published-books`. For SSH imports set `BOOK_IMPORT_SSH_HOSTS` to comma-separated exact SSH targets and mount the service account's SSH config, known hosts and identity read-only under `/app/.ssh`.
 - An item leaving its last complete source gets 30 days before automatic removal. Manual additions, instructions, deprecation decisions and manual labels retain it permanently, even after the annotation is cleared. Empty or incomplete results never prune.
 - A failed book extraction can be retried in the book view or by uploading the same file again. `Singularity.Knowledge.reconcile_book_files()` reports missing and orphaned files. Review the report before using `cleanup: true`, which removes recognized orphans older than 24 hours.
@@ -72,3 +72,26 @@ Open **Source → Sources** to configure a subscription. GitHub Trending, GitHub
 - Treat the archive and backups as private data. The database stores original metadata pages, including any sensitive content returned by upstreams. Identical page bodies share one copy across sources. Deleting a source also drops its archive references and unreferenced bodies. Plan disk space for changed responses and run history.
 
 Before upgrading from v0.9.0, stop writers and back up PostgreSQL and DATA_DIR together. Run `bin/migrate` with the new release. Restore an older snapshot with the matching release before upgrading. Existing runs have no archived pages until their sources run again. [Collection design and limits](docs/superpowers/specs/2026-12-29-checkpointed-collection-design.md).
+
+## Software subscriptions
+
+In **Source → Sources**, add one subscription per repository, organization, group or public package. For example, add the GitHub organization `elixir-lang` with the default metadata scope. Add `elixir-lang/elixir` separately with the releases scope to index release notes. Both sources share the same project. New repositories appear on the next organization sync.
+
+| Source | Input and example | Default interval |
+| --- | --- | --- |
+| GitHub repository | `repo` · `elixir-lang/elixir` | Daily |
+| GitHub organization | `organization` · `elixir-lang` | Daily |
+| GitLab.com project | `project` · `group/subgroup/project` | Daily |
+| GitLab.com group | `group` · `group/subgroup` | Daily |
+| Hex, npm, PyPI | `package` · `plug`, `@types/node`, `sampleproject` | Six hours |
+| crates.io, Go modules, pub.dev | `package` · `itoa`, `rsc.io/quote`, `path` | Six hours |
+
+**Repository scope.** Individual projects default to all available records. Groups and organizations default to metadata. Choose files, releases, issues or all to collect more for each discovered member. Files include the default README (root README.md on GitLab) and root CHANGELOG.md. GitHub Discussions require authenticated access. Collection includes the initial issue or discussion body and comment counts when available. It excludes comment threads, pull requests and release binaries from the extracted records. GitLab includes public projects in subgroups. Large organizations can exceed the 10,000-page run limit. Start with metadata and subscribe separately to busy projects.
+
+**Access.** GitHub repository and organization subscriptions default to public and omit credentials. Authenticated subscriptions require a token in Settings or GITHUB_TOKEN and may archive private records. If a project is shared by public and authenticated subscriptions, background detail and README refreshes remain anonymous. GitLab.com and package registries are public only. Enter only public package names and Go module paths. These names go to their respective registries. Keep the instance, database and backups private. Removing a token does not erase archived data.
+
+**Browsing.** Use **Knowledge → Projects** for repositories and **Knowledge → Software records** for their files, releases, issues, discussions and packages. Filter by host, registry or type. Open a record to inspect its history, source links and matching projects. Package entries show the selected version, up to 128 version names within 3 KiB and up to 200 direct dependency names. Dependencies link to packages already collected from the same registry. No code is installed or executed. The collector does not download package archives or resolve transitive dependencies.
+
+Every new subscription uses the [checkpoint and replay controls](#collection-and-recovery). Each registry has a separate queue limited to one request every two seconds. The GitHub API queue is shared. No new source is enabled by upgrading. No additional database migration is needed from v0.9.1.
+
+[GitHub and GitLab details](docs/superpowers/specs/2026-12-29-software-forges-design.md) · [Package metadata and limits](docs/superpowers/plans/2026-12-29-package-collectors.md)

@@ -24,6 +24,13 @@ config :singularity, Styx,
     web_content: [limit: 1, rate_limit: [allowed: 1, period: 3]],
     github_web: [limit: 1, rate_limit: [allowed: 1, period: 30]],
     github_api: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    gitlab_api: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    hex_package: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    npm_package: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    pypi_package: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    crates_package: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    go_module: [limit: 1, rate_limit: [allowed: 1, period: 2]],
+    pub_package: [limit: 1, rate_limit: [allowed: 1, period: 2]],
     rfc_editor: [limit: 1, rate_limit: [allowed: 1, period: 60]]
   ],
   plugins: [
@@ -43,6 +50,16 @@ config :singularity, :collectors, [
   Singularity.Collectors.Rss,
   Singularity.Collectors.GithubTrending,
   Singularity.Collectors.GithubStars,
+  Singularity.Collectors.GithubRepository,
+  Singularity.Collectors.GithubOrganization,
+  Singularity.Collectors.GitlabProject,
+  Singularity.Collectors.GitlabGroup,
+  Singularity.Collectors.HexPackage,
+  Singularity.Collectors.NpmPackage,
+  Singularity.Collectors.PypiPackage,
+  Singularity.Collectors.CratesPackage,
+  Singularity.Collectors.GoModule,
+  Singularity.Collectors.PubPackage,
   Singularity.Collectors.IetfRfc
 ]
 

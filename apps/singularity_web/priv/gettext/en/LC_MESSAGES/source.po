@@ -77,7 +77,7 @@ msgstr ""
 msgid "Collect now"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:385
+#: lib/singularity_web/live/source_live/form.ex:475
 #, elixir-autogen, elixir-format
 msgid "Collection interval (minutes)"
 msgstr ""
@@ -173,7 +173,7 @@ msgstr ""
 msgid "Latest run"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:345
+#: lib/singularity_web/live/source_live/form.ex:419
 #: lib/singularity_web/live/source_live/index.ex:64
 #: lib/singularity_web/live/source_live/manual.ex:150
 #, elixir-autogen, elixir-format
@@ -211,7 +211,7 @@ msgstr ""
 msgid "Repository address"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:391
+#: lib/singularity_web/live/source_live/form.ex:481
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
@@ -401,32 +401,32 @@ msgstr ""
 msgid "View run"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:326
+#: lib/singularity_web/live/source_live/form.ex:400
 #, elixir-autogen, elixir-format
 msgid "Add a project manually"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:287
+#: lib/singularity_web/live/source_live/form.ex:361
 #, elixir-autogen, elixir-format
 msgid "Back to sources"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:296
+#: lib/singularity_web/live/source_live/form.ex:370
 #, elixir-autogen, elixir-format
 msgid "Choose another source type"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:219
+#: lib/singularity_web/live/source_live/form.ex:283
 #, elixir-autogen, elixir-format
 msgid "Collect items from this source into your knowledge base."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:220
+#: lib/singularity_web/live/source_live/form.ex:284
 #, elixir-autogen, elixir-format
 msgid "Configure the source in the next step"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:186
+#: lib/singularity_web/live/source_live/form.ex:208
 #, elixir-autogen, elixir-format
 msgid "Enter a GitHub username"
 msgstr ""
@@ -441,7 +441,7 @@ msgstr ""
 msgid "GitHub Trending"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:319
+#: lib/singularity_web/live/source_live/form.ex:393
 #, elixir-autogen, elixir-format
 msgid "Have a specific project in mind?"
 msgstr ""
@@ -451,43 +451,44 @@ msgstr ""
 msgid "IETF RFCs"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:200
+#: lib/singularity_web/live/source_live/form.ex:222
 #, elixir-autogen, elixir-format
 msgid "Set a name and collection interval"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:172
+#: lib/singularity_web/live/source_live/form.ex:194
 #, elixir-autogen, elixir-format
 msgid "Choose a time range and an optional language"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:182
+#: lib/singularity_web/live/source_live/form.ex:204
 #, elixir-autogen, elixir-format
 msgid "Follow the repositories a GitHub user stars as their collection changes."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:196
+#: lib/singularity_web/live/source_live/form.ex:218
 #, elixir-autogen, elixir-format
 msgid "Read full-text RFCs from the RFC Editor and track changes to each document."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:194
+#: lib/singularity_web/live/source_live/form.ex:216
 #, elixir-autogen, elixir-format
 msgid "Reference documents"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:301
+#: lib/singularity_web/live/source_live/form.ex:375
 #, elixir-autogen, elixir-format
 msgid "Select a source to start adding projects or reference documents to your knowledge base."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:166
-#: lib/singularity_web/live/source_live/form.ex:180
+#: lib/singularity_web/live/source_live/form.ex:188
+#: lib/singularity_web/live/source_live/form.ex:202
+#: lib/singularity_web/live/source_live/form.ex:243
 #, elixir-autogen, elixir-format
 msgid "Software projects"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:168
+#: lib/singularity_web/live/source_live/form.ex:190
 #, elixir-autogen, elixir-format
 msgid "Track repositories on GitHub’s daily, weekly, or monthly trending charts."
 msgstr ""
@@ -667,12 +668,12 @@ msgstr ""
 msgid "Add document"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:374
+#: lib/singularity_web/live/source_live/form.ex:448
 #, elixir-autogen, elixir-format
 msgid "Add the feed host and article hosts to WEB_CONTENT_HOSTS. Links on other hosts are saved without fetching their contents."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:208
+#: lib/singularity_web/live/source_live/form.ex:230
 #, elixir-autogen, elixir-format
 msgid "Articles"
 msgstr ""
@@ -697,7 +698,7 @@ msgstr ""
 msgid "Document"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:210
+#: lib/singularity_web/live/source_live/form.ex:232
 #, elixir-autogen, elixir-format
 msgid "Enter a feed URL on a configured host"
 msgstr ""
@@ -717,12 +718,12 @@ msgstr ""
 msgid "Page URL"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:159
+#: lib/singularity_web/live/source_live/form.ex:181
 #, elixir-autogen, elixir-format
 msgid "RSS / Atom"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:209
+#: lib/singularity_web/live/source_live/form.ex:231
 #, elixir-autogen, elixir-format
 msgid "Save articles from a feed as they are published."
 msgstr ""
@@ -995,4 +996,209 @@ msgstr ""
 #: lib/singularity_web/live/source_live/run_show.ex:139
 #, elixir-autogen, elixir-format
 msgid "View original run"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:289
+#, elixir-autogen, elixir-format
+msgid "All available records"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:295
+#, elixir-autogen, elixir-format
+msgid "Authenticated"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:167
+#, elixir-autogen, elixir-format
+msgid "Collection scope"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:176
+#, elixir-autogen, elixir-format
+msgid "Crate name (e.g. serde)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:180
+#, elixir-autogen, elixir-format
+msgid "Dart package name (e.g. http)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:247
+#, elixir-autogen, elixir-format
+msgid "Discover projects and choose which records to collect for each one."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:293
+#, elixir-autogen, elixir-format
+msgid "Discussions"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:257
+#, elixir-autogen, elixir-format
+msgid "Enter a project path and choose a scope"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:272
+#, elixir-autogen, elixir-format
+msgid "Enter a public module path"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:256
+#, elixir-autogen, elixir-format
+msgid "Enter an organization or group path"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:273
+#, elixir-autogen, elixir-format
+msgid "Enter the package name in this registry"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:168
+#, elixir-autogen, elixir-format
+msgid "GitHub access"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:161
+#, elixir-autogen, elixir-format
+msgid "GitHub organization"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:159
+#, elixir-autogen, elixir-format
+msgid "GitHub repository"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:165
+#, elixir-autogen, elixir-format
+msgid "GitLab group"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:163
+#, elixir-autogen, elixir-format
+msgid "GitLab project"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:177
+#, elixir-autogen, elixir-format
+msgid "Go module"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:166
+#, elixir-autogen, elixir-format
+msgid "Group or subgroup"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:169
+#, elixir-autogen, elixir-format
+msgid "Hex package"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:291
+#, elixir-autogen, elixir-format
+msgid "Issues"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:162
+#, elixir-autogen, elixir-format
+msgid "Organization"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:172
+#, elixir-autogen, elixir-format
+msgid "Package name (e.g. @types/node)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:170
+#, elixir-autogen, elixir-format
+msgid "Package name (e.g. phoenix)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:164
+#, elixir-autogen, elixir-format
+msgid "Project (group/project)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:288
+#, elixir-autogen, elixir-format
+msgid "Project metadata only"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:174
+#, elixir-autogen, elixir-format
+msgid "Project name (e.g. requests)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:294
+#, elixir-autogen, elixir-format
+msgid "Public"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:458
+#, elixir-autogen, elixir-format
+msgid "Public access skips discussions. Discussions require authenticated access and a GitHub token in Settings. Authenticated collection can archive private data visible to everyone with access to this knowledge base."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:178
+#, elixir-autogen, elixir-format
+msgid "Public module path (e.g. golang.org/x/text)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:173
+#, elixir-autogen, elixir-format
+msgid "PyPI package"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:290
+#, elixir-autogen, elixir-format
+msgid "README and changelog"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:292
+#, elixir-autogen, elixir-format
+msgid "Releases"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:160
+#, elixir-autogen, elixir-format
+msgid "Repository (owner/repo)"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:267
+#, elixir-autogen, elixir-format
+msgid "Software packages"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:467
+#, elixir-autogen, elixir-format
+msgid "The module path is sent to proxy.golang.org. Only enter public paths."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:269
+#, elixir-autogen, elixir-format
+msgid "Track a package’s versions, dependencies and upstream links."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:252
+#, elixir-autogen, elixir-format
+msgid "Track one project, its releases, issues, README and changelog."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:464
+#, elixir-autogen, elixir-format
+msgid "Use a public path on gitlab.com. Nested groups are supported."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:175
+#, elixir-autogen, elixir-format
+msgid "crates.io package"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:171
+#, elixir-autogen, elixir-format
+msgid "npm package"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/form.ex:179
+#, elixir-autogen, elixir-format
+msgid "pub.dev package"
 msgstr ""

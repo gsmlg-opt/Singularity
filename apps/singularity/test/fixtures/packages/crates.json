@@ -1,0 +1,35 @@
+{
+  "crate": {
+    "name": "itoa",
+    "default_version": "1.0.19",
+    "max_version": "1.0.19",
+    "max_stable_version": "1.0.19",
+    "repository": "https://github.com/dtolnay/itoa",
+    "documentation": "https://docs.rs/itoa",
+    "homepage": null,
+    "description": "Fast integer primitive to string conversion"
+  },
+  "versions": [
+    {
+      "id": 3755435,
+      "num": "1.0.19",
+      "license": "MIT OR Apache-2.0",
+      "created_at": "2026-11-09T01:42:29.996457Z",
+      "yanked": false
+    },
+    {
+      "id": 2143864,
+      "num": "1.0.18",
+      "license": "MIT OR Apache-2.0",
+      "created_at": "2026-03-20T00:12:37.043881Z",
+      "yanked": false
+    },
+    {
+      "id": 1904450,
+      "num": "1.0.17",
+      "license": "MIT OR Apache-2.0",
+      "created_at": "2025-12-27T06:56:40.320008Z",
+      "yanked": false
+    }
+  ]
+}

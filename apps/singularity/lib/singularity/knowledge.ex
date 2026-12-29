@@ -85,14 +85,14 @@ defmodule Singularity.Knowledge do
 
         {items, updates} =
           Enum.map_reduce(result.entries, [], fn entry, updates ->
-            item = upsert_item!(entry, now)
+            previous = Map.get(before, {entry.item_kind, entry.external_id})
+            content = content_change(entry, previous)
+            item = upsert_item!(entry, now, content)
             insert_observation!(item, source, entry.period || result.period, entry, now)
             add_trending_label!(item, entry, now)
             sync_entry_labels!(item, entry, now)
-            unless replay?, do: keep_details!(item, entry, now)
+            if not replay? or entry.details != nil, do: keep_details!(item, entry, now)
 
-            previous = Map.get(before, {item.kind, item.external_id})
-            content = put_content!(item, entry, previous, now)
             {item, prepend_update(updates, item, entry, previous, content)}
           end)
 
@@ -150,7 +150,7 @@ defmodule Singularity.Knowledge do
   # fields and the md5 of the content, for entries of non-project kinds or with content.
   defp tracked_state(entries) do
     entries
-    |> Enum.filter(&(&1.item_kind != @project or &1.content_path != nil))
+    |> Enum.filter(&(&1.item_kind != @project or &1.content_path != nil or &1.content != nil))
     |> Enum.group_by(& &1.item_kind, & &1.external_id)
     |> Enum.flat_map(fn {kind, external_ids} ->
       Item
@@ -163,6 +163,7 @@ defmodule Singularity.Knowledge do
         summary: i.summary,
         published_at: i.published_at,
         attributes: i.attributes,
+        id: i.id,
         content_md5: fragment("md5(?)", i.content)
       })
       |> Repo.all()
@@ -175,41 +176,36 @@ defmodule Singularity.Knowledge do
   defp sync_entry_labels!(item, %Entry{labels: labels}, now),
     do: sync_auto_labels!(item.id, labels, now)
 
-  # Writes the entry's content when its text differs from the stored one.
-  # Returns `:unchanged` or `{:changed, old_content_or_nil, new_content}`.
-  defp put_content!(item, %Entry{content: text}, previous, now) when is_binary(text) do
-    write_content!(item, text, previous, now)
-  end
+  # Supply changed text to the original upsert. The revision trigger must see
+  # the full record, never an intermediate version with stale or missing text.
+  defp content_change(%Entry{content: text}, previous) when is_binary(text),
+    do: compare_content(text, previous)
 
-  defp put_content!(_item, %Entry{content_path: nil}, _previous, _now), do: :unchanged
+  defp content_change(%Entry{content_path: nil}, _previous), do: :unchanged
 
-  defp put_content!(item, %Entry{content_path: path}, previous, now) do
+  defp content_change(%Entry{content_path: path, external_id: key}, previous) do
     case File.read(path) do
       {:ok, bytes} ->
-        write_content!(item, bytes, previous, now)
+        compare_content(bytes, previous)
 
       {:error, reason} ->
-        Logger.warning("content of #{item.external_id} not read from #{path}: #{inspect(reason)}")
+        Logger.warning("content of #{key} not read from #{path}: #{inspect(reason)}")
         :unchanged
     end
   end
 
-  defp write_content!(item, bytes, previous, now) do
+  defp compare_content(bytes, previous) do
     text = to_text(bytes)
-    md5 = :crypto.hash(:md5, text) |> Base.encode16(case: :lower)
+    digest = :crypto.hash(:md5, text) |> Base.encode16(case: :lower)
     previous_md5 = previous && previous.content_md5
 
-    if md5 == previous_md5 do
+    if digest == previous_md5 do
       :unchanged
     else
       old =
         if previous_md5,
-          do: Repo.one(from(i in Item, where: i.id == ^item.id, select: i.content), log: false)
-
-      # Full texts are large; they are kept out of the query log.
-      Item
-      |> where(id: ^item.id)
-      |> Repo.update_all([set: [content: text, content_updated_at: now]], log: false)
+          do:
+            Repo.one(from(i in Item, where: i.id == ^previous.id, select: i.content), log: false)
 
       {:changed, old, text}
     end
@@ -384,7 +380,13 @@ defmodule Singularity.Knowledge do
   defp details_stale?(%Item{details_fetched_at: fetched_at}, now),
     do: DateTime.diff(now, fetched_at) >= @details_ttl_seconds
 
-  defp upsert_item!(%Entry{} = entry, now) do
+  defp upsert_item!(%Entry{} = entry, now, content) do
+    fields =
+      case content do
+        :unchanged -> []
+        {:changed, _, text} -> [content: text, content_updated_at: now]
+      end
+
     %Item{}
     |> Item.changeset(%{
       kind: entry.item_kind,
@@ -397,8 +399,10 @@ defmodule Singularity.Knowledge do
       first_seen_at: now,
       last_seen_at: now
     })
+    |> Ecto.Changeset.change(fields)
     |> Repo.insert!(
-      on_conflict: {:replace, replace_on_conflict(entry.item_kind)},
+      log: fields == [],
+      on_conflict: {:replace, replace_on_conflict(entry.item_kind) ++ Keyword.keys(fields)},
       conflict_target: [:kind, :external_id],
       returning: @returning
     )
@@ -623,6 +627,9 @@ defmodule Singularity.Knowledge do
   defdelegate activate_embedding_profile(id), to: Singularity.Knowledge.EmbeddingProfiles
   defdelegate test_embedding_profile(id), to: Singularity.Knowledge.EmbeddingProfiles
   defdelegate reindex_embeddings(id), to: Singularity.Knowledge.EmbeddingProfiles
+
+  defdelegate software_items(query, kind, page), to: Singularity.Knowledge.Software
+  defdelegate software_item!(id), to: Singularity.Knowledge.Software
 
   defdelegate agent_search(args), to: Singularity.Knowledge.Reader, as: :search
   defdelegate agent_read(args), to: Singularity.Knowledge.Reader, as: :read
@@ -940,6 +947,19 @@ defmodule Singularity.Knowledge do
   end
 
   defp apply_details!(%Item{} = item, %{attributes: attributes} = details, now) do
+    # Automatic refreshes must retain the subscription's access policy. If two
+    # subscriptions share a project, only the explicitly authenticated one may
+    # use credentials. Ordinary background jobs stay anonymous.
+    attributes =
+      item.attributes
+      |> Map.take(~w(collector_access provider path repository))
+      |> Map.merge(attributes)
+
+    attributes =
+      if item.attributes["collector_access"] == "public",
+        do: Map.put(attributes, "collector_access", "public"),
+        else: attributes
+
     item =
       item
       |> Ecto.Changeset.change(

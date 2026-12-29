@@ -17,10 +17,17 @@ defmodule Singularity.SystemTest do
     assert Enum.map(status.queues, & &1.name) == [
              "book_import",
              "collect",
+             "crates_package",
              "default",
              "embeddings",
              "github_api",
              "github_web",
+             "gitlab_api",
+             "go_module",
+             "hex_package",
+             "npm_package",
+             "pub_package",
+             "pypi_package",
              "rfc_editor",
              "web_content"
            ]

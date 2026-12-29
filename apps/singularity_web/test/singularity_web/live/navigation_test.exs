@@ -13,7 +13,11 @@ defmodule SingularityWeb.NavigationTest do
   @sections [
     {"/", "overview", "overview-home", [{"/", "Overview"}, {"/overview/activity", "Activity"}]},
     {"/knowledge", "knowledge", "knowledge-all",
-     [{"/knowledge", "All knowledge"}, {"/knowledge/projects", "Software projects"}]},
+     [
+       {"/knowledge", "All knowledge"},
+       {"/knowledge/projects", "Software projects"},
+       {"/knowledge/software", "Software records"}
+     ]},
     {"/source/sources", "source", "source-sources",
      [
        {"/source/sources", "Sources"},

@@ -103,13 +103,21 @@ defmodule SingularityWeb.KnowledgeLive.Show do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} socket={@socket} section={:knowledge} active="knowledge-projects">
-      <.link
-        id="item-history"
-        class="text-primary text-sm"
-        navigate={~p"/knowledge/items/#{@project.id}/history"}
+      <nav
+        class="flex flex-wrap gap-4 text-primary text-sm"
+        aria-label={dgettext("knowledge", "Project records")}
       >
-        {dgettext("knowledge", "Links and history")}
-      </.link>
+        <.link id="item-history" navigate={~p"/knowledge/items/#{@project.id}/history"}>
+          {dgettext("knowledge", "Links and history")}
+        </.link>
+        <.link
+          :if={String.starts_with?(@project.external_id, ["github.com/", "gitlab.com/"])}
+          id="project-software"
+          navigate={~p"/knowledge/software?#{%{q: @project.external_id}}"}
+        >
+          {dgettext("knowledge", "Software records")}
+        </.link>
+      </nav>
       <header id="project-header" class="space-y-3">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0 space-y-2">
@@ -369,32 +377,7 @@ defmodule SingularityWeb.KnowledgeLive.Show do
         </aside>
       </div>
 
-      <section class="space-y-3">
-        <h2 class="text-lg font-semibold">{dgettext("knowledge", "Sources")}</h2>
-        <.dm_table id="item-sources" data={@item_sources} hover>
-          <:col :let={kept} label={dgettext("knowledge", "Source")}>
-            <.link
-              :if={kept.source}
-              navigate={~p"/source/sources/#{kept.source.id}"}
-              class="text-primary"
-            >
-              {kept.source.name}
-            </.link>
-            <span :if={!kept.source}>{dgettext("knowledge", "Added manually")}</span>
-          </:col>
-          <:col :let={kept} label={dgettext("knowledge", "Added")}>
-            {format_time(kept.added_at)}
-          </:col>
-          <:col :let={kept} label={dgettext("knowledge", "Status")}>
-            <.dm_badge :if={!kept.removed_at} variant="success" size="sm">
-              {dgettext("knowledge", "Active")}
-            </.dm_badge>
-            <.dm_badge :if={kept.removed_at} variant="neutral" size="sm">
-              {dgettext("knowledge", "Left on %{date}", date: format_date(kept.removed_at))}
-            </.dm_badge>
-          </:col>
-        </.dm_table>
-      </section>
+      <.item_source_table item_sources={@item_sources} />
 
       <section class="space-y-3">
         <h2 class="text-lg font-semibold">{dgettext("knowledge", "Source records")}</h2>

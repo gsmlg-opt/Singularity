@@ -1,7 +1,9 @@
 defmodule SingularityWeb.KnowledgeLive.Search do
   use SingularityWeb, :live_view
 
-  import SingularityWeb.ItemComponents, only: [item_path: 1]
+  import SingularityWeb.ItemComponents,
+    only: [item_path: 1, software_label: 1, software_origin: 1]
+
   import SingularityWeb.RfcComponents, only: [rfc_name: 1]
 
   alias Singularity.Knowledge
@@ -61,6 +63,16 @@ defmodule SingularityWeb.KnowledgeLive.Search do
   defp search_path(q, page), do: ~p"/knowledge?#{%{q: q, page: page}}"
 
   defp result_title(%{kind: "ietf_rfc"} = rfc), do: "#{rfc_name(rfc)} · #{rfc.title}"
+
+  defp result_title(%{kind: "software_package"} = item),
+    do: "#{software_origin(item)} · #{item.title}"
+
+  defp result_title(%{kind: "software_" <> _, attributes: %{"path" => path}} = item)
+       when is_binary(path) and item.kind != "software_project" do
+    prefix = path <> " · "
+    if String.starts_with?(item.title, prefix), do: item.title, else: prefix <> item.title
+  end
+
   defp result_title(item), do: item.title
 
   defp kind_label("software_project"), do: dgettext("knowledge", "Project")
@@ -68,7 +80,7 @@ defmodule SingularityWeb.KnowledgeLive.Search do
   defp kind_label("published_book"), do: dgettext("knowledge", "Book")
   defp kind_label("article"), do: dgettext("knowledge", "Article")
   defp kind_label("document"), do: dgettext("knowledge", "Document")
-  defp kind_label(kind), do: kind
+  defp kind_label(kind), do: software_label(kind)
 
   defp kind_variant("ietf_rfc"), do: "secondary"
   defp kind_variant("published_book"), do: "tertiary"

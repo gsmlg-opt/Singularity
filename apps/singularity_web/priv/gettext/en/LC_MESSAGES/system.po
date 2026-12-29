@@ -278,7 +278,7 @@ msgstr ""
 msgid "Add model"
 msgstr ""
 
-#: lib/singularity_web/components/layouts.ex:190
+#: lib/singularity_web/components/layouts.ex:196
 #: lib/singularity_web/live/system_live/agents.ex:10
 #, elixir-autogen, elixir-format
 msgid "Agent access"
@@ -425,7 +425,7 @@ msgstr ""
 msgid "Embedding models"
 msgstr ""
 
-#: lib/singularity_web/components/layouts.ex:184
+#: lib/singularity_web/components/layouts.ex:190
 #: lib/singularity_web/live/system_live/embeddings.ex:9
 #, elixir-autogen, elixir-format
 msgid "Embeddings"

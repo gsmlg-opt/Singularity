@@ -28,7 +28,9 @@ defmodule Singularity.Knowledge.FetchDetailsWorker do
   defp fetch(project) do
     ["github.com", owner, repo] = String.split(project.external_id, "/")
 
-    case GitHub.fetch_repo(owner, repo, token: Settings.get_github_token()) do
+    token = if project.attributes["collector_access"] != "public", do: Settings.get_github_token()
+
+    case GitHub.fetch_repo(owner, repo, token: token) do
       {:ok, details} ->
         {:ok, _project} = Knowledge.put_details(project, details, DateTime.utc_now())
         :ok

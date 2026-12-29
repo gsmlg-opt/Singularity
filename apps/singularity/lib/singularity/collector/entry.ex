@@ -1,8 +1,9 @@
 defmodule Singularity.Collector.Entry do
   @moduledoc """
   One collected object as reported by a collector. `period` overrides the
-  result's period for this entry's observation; `details` are GitHub details
+  result's period for this entry's observation; `details` are project details
   already in hand, stored as freshly fetched instead of queueing a fetch.
+  `content` provides inline text and takes precedence over a file.
   `content_path` is a file whose text becomes the item's Markdown content;
   `labels`, when a list, is the item's complete set of automatic labels.
   """

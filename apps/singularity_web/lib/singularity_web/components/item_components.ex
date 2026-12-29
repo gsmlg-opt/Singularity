@@ -3,6 +3,70 @@ defmodule SingularityWeb.ItemComponents do
 
   use SingularityWeb, :html
 
+  @software_kinds ~w(software_package software_release software_issue software_discussion software_file)
+  @software_providers [
+    {"github", "GitHub"},
+    {"gitlab", "GitLab"},
+    {"hex", "Hex"},
+    {"npm", "npm"},
+    {"pypi", "PyPI"},
+    {"crates", "crates.io"},
+    {"go", "Go"},
+    {"pub", "pub.dev"}
+  ]
+
+  def software_providers, do: @software_providers
+  def software_kinds, do: @software_kinds
+
+  def software_label("software_package"), do: dgettext("knowledge", "Package")
+  def software_label("software_release"), do: dgettext("knowledge", "Release")
+  def software_label("software_issue"), do: dgettext("knowledge", "Issue")
+  def software_label("software_discussion"), do: dgettext("knowledge", "Discussion")
+  def software_label("software_file"), do: dgettext("knowledge", "File")
+  def software_label(other), do: other
+
+  def software_origin(item) do
+    value = item.attributes["registry"] || item.attributes["provider"]
+
+    case List.keyfind(@software_providers, value, 0) do
+      {_, label} -> label
+      _ -> "—"
+    end
+  end
+
+  attr :item_sources, :list, required: true
+
+  def item_source_table(assigns) do
+    ~H"""
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">{dgettext("knowledge", "Sources")}</h2>
+      <.dm_table id="item-sources" data={@item_sources} hover>
+        <:col :let={kept} label={dgettext("knowledge", "Source")}>
+          <.link
+            :if={kept.source}
+            navigate={~p"/source/sources/#{kept.source.id}"}
+            class="text-primary"
+          >
+            {kept.source.name}
+          </.link>
+          <span :if={!kept.source}>{dgettext("knowledge", "Added manually")}</span>
+        </:col>
+        <:col :let={kept} label={dgettext("knowledge", "Added")}>
+          {format_time(kept.added_at)}
+        </:col>
+        <:col :let={kept} label={dgettext("knowledge", "Status")}>
+          <.dm_badge :if={!kept.removed_at} variant="success" size="sm">
+            {dgettext("knowledge", "Active")}
+          </.dm_badge>
+          <.dm_badge :if={kept.removed_at} variant="neutral" size="sm">
+            {dgettext("knowledge", "Left on %{date}", date: format_date(kept.removed_at))}
+          </.dm_badge>
+        </:col>
+      </.dm_table>
+    </section>
+    """
+  end
+
   @doc "The detail page of a changed or listed item, or nil when it has none."
   def item_path(%{kind: "ietf_rfc", external_id: "rfc" <> number}),
     do: ~p"/knowledge/ietf-rfcs/#{number}"
@@ -20,6 +84,12 @@ defmodule SingularityWeb.ItemComponents do
 
   def item_path(%{kind: kind, id: id}) when kind in ["article", "document"] and is_integer(id),
     do: ~p"/knowledge/library/#{id}"
+
+  def item_path(%{kind: kind, item_id: id}) when kind in @software_kinds and is_integer(id),
+    do: ~p"/knowledge/software/#{id}"
+
+  def item_path(%{kind: kind, id: id}) when kind in @software_kinds and is_integer(id),
+    do: ~p"/knowledge/software/#{id}"
 
   def item_path(_item), do: nil
 

@@ -192,6 +192,41 @@ defmodule Singularity.BackupTest do
     assert Repo.aggregate(Styx.Job, :count) == 1
   end
 
+  test "software subscriptions round-trip scope and access mode without credentials", %{
+    path: path,
+    output: output
+  } do
+    configs = %{
+      "github_organization" => %{
+        "organization" => "acme",
+        "scope" => "issues",
+        "access" => "authenticated"
+      },
+      "github_repository" => %{"repo" => "acme/site", "scope" => "all", "access" => "public"},
+      "gitlab_group" => %{"group" => "acme/subgroup", "scope" => "metadata"},
+      "gitlab_project" => %{"project" => "acme/docs", "scope" => "files"},
+      "hex_package" => %{"package" => "plug"}
+    }
+
+    for {kind, config} <- configs, do: source_fixture(kind: kind, config: config, name: kind)
+    {:ok, _} = Settings.put_github_token("test-only")
+    assert {:ok, counts} = Backup.create(path)
+    empty_target(output)
+    assert {:ok, ^counts} = Backup.restore(path)
+    assert Map.new(Singularity.Sources.list_sources(), &{&1.kind, &1.config}) == configs
+    assert Settings.get("github_token") == nil
+  end
+
+  test "does not export a token in a software subscription", %{path: path} do
+    source_fixture(
+      kind: "github_repository",
+      config: %{"repo" => "org/test", "token" => "secret"}
+    )
+
+    assert {:error, :unsupported_source_config} = Backup.create(path)
+    refute File.exists?(path)
+  end
+
   test "does not export a credential-bearing feed URL", %{path: path} do
     source_fixture(kind: "rss", config: %{"url" => "https://site.example/feed?token=example"})
     assert {:error, :credential_in_url} = Backup.create(path)

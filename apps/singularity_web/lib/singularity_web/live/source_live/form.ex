@@ -156,6 +156,28 @@ defmodule SingularityWeb.SourceLive.Form do
       dgettext_noop("source", "GitHub Stars"),
       dgettext_noop("source", "IETF RFCs"),
       dgettext_noop("source", "Feed URL"),
+      dgettext_noop("source", "GitHub repository"),
+      dgettext_noop("source", "Repository (owner/repo)"),
+      dgettext_noop("source", "GitHub organization"),
+      dgettext_noop("source", "Organization"),
+      dgettext_noop("source", "GitLab project"),
+      dgettext_noop("source", "Project (group/project)"),
+      dgettext_noop("source", "GitLab group"),
+      dgettext_noop("source", "Group or subgroup"),
+      dgettext_noop("source", "Collection scope"),
+      dgettext_noop("source", "GitHub access"),
+      dgettext_noop("source", "Hex package"),
+      dgettext_noop("source", "Package name (e.g. phoenix)"),
+      dgettext_noop("source", "npm package"),
+      dgettext_noop("source", "Package name (e.g. @types/node)"),
+      dgettext_noop("source", "PyPI package"),
+      dgettext_noop("source", "Project name (e.g. requests)"),
+      dgettext_noop("source", "crates.io package"),
+      dgettext_noop("source", "Crate name (e.g. serde)"),
+      dgettext_noop("source", "Go module"),
+      dgettext_noop("source", "Public module path (e.g. golang.org/x/text)"),
+      dgettext_noop("source", "pub.dev package"),
+      dgettext_noop("source", "Dart package name (e.g. http)"),
       dgettext_noop("source", "RSS / Atom")
     ]
 
@@ -211,6 +233,48 @@ defmodule SingularityWeb.SourceLive.Form do
     }
   end
 
+  defp type_presentation(kind)
+       when kind in ~w(github_repository github_organization gitlab_project gitlab_group) do
+    directory? = kind in ~w(github_organization gitlab_group)
+
+    %{
+      icon: if(String.starts_with?(kind, "github_"), do: "github", else: "source-repository"),
+      tone: "bg-secondary-container text-on-secondary-container",
+      category: dgettext("source", "Software projects"),
+      description:
+        if(directory?,
+          do:
+            dgettext(
+              "source",
+              "Discover projects and choose which records to collect for each one."
+            ),
+          else:
+            dgettext("source", "Track one project, its releases, issues, README and changelog.")
+        ),
+      setup:
+        if(directory?,
+          do: dgettext("source", "Enter an organization or group path"),
+          else: dgettext("source", "Enter a project path and choose a scope")
+        )
+    }
+  end
+
+  defp type_presentation(kind)
+       when kind in ~w(hex_package npm_package pypi_package crates_package go_module pub_package) do
+    %{
+      icon: "package-variant",
+      tone: "bg-primary-container text-on-primary-container",
+      category: dgettext("source", "Software packages"),
+      description:
+        dgettext("source", "Track a package’s versions, dependencies and upstream links."),
+      setup:
+        if(kind == "go_module",
+          do: dgettext("source", "Enter a public module path"),
+          else: dgettext("source", "Enter the package name in this registry")
+        )
+    }
+  end
+
   defp type_presentation(_kind) do
     %{
       icon: "rss",
@@ -220,6 +284,16 @@ defmodule SingularityWeb.SourceLive.Form do
       setup: dgettext("source", "Configure the source in the next step")
     }
   end
+
+  defp option_label(:scope, "metadata"), do: dgettext("source", "Project metadata only")
+  defp option_label(:scope, "all"), do: dgettext("source", "All available records")
+  defp option_label(:scope, "files"), do: dgettext("source", "README and changelog")
+  defp option_label(:scope, "issues"), do: dgettext("source", "Issues")
+  defp option_label(:scope, "releases"), do: dgettext("source", "Releases")
+  defp option_label(:scope, "discussions"), do: dgettext("source", "Discussions")
+  defp option_label(:access, "public"), do: dgettext("source", "Public")
+  defp option_label(:access, "authenticated"), do: dgettext("source", "Authenticated")
+  defp option_label(_, value), do: value
 
   attr :type, :map, required: true
 
@@ -354,7 +428,7 @@ defmodule SingularityWeb.SourceLive.Form do
             name={"source[config][#{field.name}]"}
             label={field_label(field)}
             value={config_value(@form, field.name)}
-            options={Enum.map(field.options, &{&1, &1})}
+            options={Enum.map(field.options, &{&1, option_label(field.name, &1)})}
           />
           <.config_autocomplete
             :if={field.type == :autocomplete}
@@ -375,6 +449,22 @@ defmodule SingularityWeb.SourceLive.Form do
             "source",
             "Add the feed host and article hosts to WEB_CONTENT_HOSTS. Links on other hosts are saved without fetching their contents."
           )}
+        </p>
+        <p
+          :if={@type.kind in ~w(github_repository github_organization)}
+          id="github-access-note"
+          class="text-sm text-on-surface-variant"
+        >
+          {dgettext(
+            "source",
+            "Public access skips discussions. Discussions require authenticated access and a GitHub token in Settings. Authenticated collection can archive private data visible to everyone with access to this knowledge base."
+          )}
+        </p>
+        <p :if={@type.kind in ~w(gitlab_project gitlab_group)} class="text-sm text-on-surface-variant">
+          {dgettext("source", "Use a public path on gitlab.com. Nested groups are supported.")}
+        </p>
+        <p :if={@type.kind == "go_module"} class="text-sm text-on-surface-variant">
+          {dgettext("source", "The module path is sent to proxy.golang.org. Only enter public paths.")}
         </p>
         <.field_errors form={@form} field={:config} />
 

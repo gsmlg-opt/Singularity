@@ -121,6 +121,12 @@ defmodule SingularityWeb.Layouts do
             icon: "source-repository"
           },
           %{
+            id: "knowledge-software",
+            label: dgettext("knowledge", "Software records"),
+            to: "/knowledge/software",
+            icon: "package-variant-closed"
+          },
+          %{
             id: "knowledge-rfcs",
             label: gettext("IETF RFCs"),
             to: "/knowledge/ietf-rfcs",

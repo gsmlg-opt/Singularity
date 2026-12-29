@@ -1,0 +1,21 @@
+{
+  "name": "path",
+  "latest": {
+    "version": "1.9.1",
+    "published": "2024-10-17T08:37:58.135322Z",
+    "pubspec": {
+      "name": "path",
+      "version": "1.9.1",
+      "repository": "https://github.com/dart-lang/core/tree/main/pkgs/path",
+      "description": "A string-based path manipulation library."
+    }
+  },
+  "versions": [
+    {
+      "version": "0.6.5"
+    },
+    {
+      "version": "1.9.1"
+    }
+  ]
+}

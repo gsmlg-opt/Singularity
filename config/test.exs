@@ -34,6 +34,16 @@ config :singularity, :collectors, [
   Singularity.Collectors.Rss,
   Singularity.Collectors.GithubTrending,
   Singularity.Collectors.GithubStars,
+  Singularity.Collectors.GithubRepository,
+  Singularity.Collectors.GithubOrganization,
+  Singularity.Collectors.GitlabProject,
+  Singularity.Collectors.GitlabGroup,
+  Singularity.Collectors.HexPackage,
+  Singularity.Collectors.NpmPackage,
+  Singularity.Collectors.PypiPackage,
+  Singularity.Collectors.CratesPackage,
+  Singularity.Collectors.GoModule,
+  Singularity.Collectors.PubPackage,
   Singularity.Collectors.IetfRfc,
   Singularity.Test.FakeCollector
 ]
@@ -75,3 +85,6 @@ config :phoenix,
   sort_verified_routes_query_params: true
 
 config :singularity, :embedding_passages, true
+
+config :singularity, Singularity.Collectors.Forge,
+  adapter: {HTTP.Test, Singularity.Collectors.Forge}

@@ -27,7 +27,9 @@ defmodule Singularity.Knowledge.FetchReadmeWorker do
   defp fetch(project) do
     ["github.com", owner, repo] = String.split(project.external_id, "/")
 
-    case GitHub.fetch_readme(owner, repo, token: Settings.get_github_token()) do
+    token = if project.attributes["collector_access"] != "public", do: Settings.get_github_token()
+
+    case GitHub.fetch_readme(owner, repo, token: token) do
       {:ok, readme} ->
         {:ok, _project} = Knowledge.put_readme(project, readme, DateTime.utc_now())
         :ok
