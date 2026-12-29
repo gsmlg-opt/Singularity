@@ -6,17 +6,20 @@ defmodule Singularity.Knowledge.Embeddings do
   """
 
   alias Singularity.{HttpClient, Repo}
+  alias Singularity.Knowledge.Chunks
 
   @query_timeout 1_500
   @worker_timeout 15_000
 
-  # This bounded, versioned projection is the only item text sent to the
-  # configured provider. Long documents are still fully indexed lexically.
+  # Each input contains one complete chunk plus bounded metadata. A pathological
+  # grapheme can contain thousands of combining marks. Defer these outliers
+  # instead of silently embedding a prefix or sending an unbounded request.
   @input """
-  concat_ws(E'\\n', left(i.title, 256), left(i.external_id, 128),
-            left(i.attributes->>'author', 128), left(i.attributes->>'isbn', 32),
-            left(i.summary, 320), left(i.instruction, 256),
-            left(coalesce(i.content, i.readme), 1024))
+  CASE WHEN octet_length(c.body) <= 65536 THEN
+    concat_ws(E'\\n', left(i.title, 256), left(i.external_id, 128),
+              left(i.attributes->>'author', 128), left(i.attributes->>'isbn', 32),
+              left(i.summary, 320), left(c.section, 64), c.body)
+  END
   """
 
   # A compact binary code permits a cheap Hamming shortlist before scoring
@@ -36,7 +39,7 @@ defmodule Singularity.Knowledge.Embeddings do
     end
   end
 
-  @doc "Process at most one batch. Expired failures rejoin behind unseen items."
+  @doc "Process at most one batch. Expired failures rejoin behind unseen chunks."
   def backfill do
     case configuration() do
       {:ok, config} -> backfill(config)
@@ -50,15 +53,25 @@ defmodule Singularity.Knowledge.Embeddings do
   @doc false
   def progress(config) do
     sql = """
-    SELECT (SELECT count(*) FROM items),
+    SELECT (SELECT count(*) FROM knowledge_chunks),
+           (SELECT count(*) FROM items i
+            WHERE NOT EXISTS (SELECT FROM knowledge_chunks c
+                              WHERE c.item_id = i.id AND c.revision = i.revision)),
            count(*) FILTER (WHERE coordinates IS NOT NULL),
            count(*) FILTER (WHERE retry_at IS NOT NULL)
     FROM knowledge_embeddings
     WHERE provider = $1 AND model = $2 AND dimensions = $3
     """
 
-    [[total, indexed, retrying]] = Repo.query!(sql, namespace(config)).rows
-    %{total: total, indexed: indexed, retrying: retrying, pending: total - indexed - retrying}
+    [[total, unchunked, indexed, retrying]] = Repo.query!(sql, namespace(config)).rows
+
+    %{
+      total: total,
+      unchunked: unchunked,
+      indexed: indexed,
+      retrying: retrying,
+      pending: total - indexed - retrying
+    }
   end
 
   @doc false
@@ -71,7 +84,7 @@ defmodule Singularity.Knowledge.Embeddings do
 
   @doc false
   def namespace(config) do
-    provider = :crypto.hash(:sha256, ["item-v1:", config[:url]]) |> Base.encode16()
+    provider = :crypto.hash(:sha256, ["chunk-v1:", config[:url]]) |> Base.encode16()
     [provider, config[:model], config[:dimensions]]
   end
 
@@ -86,22 +99,37 @@ defmodule Singularity.Knowledge.Embeddings do
   end
 
   defp backfill(config) do
+    preparation = Chunks.refresh(24)
     namespace = namespace(config)
     # Keep even high dimensional responses below the HTTP body budget.
     limit = min(16, div(65_536, config[:dimensions]))
 
+    # Select IDs before loading bodies. An older unprocessed chunk gets its
+    # turn even if a low-ID item is edited repeatedly during indexing.
     sql = """
-    SELECT i.id, #{@input}, e.retry_at IS NOT NULL
-    FROM items i LEFT JOIN knowledge_embeddings e
-      ON e.item_id = i.id AND e.provider = $1 AND e.model = $2 AND e.dimensions = $3
-    WHERE e.item_id IS NULL OR e.retry_at <= timezone('utc', now())
-    ORDER BY e.retry_at NULLS FIRST, i.id
-    LIMIT $4
+    WITH candidates AS (
+      (SELECT c.id, false AS retry FROM knowledge_chunks c
+       WHERE NOT EXISTS (
+         SELECT FROM knowledge_embeddings e WHERE e.chunk_id = c.id
+         AND e.provider = $1 AND e.model = $2 AND e.dimensions = $3
+       )
+       ORDER BY c.id LIMIT $4)
+      UNION ALL
+      (SELECT e.chunk_id, true FROM knowledge_embeddings e
+       WHERE e.provider = $1 AND e.model = $2 AND e.dimensions = $3
+       AND e.retry_at <= timezone('utc', now())
+       ORDER BY e.retry_at, e.chunk_id LIMIT 1)
+    )
+    SELECT c.id, #{@input}, b.retry
+    FROM candidates b
+    JOIN knowledge_chunks c ON c.id = b.id
+    JOIN items i ON i.id = c.item_id AND i.revision = c.revision
+    ORDER BY b.retry, c.id
     """
 
     case Repo.query!(sql, namespace ++ [limit]).rows do
       [] ->
-        {:ok, :done}
+        {:ok, preparation}
 
       # Retry failures separately. A single bad input must not permanently
       # block every other member of its original batch.
@@ -110,12 +138,22 @@ defmodule Singularity.Knowledge.Embeddings do
 
       rows ->
         fresh = for [id, input, false] <- rows, do: [id, input]
-        status = if length(rows) == limit or length(fresh) != length(rows), do: :more, else: :done
-        index(fresh, namespace, config, status)
+        more = preparation == :more or length(fresh) == limit or length(fresh) != length(rows)
+        index(fresh, namespace, config, if(more, do: :more, else: :done))
     end
   end
 
   defp index(rows, namespace, config, status) do
+    {oversized, valid} = Enum.split_with(rows, fn [_id, input] -> is_nil(input) end)
+    persist(oversized, List.duplicate(nil, length(oversized)), namespace)
+
+    case valid do
+      [] -> {:ok, status}
+      rows -> embed(rows, namespace, config, status)
+    end
+  end
+
+  defp embed(rows, namespace, config, status) do
     texts = Enum.map(rows, fn [_id, input] -> input end)
 
     case request(config, texts, @worker_timeout) do
@@ -134,12 +172,14 @@ defmodule Singularity.Knowledge.Embeddings do
   # during the request cannot resurrect a stale semantic match.
   defp persist(rows, vectors, namespace) do
     sql = """
-    INSERT INTO knowledge_embeddings (item_id, provider, model, dimensions, coordinates, signature, retry_at)
-    SELECT i.id, $1, $2, $3, $4::real[], $7::varbit,
+    INSERT INTO knowledge_embeddings
+      (item_id, chunk_id, provider, model, dimensions, coordinates, signature, retry_at)
+    SELECT i.id, c.id, $1, $2, $3, $4::real[], $7::varbit,
            CASE WHEN $4::real[] IS NULL THEN timezone('utc', now()) + interval '5 minutes' END
-    FROM items i WHERE i.id = $5 AND (#{@input}) = $6
-    FOR SHARE OF i
-    ON CONFLICT (item_id, provider, model, dimensions)
+    FROM items i JOIN knowledge_chunks c ON c.item_id = i.id AND c.revision = i.revision
+    WHERE c.id = $5 AND (#{@input}) IS NOT DISTINCT FROM $6
+    FOR SHARE OF i, c
+    ON CONFLICT (chunk_id, provider, model, dimensions)
     DO UPDATE SET coordinates = excluded.coordinates, signature = excluded.signature,
                   retry_at = excluded.retry_at
     WHERE knowledge_embeddings.coordinates IS NULL

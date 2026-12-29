@@ -10,15 +10,18 @@ defmodule Singularity.Knowledge.EmbeddingProfiles do
   @limit 32
   @probe "Singularity embedding connection test"
 
+  # A v0.8 operator's permission to send short excerpts does not authorize
+  # sending the entire library. A separate deployment flag is required.
+  defp passages?, do: Application.get_env(:singularity, :embedding_passages) == true
+
   @doc false
   def current do
-    case providers() do
-      providers when map_size(providers) == 0 ->
-        :disabled
-
-      providers ->
-        state = load()
-        resolve(providers, state, state["active"])
+    with true <- passages?(),
+         providers when map_size(providers) > 0 <- providers() do
+      state = load()
+      resolve(providers, state, state["active"])
+    else
+      _ -> :disabled
     end
   end
 
@@ -26,6 +29,7 @@ defmodule Singularity.Knowledge.EmbeddingProfiles do
     providers = providers()
     state = load()
     active = state["active"]
+    enabled = passages?()
 
     rows =
       for profile <- profiles(state) do
@@ -38,18 +42,21 @@ defmodule Singularity.Knowledge.EmbeddingProfiles do
           model: profile["model"],
           dimensions: profile["dimensions"],
           available: available,
-          active: id == active and available,
+          selected: id == active and available,
+          active: enabled and id == active and available,
           managed: id != "environment"
         }
       end
 
     counts =
       case resolve(providers, state, active) do
-        {:ok, opts} -> Embeddings.progress(opts)
-        :disabled -> nil
+        {:ok, opts} when enabled -> Embeddings.progress(opts)
+        _ -> nil
       end
 
     %{
+      passages: enabled,
+      selected: Enum.find(rows, & &1.selected),
       providers: providers |> Map.keys() |> Enum.sort(),
       profiles: rows,
       active: Enum.find(rows, & &1.active),
@@ -120,6 +127,9 @@ defmodule Singularity.Knowledge.EmbeddingProfiles do
           save(%{state | "active" => "off"})
           {:ok, :paused}
 
+        not passages?() ->
+          {:error, :passages_disabled}
+
         match?({:ok, _}, resolve(providers(), state, id)) ->
           save(%{state | "active" => id})
           schedule()
@@ -132,11 +142,13 @@ defmodule Singularity.Knowledge.EmbeddingProfiles do
 
   def reindex_embeddings(id) do
     change(fn state ->
-      with true <- id == state["active"],
+      with true <- passages?(),
+           ^id <- state["active"],
            {:ok, config} <- resolve(providers(), state, id) do
         Embeddings.clear_index!(config)
         schedule()
       else
+        false -> {:error, :passages_disabled}
         _ -> {:error, :unavailable}
       end
     end)

@@ -146,4 +146,15 @@ if config_env() != :test do
          System.get_env("SINGULARITY_AGENT_MANAGEMENT") in ["true", "1"]
 
   config :singularity_web, :agent_token, System.get_env("SINGULARITY_AGENT_TOKEN")
+
+  config :singularity, :embedding_passages, System.get_env("EMBEDDING_PASSAGES") in ["true", "1"]
+
+  config :singularity,
+         Singularity.Knowledge.Dictionary,
+         JSON.decode!(System.get_env("KNOWLEDGE_DICTIONARY", "{}"))
+
+  config :singularity, Singularity.Knowledge.Reranker,
+    url: System.get_env("RERANKER_URL"),
+    model: System.get_env("RERANKER_MODEL"),
+    api_key: System.get_env("RERANKER_API_KEY")
 end

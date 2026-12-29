@@ -32,7 +32,8 @@ defmodule Singularity.Knowledge.Library do
     {rows, extra} =
       query()
       |> order_by(desc: :first_seen_at, desc: :id)
-      |> select([i], struct(i, [:id, :kind, :title, :attributes, :url, :summary, :first_seen_at]))
+      |> select([i], struct(i, [:id, :kind, :title, :url, :summary, :first_seen_at]))
+      |> select_merge([i], %{attributes: fragment("? - 'content_locations'::text", i.attributes)})
       |> limit(^(@page_size + 1))
       |> offset(^((page - 1) * @page_size))
       |> Repo.all()
@@ -189,6 +190,36 @@ defmodule Singularity.Knowledge.Library do
     end
   end
 
+  @doc "Queue previously extracted PDF documents that predate physical page locations."
+  def backfill_pdf_locations do
+    missing =
+      from(i in Item,
+        where:
+          i.kind == "document" and fragment("?->>'mime_type' = 'application/pdf'", i.attributes),
+        where: is_nil(fragment("?->'content_locations'", i.attributes))
+      )
+
+    missing
+    |> select([i], i.id)
+    |> Repo.all()
+    |> Enum.reduce(%{queued: 0, failed: []}, fn id, counts ->
+      # Recheck after locking in case extraction completed during the batch.
+      result =
+        Repo.transact(fn ->
+          case missing |> lock("FOR UPDATE") |> Repo.get(id) do
+            nil -> {:ok, :skipped}
+            item -> queue(item, :backfill)
+          end
+        end)
+
+      case result do
+        {:ok, :skipped} -> counts
+        {:ok, _item} -> %{counts | queued: counts.queued + 1}
+        {:error, _reason} -> %{counts | failed: [id | counts.failed]}
+      end
+    end)
+  end
+
   def refresh_library_item(id) do
     Repo.transact(fn ->
       case query() |> lock("FOR UPDATE") |> Repo.get(parse_id(id)) do
@@ -198,14 +229,16 @@ defmodule Singularity.Knowledge.Library do
     end)
   end
 
-  defp queue(item) do
+  defp queue(item, mode \\ :refresh) do
     if item.kind == "article" and not WebContent.allowed?(item.url) do
       {:error, :host_not_allowed}
     else
       queue = if item.kind == "article", do: :web_content, else: :default
 
-      with {:ok, _job} <- Styx.insert(LibraryWorker.new(%{item_id: item.id}, queue: queue)) do
-        update_item(item, "pending", %{})
+      case Styx.insert(LibraryWorker.new(%{item_id: item.id}, queue: queue)) do
+        {:ok, %{conflict?: true}} when mode == :backfill -> {:ok, :skipped}
+        {:ok, _job} -> update_item(item, "pending", %{})
+        {:error, _reason} = error -> error
       end
     end
   end
@@ -229,7 +262,7 @@ defmodule Singularity.Knowledge.Library do
   end
 
   defp extracted_fields(item) do
-    with {:ok, %{content: text, title: title}} <- extract_item(item) do
+    with {:ok, %{content: text, title: title} = result} <- extract_item(item) do
       cond do
         not is_binary(text) or byte_size(text) > @content_limit ->
           {:error, :content_too_large}
@@ -250,7 +283,20 @@ defmodule Singularity.Knowledge.Library do
                 do: item.content_updated_at,
                 else: DateTime.utc_now() |> DateTime.truncate(:second)
 
-            {:ok, %{title: title, content: text, content_updated_at: updated}}
+            fields = %{title: title, content: text, content_updated_at: updated}
+
+            if item.kind == "document" and item.attributes["mime_type"] == "application/pdf" do
+              attrs =
+                Map.put(
+                  item.attributes,
+                  "content_locations",
+                  Map.get(result, :content_locations, [])
+                )
+
+              {:ok, Map.put(fields, :attributes, attrs)}
+            else
+              {:ok, fields}
+            end
           end
       end
     end
@@ -261,7 +307,7 @@ defmodule Singularity.Knowledge.Library do
   defp extract_item(%Item{kind: "document"} = item) do
     with {:ok, path, _} <- locate(item),
          {:ok, result} <- Documents.extract(path, mime_type: item.attributes["mime_type"]) do
-      {:ok, Map.take(result, [:title, :content])}
+      {:ok, Map.take(result, [:title, :content, :content_locations])}
     end
   end
 
@@ -277,7 +323,9 @@ defmodule Singularity.Knowledge.Library do
   end
 
   defp update_item(item, status, fields) do
-    attrs = Map.put(item.attributes, "extraction_status", status)
+    attrs =
+      fields |> Map.get(:attributes, item.attributes) |> Map.put("extraction_status", status)
+
     item |> Ecto.Changeset.change(Map.put(fields, :attributes, attrs)) |> Repo.update(log: false)
   end
 end

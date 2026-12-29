@@ -100,8 +100,10 @@ defmodule Singularity.EmbeddingProfilesTest do
     for id <- [a, b] do
       assert {:ok, :scheduled} = Knowledge.activate_embedding_profile(id)
 
-      assert %{active: %{id: ^id}, counts: %{indexed: 0, pending: 1}} =
+      assert %{active: %{id: ^id}, counts: %{indexed: 0} = counts} =
                Knowledge.embedding_status()
+
+      assert counts.unchunked + counts.pending == 1
 
       HTTP.Test.expect(__MODULE__, fn _ ->
         HTTP.Test.json(%{data: [%{index: 0, embedding: [1, 0]}]})
@@ -156,5 +158,153 @@ defmodule Singularity.EmbeddingProfilesTest do
     assert {:ok, opts} = Embeddings.configuration()
     assert opts[:model] == "tiny"
     assert opts[:dimensions] == 2
+  end
+
+  test "full-text disclosure requires operator opt-in even for an already selected model" do
+    project_fixture(content: "Private article")
+    assert {:ok, id} = Knowledge.save_embedding_profile(@model)
+    assert {:ok, :scheduled} = Knowledge.activate_embedding_profile(id)
+
+    HTTP.Test.expect(__MODULE__, fn _ -> vectors(["indexed"]) end)
+    assert {:ok, :done} = Embeddings.backfill()
+
+    # Simulate upgrade from an operator-approved excerpt-only deployment.
+    assert Application.delete_env(:singularity, :embedding_passages) == :ok
+    on_exit(fn -> Application.put_env(:singularity, :embedding_passages, true) end)
+
+    assert %{active: nil, selected: %{id: ^id}, counts: nil, passages: false} =
+             Knowledge.embedding_status()
+
+    project_fixture(content: "Another private article")
+    assert :disabled = Embeddings.configuration()
+    assert {:ok, :done} = Embeddings.backfill()
+    assert :unavailable = Embeddings.query_vector("private query")
+    assert {:error, :passages_disabled} = Knowledge.activate_embedding_profile(id)
+    assert {:error, :passages_disabled} = Knowledge.reindex_embeddings(id)
+
+    HTTP.Test.expect(__MODULE__, fn request ->
+      assert %{"input" => ["Singularity embedding connection test"] = inputs} =
+               JSON.decode!(request.body)
+
+      vectors(inputs)
+    end)
+
+    assert :ok = Knowledge.test_embedding_profile(id)
+    assert {:ok, :paused} = Knowledge.activate_embedding_profile("off")
+    Application.put_env(:singularity, :embedding_passages, true)
+    assert :disabled = Embeddings.configuration()
+    assert {:ok, :scheduled} = Knowledge.activate_embedding_profile(id)
+    assert %{indexed: 1, unchunked: 1} = Knowledge.embedding_status().counts
+  end
+
+  test "indexes the complete text across batches, with metadata and distinct chunk IDs" do
+    body = "First page. " <> String.duplicate("red orange ", 1_700) <> "Last page marker."
+    item = project_fixture(kind: "document", title: "Long document", content: body)
+    activate!()
+    owner = self()
+
+    HTTP.Test.expect(__MODULE__, 2, fn request ->
+      %{"input" => inputs} = JSON.decode!(request.body)
+      send(owner, {:batch, inputs})
+      vectors(inputs)
+    end)
+
+    assert {:ok, :more} = Embeddings.backfill()
+    assert %{indexed: 16, pending: n, unchunked: 0} = Knowledge.embedding_status().counts
+    assert n > 0
+    assert_receive {:batch, first}
+
+    assert {:ok, :done} = Embeddings.backfill()
+    assert_receive {:batch, last}
+    inputs = first ++ last
+
+    chunks =
+      Repo.query!(
+        """
+        SELECT c.body FROM knowledge_chunks c
+        JOIN knowledge_embeddings e ON e.chunk_id = c.id AND e.item_id = c.item_id
+        WHERE c.item_id = $1 ORDER BY c.id
+        """,
+        [item.id]
+      ).rows
+
+    assert length(inputs) == length(chunks)
+    assert Enum.any?(inputs, &String.contains?(&1, "Last page marker."))
+
+    for {text, [chunk]} <- Enum.zip(inputs, chunks) do
+      assert text =~ item.title
+      assert String.ends_with?(text, chunk)
+    end
+
+    assert %{indexed: done, pending: 0, total: done, retrying: 0} =
+             Knowledge.embedding_status().counts
+
+    assert done == length(inputs)
+  end
+
+  test "prepares further items before exhausting the first batch of chunks" do
+    for _ <- 1..25, do: project_fixture()
+    activate!()
+    assert %{unchunked: 25, total: 0} = Knowledge.embedding_status().counts
+
+    HTTP.Test.expect(__MODULE__, 2, fn request ->
+      vectors(JSON.decode!(request.body)["input"])
+    end)
+
+    assert {:ok, :more} = Embeddings.backfill()
+    assert %{unchunked: 1, pending: 8, indexed: 16} = Knowledge.embedding_status().counts
+    assert {:ok, :done} = Embeddings.backfill()
+    assert %{unchunked: 0, pending: 0, indexed: 25} = Knowledge.embedding_status().counts
+  end
+
+  test "discard in-flight vectors when a document is revised and its chunks replaced" do
+    item = project_fixture(kind: "document", content: String.duplicate("blue ", 440))
+    activate!()
+
+    HTTP.Test.expect(__MODULE__, fn request ->
+      %{"input" => inputs} = JSON.decode!(request.body)
+      assert length(inputs) > 1
+      Repo.update!(change(item, content: "A single new passage"))
+      assert :done = Singularity.Knowledge.Chunks.refresh(24)
+      vectors(inputs)
+    end)
+
+    assert {:ok, :done} = Embeddings.backfill()
+    assert %{indexed: 0, pending: 1, total: 1} = Knowledge.embedding_status().counts
+
+    HTTP.Test.expect(__MODULE__, fn request ->
+      %{"input" => [input]} = JSON.decode!(request.body)
+      assert input =~ "A single new passage"
+      vectors([input])
+    end)
+
+    assert {:ok, :done} = Embeddings.backfill()
+    assert %{indexed: 1, pending: 0} = Knowledge.embedding_status().counts
+  end
+
+  test "a pathological combining sequence cannot truncate or block normal chunks" do
+    project_fixture(kind: "document", content: "a" <> String.duplicate("\u0301", 33_000))
+    project_fixture(kind: "document", content: "normal text")
+    activate!()
+
+    HTTP.Test.expect(__MODULE__, fn request ->
+      %{"input" => [input]} = JSON.decode!(request.body)
+      assert input =~ "normal text"
+      vectors([input])
+    end)
+
+    assert {:ok, :done} = Embeddings.backfill()
+    assert %{indexed: 1, pending: 0, retrying: 1} = Knowledge.embedding_status().counts
+  end
+
+  defp activate! do
+    assert {:ok, id} = Knowledge.save_embedding_profile(@model)
+    assert {:ok, :scheduled} = Knowledge.activate_embedding_profile(id)
+  end
+
+  defp vectors(inputs) do
+    HTTP.Test.json(%{
+      data: Enum.with_index(inputs, fn _, index -> %{index: index, embedding: [1, 0]} end)
+    })
   end
 end

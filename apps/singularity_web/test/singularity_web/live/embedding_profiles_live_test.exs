@@ -30,6 +30,26 @@ defmodule SingularityWeb.EmbeddingProfilesLiveTest do
     refute has_element?(view, "#embedding-models")
   end
 
+  test "server opt-in is explicit even when a provider is configured", %{conn: conn} do
+    Application.put_env(:singularity, Embeddings,
+      url: "https://vectors.example.org/v1/embeddings",
+      model: "tiny",
+      dimensions: 2
+    )
+
+    Application.put_env(:singularity, :embedding_passages, false)
+    on_exit(fn -> Application.put_env(:singularity, :embedding_passages, true) end)
+
+    {:ok, view, _} = live(conn, ~p"/system/embeddings")
+    assert has_element?(view, "#embedding-passages-disabled", "EMBEDDING_PASSAGES=true")
+    assert has_element?(view, "#embedding-active", "No active embedding model")
+    assert has_element?(view, "#probe-environment")
+    refute has_element?(view, "#activate-environment")
+    refute has_element?(view, "#embedding-rebuild")
+    view |> element("#embedding-pause") |> render_click()
+    refute has_element?(view, "#embedding-pause")
+  end
+
   test "save, probe, activate, reindex, pause and remove a model without exposing credentials", %{
     conn: conn
   } do
@@ -50,7 +70,7 @@ defmodule SingularityWeb.EmbeddingProfilesLiveTest do
       |> render_submit()
 
     {:ok, view, _} = follow_redirect(result, conn, ~p"/system/embeddings")
-    assert has_element?(view, "#embedding-active", "Local text only")
+    assert has_element?(view, "#embedding-active", "No active embedding model")
     [%{id: id}] = Knowledge.embedding_status().profiles
     assert has_element?(view, "#embedding-models", "tiny")
 
@@ -63,12 +83,13 @@ defmodule SingularityWeb.EmbeddingProfilesLiveTest do
     assert has_element?(view, "#activate-#{id}[data-confirm]")
     view |> element("#activate-#{id}") |> render_click()
     assert has_element?(view, "#embedding-active", "tiny")
-    assert has_element?(view, "#embedding-progress", "0 / 1")
+    assert has_element?(view, "#embedding-progress", "0 / 0")
+    assert has_element?(view, "#embedding-unchunked", "1")
     assert has_element?(view, "#embedding-rebuild[data-confirm]")
     view |> element("#embedding-rebuild") |> render_click()
     assert render(view) =~ "Indexing scheduled."
     view |> element("#embedding-pause") |> render_click()
-    assert has_element?(view, "#embedding-active", "Local text only")
+    assert has_element?(view, "#embedding-active", "No active embedding model")
     view |> element("#remove-#{id}") |> render_click()
     refute has_element?(view, "#embedding-models")
   end

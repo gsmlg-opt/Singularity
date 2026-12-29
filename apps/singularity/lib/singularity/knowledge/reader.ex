@@ -102,7 +102,11 @@ defmodule Singularity.Knowledge.Reader do
       source: source(item),
       metadata: Map.take(item.attributes, ~w(author isbn number))
     }
+    |> with_passage(item.passage)
   end
+
+  defp with_passage(description, nil), do: description
+  defp with_passage(description, passage), do: Map.put(description, :passage, passage)
 
   # Preserve case, scheme and non-default ports on web repositories.
   # A git remote may contain login data and need not have a public web URL.

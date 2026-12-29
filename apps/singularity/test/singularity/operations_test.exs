@@ -66,7 +66,9 @@ defmodule Singularity.OperationsTest do
     File.write!(Path.join(books, older <> ".epub"), "older")
     File.write!(Path.join(books, older <> ".jpg"), <<255, 216, 255, 0>>)
     assert Operations.check_files().legacy_covers == 1
-    assert %{items: 3, versions: 0} = Operations.status().storage
+    assert %{items: 3, versions: 0, passages: 0} = Operations.status().storage
+    Singularity.Knowledge.Chunks.refresh(3)
+    assert Operations.status().storage.passages >= 3
   end
 
   test "quarantine rechecks the reference, rejects unsafe paths and never deletes bytes", %{

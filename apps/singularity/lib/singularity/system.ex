@@ -24,18 +24,21 @@ defmodule Singularity.System do
   end
 
   defp storage do
-    [[items, versions, embeddings, database, indexes]] =
+    [[items, versions, passages, embeddings, database, indexes]] =
       Repo.query!("""
       SELECT (SELECT count(*) FROM items),
              (SELECT count(*) FROM item_versions),
+             (SELECT count(*) FROM knowledge_chunks),
              (SELECT count(*) FROM knowledge_embeddings WHERE coordinates IS NOT NULL),
              pg_size_pretty(pg_database_size(current_database())),
-             pg_size_pretty(pg_indexes_size('items') + pg_indexes_size('knowledge_embeddings'))
+             pg_size_pretty(pg_indexes_size('items') + pg_indexes_size('knowledge_chunks') +
+                            pg_indexes_size('knowledge_embeddings'))
       """).rows
 
     %{
       items: items,
       versions: versions,
+      passages: passages,
       embeddings: embeddings,
       database: database,
       indexes: indexes

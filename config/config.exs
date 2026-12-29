@@ -32,6 +32,7 @@ config :singularity, Styx,
     {Styx.Cron,
      crontab: [
        {"* * * * *", Singularity.Collection.ScheduleWorker},
+       {"* * * * *", Singularity.Knowledge.ChunkWorker},
        {"* * * * *", Singularity.Knowledge.EmbeddingWorker},
        {"0 3 * * *", Singularity.Knowledge.PurgeWorker},
        {"15 * * * *", Singularity.Knowledge.ReadmeRefreshWorker}

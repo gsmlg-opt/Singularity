@@ -108,7 +108,7 @@ msgstr ""
 #: lib/singularity_web/live/source_live/manual.ex:171
 #: lib/singularity_web/live/system_live/accounts.ex:134
 #: lib/singularity_web/live/system_live/agents.ex:287
-#: lib/singularity_web/live/system_live/embeddings.ex:295
+#: lib/singularity_web/live/system_live/embeddings.ex:317
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
@@ -119,7 +119,7 @@ msgstr ""
 #: lib/singularity_web/live/source_live/manual.ex:142
 #: lib/singularity_web/live/system_live/accounts.ex:113
 #: lib/singularity_web/live/system_live/agents.ex:270
-#: lib/singularity_web/live/system_live/embeddings.ex:262
+#: lib/singularity_web/live/system_live/embeddings.ex:284
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr ""

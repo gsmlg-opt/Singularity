@@ -29,6 +29,7 @@ defmodule Singularity.Knowledge.History do
       field :instruction, :string
       field :author, :string
       field :isbn, :string
+      field :source_locations, :map
       timestamps(type: :utc_datetime, updated_at: false)
     end
   end
@@ -163,6 +164,14 @@ defmodule Singularity.Knowledge.History do
           is_nil(v)
         end)
       )
+
+    # A restore cannot reuse page offsets for a different document revision.
+    attrs =
+      if version.content == item.content do
+        attrs
+      else
+        attrs |> Map.delete("content_locations") |> Map.merge(version.source_locations || %{})
+      end
 
     Map.take(version, @fields) |> Map.put(:attributes, attrs)
   end

@@ -110,10 +110,13 @@ defmodule SingularityWeb.SystemLive.Status do
         />
         <.dm_stat title={dgettext("system", "Database size")} value={@status.storage.database} />
         <.dm_stat
-          title={dgettext("system", "Item and vector indexes")}
+          title={dgettext("system", "Search indexes")}
           value={@status.storage.indexes}
           description={
-            dgettext("system", "%{count} stored vectors", count: @status.storage.embeddings)
+            dgettext("system", "%{passages} passages · %{vectors} vectors",
+              passages: @status.storage.passages,
+              vectors: @status.storage.embeddings
+            )
           }
         />
       </div>

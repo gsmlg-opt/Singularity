@@ -603,6 +603,7 @@ defmodule Singularity.Knowledge do
   defdelegate library_item!(id), to: Singularity.Knowledge.Library
   defdelegate download_document(id), to: Singularity.Knowledge.Library
   defdelegate refresh_library_item(id), to: Singularity.Knowledge.Library
+  defdelegate backfill_pdf_locations(), to: Singularity.Knowledge.Library
   defdelegate subscribe_library_item(id), to: Singularity.Knowledge.Library
 
   defdelegate book_upload_limit(), to: Books

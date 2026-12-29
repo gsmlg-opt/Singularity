@@ -85,7 +85,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
   defp message(:scheduled), do: dgettext("system", "Indexing scheduled.")
 
   defp message(:paused),
-    do: dgettext("system", "Embeddings paused. New searches use local text only.")
+    do: dgettext("system", "Embeddings paused. New searches skip vector lookup.")
 
   defp message(:removed), do: dgettext("system", "Profile removed.")
   defp message(:duplicate), do: dgettext("system", "This model and width are already saved.")
@@ -104,6 +104,9 @@ defmodule SingularityWeb.SystemLive.Embeddings do
 
   defp message(:active_profile),
     do: dgettext("system", "Pause or switch models before removing this profile.")
+
+  defp message(:passages_disabled),
+    do: dgettext("system", "The server has not enabled passage embeddings.")
 
   defp message(:queue), do: dgettext("system", "Could not schedule indexing. Try again.")
 
@@ -131,7 +134,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
           <:description>
             {dgettext(
               "system",
-              "Activation sends queries and library text to the selected provider. Connection tests send only a fixed sample."
+              "Activation sends queries, metadata and full document text in chunks to the selected provider. Connection tests send only a fixed sample."
             )}
           </:description>
           <:actions>
@@ -139,7 +142,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
               {dgettext("system", "Refresh")}
             </.dm_btn>
             <.dm_btn
-              :if={@status.active}
+              :if={@status.selected}
               id="embedding-pause"
               variant="secondary"
               phx-click="activate"
@@ -159,18 +162,32 @@ defmodule SingularityWeb.SystemLive.Embeddings do
           </:actions>
         </.settings_header>
 
+        <p
+          :if={!@status.passages}
+          id="embedding-passages-disabled"
+          class="text-sm text-on-surface-variant"
+        >
+          {dgettext(
+            "system",
+            "Passage embeddings are off. Set EMBEDDING_PASSAGES=true on the server to allow full document text and queries to reach the selected provider. Connection tests remain available."
+          )}
+        </p>
         <dl class="grid grid-cols-[10rem_1fr] gap-1 text-sm">
           <dt class="text-on-surface-variant">{dgettext("system", "Active model")}</dt>
           <dd id="embedding-active" class="min-w-0 break-all">
-            {if @status.active, do: @status.active.model, else: dgettext("system", "Local text only")}
+            {if @status.active,
+              do: @status.active.model,
+              else: dgettext("system", "No active embedding model")}
           </dd>
           <%= if counts = @status.counts do %>
-            <dt class="text-on-surface-variant">{dgettext("system", "Indexed")}</dt>
+            <dt class="text-on-surface-variant">{dgettext("system", "Indexed chunks")}</dt>
             <dd id="embedding-progress">{counts.indexed} / {counts.total}</dd>
-            <dt class="text-on-surface-variant">{dgettext("system", "Pending")}</dt>
+            <dt class="text-on-surface-variant">{dgettext("system", "Pending chunks")}</dt>
             <dd>{counts.pending}</dd>
             <dt class="text-on-surface-variant">{dgettext("system", "Waiting to retry")}</dt>
             <dd>{counts.retrying}</dd>
+            <dt class="text-on-surface-variant">{dgettext("system", "Items awaiting chunking")}</dt>
+            <dd id="embedding-unchunked">{counts.unchunked}</dd>
           <% end %>
         </dl>
         <p
@@ -203,7 +220,10 @@ defmodule SingularityWeb.SystemLive.Embeddings do
             <.dm_badge :if={!model.available} variant="warning">
               {dgettext("system", "Unavailable")}
             </.dm_badge>
-            <span :if={model.available and !model.active}>{dgettext("system", "Inactive")}</span>
+            <span :if={model.selected and !model.active}>
+              {dgettext("system", "Selected, disabled by server")}
+            </span>
+            <span :if={model.available and !model.selected}>{dgettext("system", "Inactive")}</span>
           </:col>
           <:col :let={model} label={dgettext("system", "Actions")} label_class="text-right">
             <.row_actions>
@@ -217,14 +237,16 @@ defmodule SingularityWeb.SystemLive.Embeddings do
                 aria-disabled={@testing != nil}
               />
               <.row_action
-                :if={model.available and !model.active}
+                :if={@status.passages and model.available and !model.active}
                 id={"activate-#{model.id}"}
                 label={dgettext("system", "Activate model")}
                 icon="play-circle-outline"
                 phx-click="activate"
                 phx-value-id={model.id}
                 data-confirm={
-                  dgettext("system", "Send queries and library text to %{provider} using %{model}?",
+                  dgettext(
+                    "system",
+                    "Send queries, metadata and full document text to %{provider} using %{model}?",
                     provider: model.provider,
                     model: model.model
                   )
@@ -246,7 +268,7 @@ defmodule SingularityWeb.SystemLive.Embeddings do
                 }
               />
               <.row_action
-                :if={model.managed and !model.active}
+                :if={model.managed and !model.selected}
                 id={"remove-#{model.id}"}
                 label={dgettext("system", "Remove profile")}
                 icon="delete-outline"

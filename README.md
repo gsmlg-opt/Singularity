@@ -11,7 +11,7 @@ A self-hosted, single-user knowledge base built with Elixir, Phoenix LiveView, D
 
 ## Deployment
 
-Upgrading from v0.3.0? Read the [upgrade and rollback checklist](docs/upgrade-0.8.md) before migrating the database.
+Read the [v0.9 upgrade checklist](docs/upgrade-0.9.md) for passage indexing, provider access and recovery. Upgrading from v0.3.0? Read the [upgrade and rollback checklist](docs/upgrade-0.8.md) before migrating the database.
 
 Run `ghcr.io/gsmlg-dev/singularity` with a published version tag. Set `DATABASE_URL`, `SECRET_KEY_BASE` and `PHX_HOST`. Retain PostgreSQL and a writable persistent volume at `/var/lib/singularity` (`DATA_DIR`). The container migrates before serving on `PORT` (4000). The UI assumes a trusted private network. Restrict access with an authenticated reverse proxy such as Caddy with mTLS.
 
@@ -33,7 +33,9 @@ Search by title, author or ISBN in **Published books**. The reader supports page
 
 The default PostgreSQL 17 index uses literal substring matches, full-text lexemes and overlapping Han characters and pairs. Migrations need `pg_trgm` available and rebuild the stored search column. Schedule downtime and allow temporary disk space on large databases.
 
-Optional hybrid search sends queries and bounded item excerpts to the configured OpenAI-compatible endpoint. Set `EMBEDDING_URL` (full endpoint), `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` (actual output size) and optionally `EMBEDDING_API_KEY`. Choose a trusted provider. With no configuration all search stays local. Changing provider, model or width automatically starts a separate backfill. [Indexing and ranking](docs/superpowers/specs/2026-12-29-hybrid-search-design.md).
+The local worker indexes long texts by passage. Open a result excerpt to see its original revision and location. PDF page numbers appear only when the extracted page text aligns with the stored text. Extend the technical dictionary with `KNOWLEDGE_DICTIONARY` without rebuilding indexes.
+
+Hybrid retrieval combines lexical and semantic results per item. **External passage embeddings require explicit opt-in with `EMBEDDING_PASSAGES=true`**. Over time the provider receives the full indexed text, including instructions. Existing whole-item vectors are rebuilt. Optional pgvector indexes accelerate compatible widths. A separately configured reranker can receive queries and candidate excerpts. [Upgrade, model and index setup](docs/upgrade-0.9.md) · [Ranking and citations](docs/superpowers/specs/2026-12-29-passage-search-design.md).
 
 ## Read-only agent access
 
@@ -47,7 +49,7 @@ Keep the service behind TLS. Inject a random `SINGULARITY_AGENT_TOKEN` of at lea
 
 From any item open **Links and history** to link other items, see backlinks and preview or restore prior text. Creating a link permanently retains both endpoints. History starts at the upgrade. Each change to title, author, ISBN, summary, body, instructions or README archives the previous values. Restoring creates a new revision without rewinding source state, labels or original files. Automated updates can change these fields again. Deleting an item also deletes its revisions. Plan storage for a full copy of the text per change.
 
-Search results and citations include a revision number. Include it when paging or replaying an excerpt to read the exact historical text. Omit it to request current text. If a revision has been deleted the read returns 404.
+When a search result includes a passage, pass its `passage.citation` directly to `knowledge_read` to reproduce that excerpt. Search results and citations include a revision number. Include it when paging or replaying an excerpt to read the exact historical text. Omit it to request current text. If a revision has been deleted the read returns 404.
 
 ## Offline backup and recovery
 

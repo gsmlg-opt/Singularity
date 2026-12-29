@@ -5,6 +5,7 @@ defmodule SingularityWeb.KnowledgeLive.Search do
   import SingularityWeb.RfcComponents, only: [rfc_name: 1]
 
   alias Singularity.Knowledge
+  alias SingularityWeb.KnowledgeLive.Excerpt
 
   @per_page 30
   @query_length 256
@@ -72,6 +73,50 @@ defmodule SingularityWeb.KnowledgeLive.Search do
   defp kind_variant("ietf_rfc"), do: "secondary"
   defp kind_variant("published_book"), do: "tertiary"
   defp kind_variant(_kind), do: "primary"
+
+  attr :passage, :map, required: true
+  attr :query, :string, required: true
+
+  def passage_preview(assigns) do
+    ~H"""
+    <.link
+      id={"passage-#{@passage.citation.id}"}
+      navigate={Excerpt.path(@passage.citation)}
+      class="mt-2 block rounded text-sm whitespace-normal [overflow-wrap:anywhere] hover:underline focus-visible:outline-2"
+    >
+      <span class="text-primary">{dgettext("knowledge", "Open excerpt")} · {location(@passage)}</span>
+      <span class="line-clamp-2">{preview(@passage.text, @query)}</span>
+    </.link>
+    """
+  end
+
+  defp location(passage) do
+    labels = [
+      passage.chapter,
+      if(passage.page, do: dgettext("knowledge", "Page %{page}", page: passage.page)),
+      if(passage.paragraph,
+        do: dgettext("knowledge", "Paragraph %{number}", number: passage.paragraph)
+      )
+    ]
+
+    case Enum.reject(labels, &(&1 in [nil, ""])) do
+      [] -> Excerpt.character_range(passage.citation)
+      labels -> Enum.join(labels, " · ")
+    end
+  end
+
+  defp preview(text, query) do
+    text = text |> String.replace(~r/\s+/u, " ") |> String.trim()
+
+    offset =
+      case String.split(text, query, parts: 2) do
+        [before, _] -> max(0, String.length(before) - 48)
+        _ -> 0
+      end
+
+    {sample, rest} = text |> String.slice(offset..-1//1) |> String.split_at(220)
+    if(offset > 0, do: "…", else: "") <> sample <> if(rest == "", do: "", else: "…")
+  end
 
   @impl true
   def render(assigns) do
@@ -196,6 +241,7 @@ defmodule SingularityWeb.KnowledgeLive.Search do
                 <p :if={item.summary} class="line-clamp-1 text-sm text-on-surface-variant">
                   {item.summary}
                 </p>
+                <.passage_preview :if={item.passage} passage={item.passage} query={@query} />
               </:col>
               <:col :let={item} label={dgettext("knowledge", "Type")} label_class="w-28">
                 <.dm_badge variant={kind_variant(item.kind)} soft>

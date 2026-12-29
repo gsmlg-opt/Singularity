@@ -30,6 +30,7 @@ defmodule Singularity.Knowledge.BookPDF do
         "author" => author,
         "isbn" => BookISBN.normalize(metadata["isbn"]) || BookISBN.find(content),
         "content" => content,
+        "content_locations" => Map.get(result, :content_locations, []),
         "cover_bytes" => cover(path)
       }
 

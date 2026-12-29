@@ -8,6 +8,7 @@ defmodule Singularity.Documents.Extractor do
   """
 
   @type result :: %{
+          optional(:content_locations) => [map()],
           content: String.t(),
           mime_type: String.t(),
           title: String.t() | nil,

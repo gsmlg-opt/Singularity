@@ -7,6 +7,7 @@ defmodule Singularity.Knowledge.Item do
   @required [:kind, :external_id, :title, :url, :first_seen_at, :last_seen_at]
 
   schema "items" do
+    field :passage, :map, virtual: true
     field :revision, :integer, read_after_writes: true
     field :kind, :string
     field :external_id, :string

@@ -9,6 +9,7 @@ defmodule Singularity.Documents.XbergExtractor do
   """
 
   @behaviour Singularity.Documents.Extractor
+  alias Singularity.Documents.PageLocations
 
   # Simple metadata fields worth keeping; nested format details are dropped.
   @metadata_fields ~w(authors subject keywords language category tags created_at
@@ -18,7 +19,17 @@ defmodule Singularity.Documents.XbergExtractor do
   def extract(path, opts) do
     input = %Xberg.ExtractInput{kind: :uri, uri: path, mime_type: opts[:mime_type]}
 
-    case Xberg.extract(input: input, config: %{"output_format" => "markdown"}) do
+    config = %{"output_format" => "markdown"}
+
+    config =
+      if opts[:mime_type] == "application/pdf" or
+           (is_nil(opts[:mime_type]) and String.downcase(Path.extname(path)) == ".pdf") do
+        Map.put(config, "pages", %{"extract_pages" => true})
+      else
+        config
+      end
+
+    case Xberg.extract(input: input, config: config) do
       {:ok, %{results: [result | _]}} -> {:ok, to_result(result)}
       {:ok, _} -> failed("no extraction result")
       {:error, reason} -> failed(reason)
@@ -30,12 +41,20 @@ defmodule Singularity.Documents.XbergExtractor do
   defp to_result(result) do
     metadata = result.metadata || %{}
 
-    %{
+    fields = %{
       content: result.content || "",
       mime_type: result.mime_type,
       title: Map.get(metadata, :title),
       metadata: simple_metadata(metadata)
     }
+
+    if result.mime_type == "application/pdf" do
+      text = PageLocations.clean(fields.content)
+      locations = PageLocations.match_pages(text, result.pages, Map.get(metadata, :pages))
+      Map.merge(fields, %{content: text, content_locations: locations})
+    else
+      fields
+    end
   end
 
   defp simple_metadata(metadata) do

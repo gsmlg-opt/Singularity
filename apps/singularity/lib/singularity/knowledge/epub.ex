@@ -78,10 +78,11 @@ defmodule Singularity.Knowledge.Epub do
         item["entry"]
       end
 
-    with {:ok, text} <- chapters(file, files, chapters) do
+    with {:ok, text, locations} <- chapters(file, files, chapters) do
       fields =
         fields
         |> Map.put("content", text)
+        |> Map.put("content_locations", locations)
         |> Map.put("cover_bytes", read_cover(file, files, manifest, document))
         |> Map.put_new_lazy("isbn", fn -> BookISBN.find(text) end)
         |> Map.reject(fn {_k, v} -> is_nil(v) end)
@@ -125,7 +126,8 @@ defmodule Singularity.Knowledge.Epub do
     do: {:error, :book_too_large}
 
   defp chapters(file, files, names) do
-    Enum.reduce_while(names, {[], @max_book_bytes}, fn name, {acc, remaining} ->
+    Enum.reduce_while(names, {[], [], 0, @max_book_bytes}, fn name,
+                                                              {acc, locations, offset, remaining} ->
       with {:ok, source} <- read_entry(file, files, name, min(remaining, @max_chapter_bytes)),
            true <- String.valid?(source),
            {:ok, doc} <- Floki.parse_document(source) do
@@ -136,15 +138,42 @@ defmodule Singularity.Knowledge.Epub do
           |> String.replace(~r/[\s\x00]+/u, " ")
           |> String.trim()
 
-        {:cont, {[text | acc], remaining - byte_size(source)}}
+        locations =
+          if text == "" do
+            locations
+          else
+            [
+              %{"chapter" => chapter_title(doc, name), "offset" => offset, "page" => nil}
+              | locations
+            ]
+          end
+
+        # The two newlines inserted below each count as one grapheme.
+        {:cont,
+         {[text | acc], locations, offset + String.length(text) + 2,
+          remaining - byte_size(source)}}
       else
         _ -> {:halt, {:error, :invalid_epub_chapter}}
       end
     end)
     |> case do
-      {:error, _reason} = error -> error
-      {parts, _remaining} -> {:ok, parts |> Enum.reverse() |> Enum.join("\n\n")}
+      {:error, _reason} = error ->
+        error
+
+      {parts, locations, _, _} ->
+        {:ok, parts |> Enum.reverse() |> Enum.join("\n\n"), Enum.reverse(locations)}
     end
+  end
+
+  defp chapter_title(doc, name) do
+    Enum.find_value(["h1, h2, h3, h4, h5, h6", "head title"], fn selector ->
+      doc
+      |> Floki.find(selector)
+      |> Enum.find_value(fn node ->
+        title = node |> Floki.text(sep: " ") |> BookFiles.clean_text(160)
+        if title != "", do: title
+      end)
+    end) || name |> List.to_string() |> Path.basename() |> BookFiles.clean_text(160)
   end
 
   defp values(nodes, field) do

@@ -15,6 +15,7 @@ defmodule Singularity.Knowledge.Books do
   }
 
   @book "published_book"
+  @book_version 2
 
   @doc "The maximum size in bytes of a book upload."
   defdelegate book_upload_limit(), to: BookFiles, as: :max_bytes
@@ -96,7 +97,8 @@ defmodule Singularity.Knowledge.Books do
       {:ok, %Item{id: nil}} ->
         book = Item |> lock("FOR UPDATE") |> Repo.get_by!(kind: @book, external_id: file.digest)
 
-        if book.attributes["metadata_status"] == "ready" and book.attributes["book_version"] == 1 do
+        if book.attributes["metadata_status"] == "ready" and
+             book.attributes["book_version"] == @book_version do
           {:ok, {:existing, book}}
         else
           with {:ok, pending} <- requeue(book), do: {:ok, {:existing, pending}}
@@ -117,10 +119,14 @@ defmodule Singularity.Knowledge.Books do
   @doc "Requeue a book, including one left pending by an interrupted worker."
   def retry_book_metadata(id), do: update_locked(id, &requeue/1)
 
-  @doc "Re-index originals imported before spine and PDF extraction were introduced."
+  @doc "Re-extract books imported before spine and PDF source locations were introduced."
   def backfill_book_content do
     Item
-    |> where([i], i.kind == ^@book and is_nil(fragment("?->>'book_version'", i.attributes)))
+    |> where(
+      [i],
+      i.kind == ^@book and
+        fragment("COALESCE(?->>'book_version', '0') IN ('0', '1')", i.attributes)
+    )
     |> select([i], i.id)
     |> Repo.all()
     |> Enum.reduce(%{queued: 0, failed: []}, fn id, counts ->
@@ -172,7 +178,7 @@ defmodule Singularity.Knowledge.Books do
               cond do
                 not staged? and
                     Repo.exists?(
-                      from i in Item, where: i.kind == ^@book and i.external_id == ^digest
+                      from(i in Item, where: i.kind == ^@book and i.external_id == ^digest)
                     ) ->
                   {:ok, :keep}
 
@@ -195,7 +201,8 @@ defmodule Singularity.Knowledge.Books do
       Item
       |> where(kind: ^@book)
       |> filter_books(query)
-      |> select([i], struct(i, [:id, :kind, :external_id, :title, :attributes, :first_seen_at]))
+      |> select([i], struct(i, [:id, :kind, :external_id, :title, :first_seen_at]))
+      |> select_merge([i], %{attributes: fragment("? - 'content_locations'::text", i.attributes)})
       |> order_by(desc: :first_seen_at, desc: :id)
       |> limit(^(per_page + 1))
       |> offset(^((page - 1) * per_page))
@@ -299,9 +306,14 @@ defmodule Singularity.Knowledge.Books do
 
       if status == "ready" do
         with {:ok, attributes} <- save_cover(book, attributes, fields["cover_bytes"]) do
+          attributes =
+            attributes
+            |> Map.put("book_version", @book_version)
+            |> Map.put("content_locations", Map.get(fields, "content_locations", []))
+
           changes =
             changes
-            |> Map.put(:attributes, Map.put(attributes, "book_version", 1))
+            |> Map.put(:attributes, attributes)
             |> put_content(book, Map.get(fields, "content", book.content))
 
           Repo.update(Ecto.Changeset.change(book, changes))

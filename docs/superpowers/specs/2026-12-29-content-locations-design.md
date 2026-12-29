@@ -1,0 +1,7 @@
+# Book and document source locations
+
+Store source locations together with extracted text on each item. Each entry in `attributes["content_locations"]` has a zero-based grapheme offset, a physical one-based PDF page or a chapter label, and a null value for the inapplicable field. List and search projections omit these potentially large arrays. A reader's screen-sized page number is independent of the original.
+
+EPUB chapters follow the spine, with labels from the first heading, document title, or spine filename. Empty sections contribute no location. PDF extraction uses Xberg's per-page Markdown and physical page numbers. Validate page order and the exact text of each nonblank page against normalized aggregate Markdown before assigning offsets. Blank pages retain their place in physical numbering. If there is no reliable match, keep the Markdown and omit page claims. OCR remains off.
+
+Upgrade a running release with `bin/singularity rpc 'Singularity.Knowledge.backfill_book_content()'` and `bin/singularity rpc 'Singularity.Knowledge.backfill_pdf_locations()'`. The first queues books with missing or v1 extraction metadata. The second queues uploaded PDF documents without location metadata. Successful extraction records an empty array if no position can be verified, so later runs skip it. Failed attempts retain previous text and locations. These jobs reuse the original local files, preserve manual book fields, and do not fetch articles.
