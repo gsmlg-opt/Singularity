@@ -10,7 +10,7 @@ in
     pkgs-stable.nodejs_24
     pkgs.watchexec
     pkgs-stable.openssh
-    pkgs-stable.poppler_utils
+    pkgs-stable.poppler-utils
     # The IETF RFC collector syncs from rsync.rfc-editor.org.
     pkgs-stable.rsync
   ];
