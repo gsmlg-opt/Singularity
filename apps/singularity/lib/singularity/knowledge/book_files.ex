@@ -42,33 +42,53 @@ defmodule Singularity.Knowledge.BookFiles do
   defp check_size(size, :upload) when size > @max_bytes, do: {:error, :too_large}
   defp check_size(_size, _mode), do: :ok
 
-  def store(source, digest, mode) do
-    destination = path(DataDir.path!(@directory), digest)
+  def stage(source, digest, mode, callback) do
+    nonce = Base.url_encode64(:crypto.strong_rand_bytes(12), padding: false)
+    staged = path(DataDir.path!(@directory), digest) <> "." <> nonce <> ".part"
 
-    cond do
-      File.regular?(destination) -> :ok
-      mode == :staged -> move_staged(source, destination)
-      true -> copy_atomically(source, destination)
+    try do
+      with :ok <- transfer(source, staged, mode), do: callback.(staged)
+    after
+      File.rm(staged)
     end
   rescue
     error in File.Error -> {:error, error.reason}
   end
 
-  defp move_staged(source, destination) do
-    case File.rename(source, destination) do
-      {:error, :exdev} -> copy_atomically(source, destination)
+  defp transfer(source, staged, :staged) do
+    case File.rename(source, staged) do
+      {:error, :exdev} -> File.cp(source, staged)
       result -> result
     end
   end
 
-  defp copy_atomically(source, destination) do
-    temporary =
-      destination <> "." <> Base.url_encode64(:crypto.strong_rand_bytes(12), padding: false)
+  defp transfer(source, staged, :upload), do: File.cp(source, staged)
 
-    try do
-      with :ok <- File.cp(source, temporary), do: File.rename(temporary, destination)
-    after
-      File.rm(temporary)
+  def publish(staged, digest), do: File.rename(staged, path(Path.dirname(staged), digest))
+
+  def candidates do
+    dir = DataDir.path!(@directory)
+
+    for name <- File.ls!(dir),
+        [_, digest, suffix] <-
+          Regex.scan(~r/\A([a-f0-9]{64})\.epub((?:\.[A-Za-z0-9_-]{16}\.part)?)\z/, name) do
+      {digest, Path.join(dir, name), suffix != ""}
+    end
+  end
+
+  def orphan_status(path, cleanup, cutoff) do
+    case File.lstat(path, time: :posix) do
+      {:ok, %{type: :regular, mtime: mtime}} when cleanup == true and mtime < cutoff ->
+        case File.rm(path) do
+          :ok -> :removed
+          error -> error
+        end
+
+      {:ok, %{type: :regular}} ->
+        :unreferenced
+
+      _other ->
+        :keep
     end
   end
 

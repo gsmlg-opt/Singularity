@@ -61,7 +61,7 @@ defmodule Singularity.Knowledge.FetchReadmeWorkerTest do
   test "the refresh queues missing and stale READMEs on GitHub only, never-fetched first", %{
     project: never
   } do
-    now = ~U[2026-11-11 08:00:00Z]
+    now = now()
     fresh = project_fixture(readme_fetched_at: DateTime.add(now, -1, :day))
     stale = project_fixture(readme_fetched_at: DateTime.add(now, -31, :day))
     project_fixture(external_id: "gitlab.com/a/b", url: "https://gitlab.com/a/b")

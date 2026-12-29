@@ -617,7 +617,7 @@ msgid_plural "%{count} results for %{query} on page %{page}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:43
+#: lib/singularity_web/live/knowledge_live/book_show.ex:58
 #, elixir-autogen, elixir-format
 msgid "Author"
 msgstr ""
@@ -628,22 +628,22 @@ msgstr ""
 msgid "Book"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:37
+#: lib/singularity_web/live/knowledge_live/book_show.ex:52
 #, elixir-autogen, elixir-format
 msgid "Could not extract the book details."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:25
+#: lib/singularity_web/live/knowledge_live/book_show.ex:40
 #, elixir-autogen, elixir-format
 msgid "Download EPUB"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:34
+#: lib/singularity_web/live/knowledge_live/book_show.ex:49
 #, elixir-autogen, elixir-format
 msgid "Extracting book details…"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:48
+#: lib/singularity_web/live/knowledge_live/book_show.ex:63
 #, elixir-autogen, elixir-format
 msgid "File"
 msgstr ""
@@ -657,4 +657,14 @@ msgstr ""
 #: lib/singularity_web/live/knowledge_live/book_index.ex:14
 #, elixir-autogen, elixir-format
 msgid "Published books"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/book_show.ex:23
+#, elixir-autogen, elixir-format
+msgid "Could not queue extraction."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/book_show.ex:36
+#, elixir-autogen, elixir-format
+msgid "Extract again"
 msgstr ""

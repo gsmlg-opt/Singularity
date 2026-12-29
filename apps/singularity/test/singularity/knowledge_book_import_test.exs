@@ -3,7 +3,7 @@ defmodule Singularity.KnowledgeBookImportTest do
   use Styx.Testing, repo: Singularity.Repo
 
   alias Singularity.Knowledge
-  alias Singularity.Knowledge.{BookFiles, BookImportWorker, Epub}
+  alias Singularity.Knowledge.{BookFiles, BookImportWorker, BookMetadataWorker, Epub}
   alias Singularity.Test.FakeBookImportSSH
 
   @location "reader@books.example:/Calibre Library"
@@ -70,6 +70,47 @@ defmodule Singularity.KnowledgeBookImportTest do
 
     assert {:error, :too_large} = BookFiles.prepare(path, "large.epub", :upload)
     assert {:error, :invalid_epub} = BookFiles.prepare(path, "large.epub", :staged)
+  end
+
+  @tag :tmp_dir
+  test "re-import repairs a missing original and retries failed or interrupted extraction", %{
+    tmp_dir: tmp_dir
+  } do
+    source = Path.join(tmp_dir, "copy.epub")
+    File.write!(source, epub_bytes())
+    assert {:ok, %{id: id} = book} = Knowledge.upload_book(source, "copy.epub")
+    assert {:ok, original, _filename} = Knowledge.book_file(book)
+    on_exit(fn -> File.rm(original) end)
+
+    Repo.delete_all(Styx.Job)
+    File.rm!(original)
+    assert {:error, :enoent} = perform_job(BookMetadataWorker, %{item_id: id})
+    assert Knowledge.get_book!(id).attributes["metadata_status"] == "failed"
+
+    assert {:existing, %{id: ^id} = pending} = Knowledge.upload_book(source, "new.epub")
+    assert pending.attributes["metadata_status"] == "pending"
+    assert File.read!(source) == File.read!(original)
+    assert_enqueued(worker: BookMetadataWorker, args: %{item_id: id})
+
+    Repo.delete_all(Styx.Job)
+    assert {:existing, %{id: ^id}} = Knowledge.upload_book(source, "new.epub")
+    assert {:ok, _book} = Knowledge.retry_book_metadata(id)
+    assert [_job] = all_enqueued(worker: BookMetadataWorker)
+  end
+
+  @tag :tmp_dir
+  test "an aborted import leaves no staged bytes", %{tmp_dir: tmp_dir} do
+    path = Path.join(tmp_dir, "input.epub")
+    File.write!(path, epub_bytes())
+    {:ok, file} = BookFiles.prepare(path, "input.epub", :upload)
+
+    assert {:error, :aborted} =
+             BookFiles.stage(path, file.digest, :upload, fn staged ->
+               assert File.regular?(staged)
+               {:error, :aborted}
+             end)
+
+    refute Enum.any?(BookFiles.candidates(), fn {digest, _, _} -> digest == file.digest end)
   end
 
   defp epub_bytes do

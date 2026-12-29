@@ -1,7 +1,7 @@
 defmodule SingularityWeb.OverviewLive.Activity do
   use SingularityWeb, :live_view
 
-  import SingularityWeb.ItemComponents, only: [format_time: 1]
+  import SingularityWeb.ItemComponents, only: [format_time: 1, item_path: 1]
   import SingularityWeb.RunComponents
 
   alias Singularity.{Collection, Knowledge}
@@ -52,7 +52,7 @@ defmodule SingularityWeb.OverviewLive.Activity do
 
   defp event_summary(%{type: :addition} = assigns) do
     ~H"""
-    <.link navigate={~p"/knowledge/projects/#{@event.item.id}"}>{@event.item.title}</.link>
+    <.link navigate={item_path(@event.item)}>{@event.item.title}</.link>
     """
   end
 

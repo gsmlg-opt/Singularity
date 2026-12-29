@@ -73,8 +73,8 @@ defmodule Singularity.Sources do
   defp describe_type(collector),
     do: %{kind: collector.kind(), label: collector.label(), fields: collector.config_fields()}
 
-  @doc "Locks due sources, advances their next_run_at, and returns them."
-  def claim_due_sources(%DateTime{} = now) do
+  @doc "Enqueue while holding the source locks. Failed inserts roll back the whole claim."
+  def claim_due_sources(%DateTime{} = now, enqueue \\ &Singularity.Collection.enqueue/1) do
     now = DateTime.truncate(now, :second)
     kinds = Enum.map(Collector.all(), & &1.kind())
 
@@ -82,9 +82,12 @@ defmodule Singularity.Sources do
       Repo.transaction(fn ->
         Source
         |> where([s], s.enabled and s.next_run_at <= ^now and s.kind in ^kinds)
+        |> order_by(:id)
         |> lock("FOR UPDATE SKIP LOCKED")
         |> Repo.all()
         |> Enum.map(fn source ->
+          {:ok, _} = enqueue.(source.id)
+
           source
           |> Ecto.Changeset.change(
             next_run_at: DateTime.add(now, source.interval_minutes * 60, :second)

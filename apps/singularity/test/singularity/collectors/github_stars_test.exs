@@ -109,6 +109,27 @@ defmodule Singularity.Collectors.GithubStarsTest do
       assert {:error, {:http_status, 500}} = GithubStars.fetch(%{"user" => "gsmlg"}, @now)
     end
 
+    test "exactly 10,000 stars is complete but the first overflow record fails the run" do
+      for tail <- [[], [%{}]] do
+        HTTP.Test.expect(GitHub, 101, fn request ->
+          final = URI.decode_query(request.url.query)["page"] == "101"
+
+          HTTP.Test.response(
+            200,
+            JSON.encode!(if final, do: tail, else: List.duplicate(%{}, 100))
+          )
+        end)
+
+        result = GithubStars.fetch(%{"user" => "gsmlg"}, @now)
+
+        if tail == [] do
+          assert {:ok, %Result{complete: true, skipped: 10_000}} = result
+        else
+          assert {:error, :too_many_stars} = result
+        end
+      end
+    end
+
     test "maps an unknown user and rate limits" do
       HTTP.Test.expect(GitHub, fn _request -> HTTP.Test.status(404) end)
       assert {:error, :not_found} = GithubStars.fetch(%{"user" => "nobody"}, @now)

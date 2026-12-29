@@ -28,13 +28,16 @@ defmodule SingularityWeb.OverviewLive.Index do
     week_ago = DateTime.add(DateTime.utc_now(), -7 * 86_400, :second)
 
     recent = Knowledge.recent_projects(12)
+    counts = Knowledge.count_by_kind()
 
     socket
     |> stream(:recent, recent, reset: true)
     |> assign(
       recent_empty?: recent == [],
-      project_count: Knowledge.count_projects(),
-      week_count: Knowledge.count_projects_since(week_ago),
+      project_count: Map.get(counts, "software_project", 0),
+      counts: counts,
+      materials: Knowledge.recent_materials(12),
+      week_count: Knowledge.count_items_since(week_ago),
       enabled_sources: Enum.count(Sources.list_sources(), & &1.enabled),
       last_run: List.first(Collection.list_recent_runs(1)),
       labels: Knowledge.top_labels(20)
@@ -88,6 +91,24 @@ defmodule SingularityWeb.OverviewLive.Index do
           {dgettext("overview", "No software projects yet. Add one or run a source.")}
         </p>
         <.project_table :if={!@recent_empty?} id="recent-projects" rows={@streams.recent} />
+      </section>
+
+      <section :if={@materials != []} class="space-y-3">
+        <h2 class="text-lg font-semibold">{dgettext("overview", "Recent reading")}</h2>
+        <p class="text-sm text-on-surface-variant">
+          {dgettext("overview", "%{rfcs} RFCs · %{books} books",
+            rfcs: Map.get(@counts, "ietf_rfc", 0),
+            books: Map.get(@counts, "published_book", 0)
+          )}
+        </p>
+        <.dm_table id="recent-materials" data={@materials} hover>
+          <:col :let={item} label={dgettext("overview", "Title")}>
+            <.link navigate={item_path(item)}>{item.title}</.link>
+          </:col>
+          <:col :let={item} label={dgettext("overview", "Added")}>
+            {format_time(item.first_seen_at)}
+          </:col>
+        </.dm_table>
       </section>
 
       <section :if={@labels != []} class="space-y-3">

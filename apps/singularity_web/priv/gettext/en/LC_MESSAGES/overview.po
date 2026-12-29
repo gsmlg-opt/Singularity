@@ -34,7 +34,7 @@ msgstr ""
 msgid "Added manually"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:64
+#: lib/singularity_web/live/overview_live/index.ex:67
 #, elixir-autogen, elixir-format
 msgid "Added this week"
 msgstr ""
@@ -44,22 +44,22 @@ msgstr ""
 msgid "Collected %{source}"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:69
+#: lib/singularity_web/live/overview_live/index.ex:72
 #, elixir-autogen, elixir-format
 msgid "Enabled sources"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:74
+#: lib/singularity_web/live/overview_live/index.ex:77
 #, elixir-autogen, elixir-format
 msgid "Last collection"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:44
+#: lib/singularity_web/live/overview_live/index.ex:47
 #, elixir-autogen, elixir-format
 msgid "Never"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:86
+#: lib/singularity_web/live/overview_live/index.ex:91
 #, elixir-autogen, elixir-format
 msgid "No software projects yet. Add one or run a source."
 msgstr ""
@@ -70,27 +70,27 @@ msgid "Nothing has happened yet."
 msgstr ""
 
 #: lib/singularity_web/live/overview_live/index.ex:18
-#: lib/singularity_web/live/overview_live/index.ex:54
+#: lib/singularity_web/live/overview_live/index.ex:57
 #, elixir-autogen, elixir-format
 msgid "Overview"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:92
+#: lib/singularity_web/live/overview_live/index.ex:115
 #, elixir-autogen, elixir-format
 msgid "Popular labels"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:82
+#: lib/singularity_web/live/overview_live/index.ex:85
 #, elixir-autogen, elixir-format
 msgid "Recently added"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:59
+#: lib/singularity_web/live/overview_live/index.ex:62
 #, elixir-autogen, elixir-format
 msgid "Software projects"
 msgstr ""
 
-#: lib/singularity_web/live/overview_live/index.ex:83
+#: lib/singularity_web/live/overview_live/index.ex:87
 #, elixir-autogen, elixir-format
 msgid "View all"
 msgstr ""
@@ -108,4 +108,24 @@ msgstr ""
 #: lib/singularity_web/live/overview_live/activity.ex:94
 #, elixir-autogen, elixir-format
 msgid "Time"
+msgstr ""
+
+#: lib/singularity_web/live/overview_live/index.ex:99
+#, elixir-autogen, elixir-format
+msgid "%{rfcs} RFCs · %{books} books"
+msgstr ""
+
+#: lib/singularity_web/live/overview_live/index.ex:108
+#, elixir-autogen, elixir-format
+msgid "Added"
+msgstr ""
+
+#: lib/singularity_web/live/overview_live/index.ex:97
+#, elixir-autogen, elixir-format
+msgid "Recent reading"
+msgstr ""
+
+#: lib/singularity_web/live/overview_live/index.ex:105
+#, elixir-autogen, elixir-format
+msgid "Title"
 msgstr ""

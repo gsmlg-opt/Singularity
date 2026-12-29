@@ -190,6 +190,27 @@ defmodule Singularity.KnowledgeSourcesTest do
     assert Repo.get(Item, kept.id)
   end
 
+  test "manual curation protects both existing and already expiring items" do
+    source = source_fixture()
+    {:ok, _} = record(source, projects(["note", "label", "auto", "rest"]), @t1)
+    {:ok, _} = Knowledge.add_label(item("github.com/acme/label"), "keep")
+    label_fixture(item("github.com/acme/auto"), "lang:go")
+    {:ok, _} = record(source, projects(["rest"]), @t2)
+    note = item("github.com/acme/note")
+    assert note.removal_due_at
+    {:ok, saved} = Knowledge.update_instruction(note, %{"instruction" => "Personal notes"})
+    refute saved.removal_due_at
+    assert Knowledge.purge_removed(DateTime.add(@t2, 31, :day)) == 1
+    assert Repo.get!(Item, note.id).instruction == "Personal notes"
+    refute item("github.com/acme/label").removal_due_at
+  end
+
+  test "category search finds repositories with a custom name" do
+    {:ok, project} = Knowledge.add_project(%{"address" => "acme/rocket", "name" => "Tool"})
+    assert [found] = Knowledge.list_projects(q: "acme/rocket")
+    assert found.id == project.id
+  end
+
   test "one row per item and source, however often it is recorded" do
     source = source_fixture()
     {:ok, _} = record(source, list(["a"], period: "1"), @t1)

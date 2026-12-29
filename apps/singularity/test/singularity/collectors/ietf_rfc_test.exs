@@ -34,7 +34,12 @@ defmodule Singularity.Collectors.IetfRfcTest do
               do: path
       end
 
-    Enum.each(files, &File.cp!(&1, Path.join(destination, Path.basename(&1))))
+    # Mirror rsync -t even when the next fetch crosses a second boundary.
+    Enum.each(files, fn path ->
+      target = Path.join(destination, Path.basename(path))
+      File.cp!(path, target)
+      File.touch!(target, File.stat!(path, time: :posix).mtime)
+    end)
   end
 
   defp fetch!, do: {:ok, %Result{}} = IetfRfc.fetch(%{}, @now)

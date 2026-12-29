@@ -65,7 +65,7 @@ msgstr ""
 msgid "Already in the knowledge base"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:24
+#: lib/singularity_web/live/source_live/form.ex:26
 #, elixir-autogen, elixir-format
 msgid "Choose a source type"
 msgstr ""
@@ -76,7 +76,7 @@ msgstr ""
 msgid "Collect now"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:301
+#: lib/singularity_web/live/source_live/form.ex:367
 #, elixir-autogen, elixir-format
 msgid "Collection interval (minutes)"
 msgstr ""
@@ -124,7 +124,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:39
+#: lib/singularity_web/live/source_live/form.ex:41
 #, elixir-autogen, elixir-format
 msgid "Edit source"
 msgstr ""
@@ -170,7 +170,7 @@ msgstr ""
 msgid "Latest run"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:272
+#: lib/singularity_web/live/source_live/form.ex:333
 #: lib/singularity_web/live/source_live/index.ex:61
 #: lib/singularity_web/live/source_live/manual.ex:134
 #, elixir-autogen, elixir-format
@@ -182,7 +182,7 @@ msgstr ""
 msgid "New source"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:16
+#: lib/singularity_web/live/source_live/form.ex:18
 #, elixir-autogen, elixir-format
 msgid "New source: %{type}"
 msgstr ""
@@ -207,12 +207,12 @@ msgstr ""
 msgid "Repository address"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:307
+#: lib/singularity_web/live/source_live/form.ex:373
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:76
+#: lib/singularity_web/live/source_live/form.ex:78
 #, elixir-autogen, elixir-format
 msgid "Saved"
 msgstr ""
@@ -229,7 +229,7 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:49
+#: lib/singularity_web/live/source_live/form.ex:51
 #, elixir-autogen, elixir-format
 msgid "Source type %{kind} is unavailable, so the source cannot be edited"
 msgstr ""
@@ -267,17 +267,17 @@ msgstr ""
 msgid "Unavailable (%{kind})"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:96
+#: lib/singularity_web/live/source_live/form.ex:153
 #, elixir-autogen, elixir-format
 msgid "Language (leave blank for all)"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:97
+#: lib/singularity_web/live/source_live/form.ex:154
 #, elixir-autogen, elixir-format
 msgid "Range"
 msgstr ""
 
-#: lib/singularity_web/components/rfc_components.ex:60
+#: lib/singularity_web/components/rfc_components.ex:48
 #: lib/singularity_web/live/source_live/manual.ex:121
 #, elixir-autogen, elixir-format
 msgid "Added"
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Collection run"
 msgstr ""
 
-#: lib/singularity_web/components/rfc_components.ex:100
+#: lib/singularity_web/components/rfc_components.ex:88
 #, elixir-autogen, elixir-format
 msgid "Content diff"
 msgstr ""
@@ -377,7 +377,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: lib/singularity_web/components/rfc_components.ex:62
+#: lib/singularity_web/components/rfc_components.ex:50
 #, elixir-autogen, elixir-format
 msgid "Removed"
 msgstr ""
@@ -387,7 +387,7 @@ msgstr ""
 msgid "This run changed nothing."
 msgstr ""
 
-#: lib/singularity_web/components/rfc_components.ex:61
+#: lib/singularity_web/components/rfc_components.ex:49
 #, elixir-autogen, elixir-format
 msgid "Updated"
 msgstr ""
@@ -397,93 +397,93 @@ msgstr ""
 msgid "View run"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:255
+#: lib/singularity_web/live/source_live/form.ex:314
 #, elixir-autogen, elixir-format
 msgid "Add a project manually"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:216
+#: lib/singularity_web/live/source_live/form.ex:275
 #, elixir-autogen, elixir-format
 msgid "Back to sources"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:225
+#: lib/singularity_web/live/source_live/form.ex:284
 #, elixir-autogen, elixir-format
 msgid "Choose another source type"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:150
+#: lib/singularity_web/live/source_live/form.ex:207
 #, elixir-autogen, elixir-format
 msgid "Collect items from this source into your knowledge base."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:151
+#: lib/singularity_web/live/source_live/form.ex:208
 #, elixir-autogen, elixir-format
 msgid "Configure the source in the next step"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:127
+#: lib/singularity_web/live/source_live/form.ex:184
 #, elixir-autogen, elixir-format
 msgid "Enter a GitHub username"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:99
+#: lib/singularity_web/live/source_live/form.ex:156
 #, elixir-autogen, elixir-format
 msgid "GitHub Stars"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:98
+#: lib/singularity_web/live/source_live/form.ex:155
 #, elixir-autogen, elixir-format
 msgid "GitHub Trending"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:248
+#: lib/singularity_web/live/source_live/form.ex:307
 #, elixir-autogen, elixir-format
 msgid "Have a specific project in mind?"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:100
+#: lib/singularity_web/live/source_live/form.ex:157
 #, elixir-autogen, elixir-format
 msgid "IETF RFCs"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:141
+#: lib/singularity_web/live/source_live/form.ex:198
 #, elixir-autogen, elixir-format
 msgid "Set a name and collection interval"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:113
+#: lib/singularity_web/live/source_live/form.ex:170
 #, elixir-autogen, elixir-format
 msgid "Choose a time range and an optional language"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:123
+#: lib/singularity_web/live/source_live/form.ex:180
 #, elixir-autogen, elixir-format
 msgid "Follow the repositories a GitHub user stars as their collection changes."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:137
+#: lib/singularity_web/live/source_live/form.ex:194
 #, elixir-autogen, elixir-format
 msgid "Read full-text RFCs from the RFC Editor and track changes to each document."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:135
+#: lib/singularity_web/live/source_live/form.ex:192
 #, elixir-autogen, elixir-format
 msgid "Reference documents"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:230
+#: lib/singularity_web/live/source_live/form.ex:289
 #, elixir-autogen, elixir-format
 msgid "Select a source to start adding projects or reference documents to your knowledge base."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:107
-#: lib/singularity_web/live/source_live/form.ex:121
+#: lib/singularity_web/live/source_live/form.ex:164
+#: lib/singularity_web/live/source_live/form.ex:178
 #, elixir-autogen, elixir-format
 msgid "Software projects"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/form.ex:109
+#: lib/singularity_web/live/source_live/form.ex:166
 #, elixir-autogen, elixir-format
 msgid "Track repositories on GitHub’s daily, weekly, or monthly trending charts."
 msgstr ""

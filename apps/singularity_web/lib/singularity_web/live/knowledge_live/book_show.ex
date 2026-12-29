@@ -12,6 +12,18 @@ defmodule SingularityWeb.KnowledgeLive.BookShow do
   @impl true
   def handle_info({:book_updated, book}, socket), do: {:noreply, assign_book(socket, book)}
 
+  @impl true
+  def handle_event("retry", _params, socket) do
+    case Knowledge.retry_book_metadata(socket.assigns.book.id) do
+      {:ok, book} ->
+        {:noreply, assign_book(socket, book)}
+
+      {:error, _reason} ->
+        {:noreply,
+         put_flash(socket, :error, dgettext("knowledge", "Could not queue extraction."))}
+    end
+  end
+
   defp assign_book(socket, book), do: assign(socket, book: book, page_title: book.title)
 
   @impl true
@@ -20,6 +32,9 @@ defmodule SingularityWeb.KnowledgeLive.BookShow do
     <Layouts.app flash={@flash} socket={@socket} section={:knowledge} active="knowledge-books">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <h1 class="min-w-0 text-2xl font-bold [overflow-wrap:anywhere]">{@book.title}</h1>
+        <.dm_btn id="retry-book" variant="secondary" phx-click="retry">
+          {dgettext("knowledge", "Extract again")}
+        </.dm_btn>
         <.dm_btn variant="primary" href={~p"/knowledge/books/#{@book.id}/download"}>
           <.dm_mdi name="download" class="size-4" aria-hidden="true" />
           {dgettext("knowledge", "Download EPUB")}

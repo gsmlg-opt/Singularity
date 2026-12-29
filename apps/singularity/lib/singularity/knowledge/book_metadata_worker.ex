@@ -1,7 +1,10 @@
 defmodule Singularity.Knowledge.BookMetadataWorker do
   @moduledoc "Extracts the bibliographic metadata of an uploaded EPUB."
 
-  use Styx.Worker, queue: :default, max_attempts: 1
+  use Styx.Worker,
+    queue: :default,
+    max_attempts: 3,
+    unique: [keys: [:item_id], states: :incomplete, period: :infinity]
 
   alias Singularity.Knowledge
   alias Singularity.Knowledge.Epub

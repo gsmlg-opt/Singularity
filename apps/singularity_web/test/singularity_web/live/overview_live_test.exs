@@ -47,6 +47,15 @@ defmodule SingularityWeb.OverviewLiveTest do
     assert has_element?(view, "#view-all[href='/knowledge/projects']")
   end
 
+  test "recent reading and activity include RFCs", %{conn: conn} do
+    rfc_fixture(9110)
+    {:ok, view, _} = live(conn, ~p"/")
+    assert has_element?(view, "#recent-materials a[href='/knowledge/ietf-rfcs/9110']")
+    assert has_element?(view, "#stat-week", "1")
+    {:ok, events, _} = live(conn, ~p"/overview/activity")
+    assert has_element?(events, "#activity a[href='/knowledge/ietf-rfcs/9110']")
+  end
+
   test "updates when projects or runs change", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/")
 

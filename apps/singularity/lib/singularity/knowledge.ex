@@ -9,10 +9,7 @@ defmodule Singularity.Knowledge do
 
   alias Singularity.Knowledge.{
     Address,
-    BookFiles,
-    BookImportSSH,
-    BookImportWorker,
-    BookMetadataWorker,
+    Books,
     Changes,
     FetchDetailsWorker,
     FetchReadmeWorker,
@@ -31,7 +28,6 @@ defmodule Singularity.Knowledge do
   @topic "knowledge"
   @project "software_project"
   @rfc "ietf_rfc"
-  @book "published_book"
 
   # A project's title, summary and attributes come from GitHub details; collected values only
   # seed new items. Other kinds take the collected values as authoritative.
@@ -311,8 +307,11 @@ defmodule Singularity.Knowledge do
   @doc "Deletes the projects whose removal is due. Returns how many were deleted."
   @spec purge_removed(DateTime.t()) :: non_neg_integer()
   def purge_removed(%DateTime{} = now \\ DateTime.utc_now()) do
+    kept = from(s in ItemSource, where: is_nil(s.removed_at), select: s.item_id)
+
     {count, _rows} =
       Item
+      |> where([i], i.id not in subquery(kept))
       |> where([i], not is_nil(i.removal_due_at) and i.removal_due_at <= ^now)
       |> Repo.delete_all()
 
@@ -541,7 +540,12 @@ defmodule Singularity.Knowledge do
 
   defp search(query, q) do
     pattern = "%" <> escape_like(String.trim(q)) <> "%"
-    where(query, [i], ilike(i.title, ^pattern) or ilike(i.summary, ^pattern))
+
+    where(
+      query,
+      [i],
+      ilike(i.title, ^pattern) or ilike(i.external_id, ^pattern) or ilike(i.summary, ^pattern)
+    )
   end
 
   defp escape_like(text), do: String.replace(text, ~r/[\\%_]/, "\\\\\\0")
@@ -642,138 +646,28 @@ defmodule Singularity.Knowledge do
     |> Map.new(&{&1.external_id, &1})
   end
 
-  @doc "The maximum size in bytes of an EPUB upload."
-  defdelegate book_upload_limit(), to: BookFiles, as: :max_bytes
-
-  @doc "Queues an EPUB import from a configured SSH directory."
-  def queue_book_import(location) do
-    with {:ok, host, directory} <- BookImportSSH.parse(location) do
-      Styx.insert(BookImportWorker.new(%{location: host <> ":" <> directory}))
-    end
-  end
-
-  @doc "Recent SSH book imports and their progress."
-  def list_book_imports do
-    worker = Styx.Worker.to_string(BookImportWorker)
-
-    Styx.Job
-    |> where(worker: ^worker)
-    |> order_by(desc: :id)
-    |> limit(10)
-    |> Repo.all()
-  end
-
-  @doc "Stores an uploaded EPUB and queues the extraction of its book metadata."
-  @spec upload_book(Path.t(), String.t(), DateTime.t()) ::
-          {:ok, Item.t()} | {:existing, Item.t()} | {:error, term()}
-  def upload_book(path, filename, now \\ DateTime.utc_now()) do
-    save_book(path, filename, now, :upload)
-  end
+  defdelegate book_upload_limit(), to: Books
+  defdelegate queue_book_import(location), to: Books
+  defdelegate list_book_imports(), to: Books
+  defdelegate upload_book(path, filename), to: Books
+  defdelegate upload_book(path, filename, now), to: Books
+  defdelegate import_staged_book(path, filename), to: Books
+  defdelegate list_books(page, per_page), to: Books
+  defdelegate get_book(id), to: Books
+  defdelegate get_book!(id), to: Books
+  defdelegate book_file(book), to: Books
+  defdelegate subscribe_book(id), to: Books
+  defdelegate retry_book_metadata(id), to: Books
+  defdelegate reconcile_book_files(), to: Books
+  defdelegate reconcile_book_files(opts), to: Books
+  defdelegate update_book_metadata(book, status), to: Books
+  defdelegate update_book_metadata(book, status, fields), to: Books
 
   @doc false
-  def import_staged_book(path, filename) do
-    save_book(path, filename, DateTime.utc_now(), :staged)
+  def record_manual_item!(%Item{} = item, now) do
+    insert_manual_observation!(item, now)
+    keep!([item.id], nil, now)
   end
-
-  defp save_book(path, filename, now, mode) do
-    now = DateTime.truncate(now, :second)
-
-    with {:ok, file} <- BookFiles.prepare(path, filename, mode),
-         :ok <- BookFiles.store(path, file.digest, mode),
-         {:ok, outcome} <- Repo.transact(fn -> insert_book(file, now) end) do
-      outcome
-    end
-  end
-
-  defp insert_book(file, now) do
-    changeset =
-      Item.changeset(%Item{}, %{
-        kind: @book,
-        external_id: file.digest,
-        title: file.title,
-        url: "urn:sha256:" <> file.digest,
-        attributes: %{"filename" => file.filename, "metadata_status" => "pending"},
-        first_seen_at: now,
-        last_seen_at: now
-      })
-
-    case Repo.insert(changeset, on_conflict: :nothing, conflict_target: [:kind, :external_id]) do
-      {:ok, %Item{id: nil}} ->
-        book = Repo.get_by!(Item, kind: @book, external_id: file.digest)
-
-        {:ok, {:existing, book}}
-
-      {:ok, item} ->
-        insert_manual_observation!(item, now)
-        keep!([item.id], nil, now)
-
-        with {:ok, _job} <- Styx.insert(BookMetadataWorker.new(%{item_id: item.id})) do
-          {:ok, {:ok, item}}
-        end
-
-      {:error, changeset} ->
-        {:error, changeset}
-    end
-  end
-
-  @doc "Lists published books by addition time and indicates whether another page exists."
-  @spec list_books(pos_integer(), pos_integer()) :: {[Item.t()], boolean()}
-  def list_books(page, per_page) do
-    items =
-      Item
-      |> where(kind: ^@book)
-      |> order_by(desc: :first_seen_at, desc: :id)
-      |> limit(^(per_page + 1))
-      |> offset(^((page - 1) * per_page))
-      |> Repo.all()
-
-    {results, remaining} = Enum.split(items, per_page)
-    {results, remaining != []}
-  end
-
-  @doc "Returns the published book by id."
-  def get_book(id), do: Item |> where(kind: ^@book) |> Repo.get(book_id(id))
-  def get_book!(id), do: Item |> where(kind: ^@book) |> Repo.get!(book_id(id))
-
-  @doc "Retrieves the stored file and download filename for a published book."
-  def book_file(%Item{kind: @book, external_id: digest, attributes: %{"filename" => filename}}) do
-    with {:ok, path} <- BookFiles.locate(digest), do: {:ok, path, filename}
-  end
-
-  def book_file(nil), do: {:error, :enoent}
-
-  @doc "Subscribes to updates to this title's extracted metadata."
-  def subscribe_book(id),
-    do: Phoenix.PubSub.subscribe(Singularity.PubSub, book_topic(book_id(id)))
-
-  @doc false
-  def update_book_metadata(%Item{kind: @book} = book, status, fields \\ %{}) do
-    attributes =
-      book.attributes
-      |> Map.merge(Map.drop(fields, ["title"]))
-      |> Map.put("metadata_status", status)
-
-    title = Map.get(fields, "title", book.title)
-
-    with {:ok, updated} <-
-           Repo.update(Ecto.Changeset.change(book, title: title, attributes: attributes)) do
-      Phoenix.PubSub.broadcast(Singularity.PubSub, book_topic(book.id), {:book_updated, updated})
-      {:ok, updated}
-    end
-  end
-
-  defp book_topic(id), do: "knowledge:published_book:#{id}"
-
-  defp book_id(id) when is_integer(id) and id in 1..9_223_372_036_854_775_807, do: id
-
-  defp book_id(value) when is_binary(value) and byte_size(value) <= 19 do
-    case Integer.parse(value) do
-      {id, ""} -> book_id(id)
-      _invalid -> 0
-    end
-  end
-
-  defp book_id(_value), do: 0
 
   @doc "The item's recorded changes, newest first, with their runs."
   @spec list_item_changes(integer()) :: [ItemChange.t()]
@@ -797,7 +691,23 @@ defmodule Singularity.Knowledge do
     |> Repo.all()
   end
 
-  @doc "Project additions, newest first, with the source of the first record (nil = manual)."
+  def count_by_kind,
+    do: Repo.all(from i in Item, group_by: i.kind, select: {i.kind, count(i.id)}) |> Map.new()
+
+  def count_items_since(since),
+    do: Repo.aggregate(from(i in Item, where: i.first_seen_at >= ^since), :count)
+
+  def recent_materials(limit) do
+    from(i in Item,
+      where: i.kind != ^@project,
+      order_by: [desc: i.first_seen_at, desc: i.id],
+      limit: ^limit,
+      select: struct(i, [:id, :kind, :external_id, :title, :first_seen_at])
+    )
+    |> Repo.all()
+  end
+
+  @doc "Knowledge additions, newest first, with the source of the first record (nil = manual)."
   @spec list_additions(pos_integer()) :: [
           %{at: DateTime.t(), item: Item.t(), source: Source.t() | nil}
         ]
@@ -808,12 +718,16 @@ defmodule Singularity.Knowledge do
       |> order_by([o], asc: o.item_id, asc: o.observed_at, asc: o.id)
       |> select([o], %{item_id: o.item_id, source_id: o.source_id})
 
-    projects_query()
+    Item
     |> join(:left, [i], f in subquery(first_records), on: f.item_id == i.id)
     |> join(:left, [i, f], s in Source, on: s.id == f.source_id)
     |> order_by([i], desc: i.first_seen_at, desc: i.id)
     |> limit(^limit)
-    |> select([i, f, s], %{at: i.first_seen_at, item: i, source: s})
+    |> select([i, f, s], %{
+      at: i.first_seen_at,
+      item: struct(i, [:id, :kind, :external_id, :title]),
+      source: s
+    })
     |> Repo.all()
   end
 
@@ -822,22 +736,28 @@ defmodule Singularity.Knowledge do
   def add_label(%Item{} = item, name) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    %Label{}
-    |> Label.changeset(%{item_id: item.id, name: name, origin: "manual"})
-    |> Repo.insert(
-      on_conflict: [set: [origin: "manual", updated_at: now]],
-      conflict_target: [:item_id, :name],
-      returning: true
-    )
-    |> case do
-      {:ok, label} ->
-        broadcast_project(item.id)
-        {:ok, label}
+    result =
+      Repo.transact(fn ->
+        lock_item!(item.id)
+        changeset = Label.changeset(%Label{}, %{item_id: item.id, name: name, origin: "manual"})
 
-      {:error, changeset} ->
-        {:error, changeset}
-    end
+        with {:ok, label} <-
+               Repo.insert(changeset,
+                 on_conflict: [set: [origin: "manual", updated_at: now]],
+                 conflict_target: [:item_id, :name],
+                 returning: true
+               ) do
+          keep!([item.id], nil, now)
+          {:ok, label}
+        end
+      end)
+
+    if match?({:ok, _}, result), do: broadcast_project(item.id)
+    result
   end
+
+  defp lock_item!(id),
+    do: Repo.one!(from i in Item, where: i.id == ^id, select: i.id, lock: "FOR UPDATE")
 
   @doc "Removes a manual label. Automatic labels belong to the system."
   @spec remove_label(Item.t(), String.t()) :: :ok | {:error, :auto_label | :not_found}
@@ -1138,10 +1058,22 @@ defmodule Singularity.Knowledge do
   end
 
   defp update_project(changeset) do
-    with {:ok, item} <- Repo.update(changeset) do
-      broadcast_project(item.id)
-      {:ok, item}
-    end
+    result =
+      Repo.transact(fn ->
+        lock_item!(changeset.data.id)
+
+        with {:ok, item} <- Repo.update(changeset) do
+          if item.instruction || item.deprecated_at do
+            keep!([item.id], nil, DateTime.truncate(DateTime.utc_now(), :second))
+            {:ok, %{item | removal_due_at: nil}}
+          else
+            {:ok, item}
+          end
+        end
+      end)
+
+    if match?({:ok, _}, result), do: broadcast_project(changeset.data.id)
+    result
   end
 
   defp blank_to_nil(nil), do: nil

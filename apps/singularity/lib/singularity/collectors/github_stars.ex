@@ -53,15 +53,16 @@ defmodule Singularity.Collectors.GithubStars do
     end
   end
 
-  defp fetch_pages(_user, page, _acc, _opts) when page > @max_pages,
-    do: {:error, :too_many_stars}
-
   defp fetch_pages(user, page, acc, opts) do
     # The github_api queue runs one job at a time; spacing the pages keeps this job
     # within the same request budget as single-request jobs.
     if page > 1, do: Process.sleep(page_interval())
 
     case GitHub.fetch_starred(user, page, opts) do
+      # A full last page is valid only if the next page is empty.
+      {:ok, [_ | _]} when page > @max_pages ->
+        {:error, :too_many_stars}
+
       {:ok, stars} when length(stars) < @per_page ->
         {:ok, Enum.concat(Enum.reverse([stars | acc]))}
 

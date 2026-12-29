@@ -75,6 +75,21 @@ defmodule Singularity.SourcesTest do
   end
 
   describe "claim_due_sources/1" do
+    test "a failed enqueue rolls back earlier jobs and schedule updates" do
+      first = source_fixture(next_run_at: @now)
+      last = source_fixture(next_run_at: @now)
+
+      assert_raise MatchError, fn ->
+        Sources.claim_due_sources(@now, fn id ->
+          if id == last.id, do: {:error, :offline}, else: Singularity.Collection.enqueue(id)
+        end)
+      end
+
+      assert Sources.get_source!(first.id).next_run_at == @now
+      assert Sources.get_source!(last.id).next_run_at == @now
+      assert Repo.aggregate(Styx.Job, :count) == 0
+    end
+
     test "returns due enabled sources of registered kinds and advances them" do
       due = source_fixture(next_run_at: ~U[2026-11-09 07:00:00Z])
       _future = source_fixture(next_run_at: ~U[2026-11-09 09:00:00Z])
