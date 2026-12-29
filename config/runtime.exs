@@ -138,5 +138,12 @@ if config_env() == :prod do
 end
 
 if config_env() != :test do
+  config :singularity, Singularity.Knowledge.EmbeddingProfiles,
+    providers: JSON.decode!(System.get_env("EMBEDDING_PROVIDERS", "{}"))
+
+  config :singularity,
+         :agent_management,
+         System.get_env("SINGULARITY_AGENT_MANAGEMENT") in ["true", "1"]
+
   config :singularity_web, :agent_token, System.get_env("SINGULARITY_AGENT_TOKEN")
 end

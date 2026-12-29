@@ -4,7 +4,7 @@ defmodule SingularityWeb.MixProject do
   def project do
     [
       app: :singularity_web,
-      version: "0.8.0",
+      version: "0.8.1",
       build_path: "../../_build",
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
@@ -44,6 +44,8 @@ defmodule SingularityWeb.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},
       {:lazy_html, ">= 0.1.0"},
+      {:mdex, "~> 0.16.1"},
+      {:mdex_native, "~> 0.5.0"},
       {:duskmoon_phoenix, "2.0.0-rc.3"},
       {:duskmoon_bundler_runtime, "~> 10.1"},
       {:duskmoon_bundler, "~> 10.1", runtime: Mix.env() != :prod},

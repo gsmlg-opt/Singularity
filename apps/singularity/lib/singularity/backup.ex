@@ -8,6 +8,7 @@ defmodule Singularity.Backup do
   """
 
   alias Singularity.{DataDir, Repo}
+  alias Singularity.System.Events
 
   @tables ~w(settings sources items item_labels item_observations item_sources fetch_runs
              item_changes item_links item_versions)
@@ -26,6 +27,7 @@ defmodule Singularity.Backup do
       Ecto.Migrator.with_repo(Repo, fn _repo ->
         case action do
           "create" -> create(path)
+          "verify" -> verify(path)
           "restore" -> restore(path)
         end
       end)
@@ -41,52 +43,92 @@ defmodule Singularity.Backup do
 
   @doc "Write a new, private directory. Existing destinations are never reused."
   def create(destination) do
-    protect(fn ->
-      root = Path.expand(destination)
-      separate!(root)
+    result =
+      protect(fn ->
+        root = Path.expand(destination)
+        separate!(root)
 
-      new_directory(root, fn ->
-        for name <- @directories, do: File.mkdir!(Path.join(root, name))
+        new_directory(root, fn ->
+          for name <- @directories, do: File.mkdir!(Path.join(root, name))
 
-        Repo.transact(
-          fn ->
-            # A single transaction with SHARE locks keeps the tables consistent
-            # across all cursors without depending on a connection's isolation mode.
-            lock!(@tables, "SHARE")
-            check_urls!()
-            tables = Map.new(@tables, fn table -> {table, export_table(root, table)} end)
-            assets = copy_assets(DataDir.root(), root)
+          Repo.transact(
+            fn ->
+              # A single transaction with SHARE locks keeps the tables consistent
+              # across all cursors without depending on a connection's isolation mode.
+              lock!(@tables, "SHARE")
+              check_urls!()
+              tables = Map.new(@tables, fn table -> {table, export_table(root, table)} end)
+              assets = copy_assets(DataDir.root(), root)
 
-            manifest = %{
-              "format" => @format,
-              "schema" => schema(),
-              "tables" => tables,
-              "assets" => assets
-            }
+              manifest = %{
+                "format" => @format,
+                "schema" => schema(),
+                "tables" => tables,
+                "assets" => assets
+              }
 
-            File.write!(Path.join(root, "manifest.json"), Jason.encode!(manifest), [
-              :exclusive,
-              :sync
-            ])
+              File.write!(Path.join(root, "manifest.json"), Jason.encode!(manifest), [
+                :exclusive,
+                :sync
+              ])
 
-            {:ok, counts(manifest)}
-          end,
-          @query_opts
-        )
+              {:ok, counts(manifest)}
+            end,
+            @query_opts
+          )
+        end)
       end)
-    end)
+
+    Events.record!("create", result)
+  end
+
+  @doc "Verify a trusted snapshot in place without importing rows or copying assets."
+  def verify(source) do
+    result =
+      protect(fn ->
+        root = Path.expand(source)
+        manifest = read_manifest!(root)
+        ensure!(manifest["schema"] == schema(), :schema_mismatch)
+
+        for table <- @tables do
+          actual =
+            root
+            |> regular!(table <> ".jsonl")
+            |> File.stream!()
+            |> Enum.reduce(initial(), fn line, state -> add(state, line) end)
+            |> finish()
+
+          ensure!(actual == manifest["tables"][table], :checksum_mismatch)
+        end
+
+        assets =
+          root
+          |> regular!("items.jsonl")
+          |> File.stream!()
+          |> Enum.reduce(initial(), fn line, state ->
+            case Jason.decode!(line) do
+              %{"kind" => kind, "external_id" => digest, "attributes" => attrs}
+              when kind in ["document", "published_book"] ->
+                asset(state, root, nil, kind, digest, attrs)
+
+              %{"kind" => _} ->
+                state
+            end
+          end)
+          |> finish()
+
+        ensure!(assets == manifest["assets"], :checksum_mismatch)
+        {:ok, counts(manifest)}
+      end)
+
+    Events.record!("verify", result)
   end
 
   @doc "Restore to an empty instance. Reject mismatched migrations or damaged data."
   def restore(source) do
     protect(fn ->
       root = Path.expand(source)
-      separate!(root)
-      directory!(root)
-      manifest = root |> regular!("manifest.json") |> File.read!() |> Jason.decode!()
-      ensure!(manifest["format"] == @format, :invalid_snapshot)
-      ensure!(Enum.sort(Map.keys(manifest["tables"])) == Enum.sort(@tables), :invalid_snapshot)
-      for name <- @directories, do: directory!(Path.join(root, name))
+      manifest = read_manifest!(root)
 
       data = Path.expand(DataDir.root())
 
@@ -96,7 +138,9 @@ defmodule Singularity.Backup do
 
         Repo.transact(
           fn ->
-            tables = @tables ++ ["styx_jobs"]
+            tables =
+              @tables ++ ["styx_jobs", "agent_tokens", "agent_access_events", "operation_events"]
+
             lock!(tables, "ACCESS EXCLUSIVE")
 
             for table <- tables do
@@ -124,12 +168,23 @@ defmodule Singularity.Backup do
               rows("ALTER SEQUENCE #{table}_id_seq RESTART WITH #{next}")
             end
 
-            {:ok, counts(manifest)}
+            Events.record!("restore", {:ok, counts(manifest)})
           end,
           @query_opts
         )
       end)
     end)
+  end
+
+  defp read_manifest!(root) do
+    separate!(root)
+    directory!(root)
+    manifest = root |> regular!("manifest.json") |> File.read!() |> Jason.decode!()
+    ensure!(manifest["format"] == @format, :invalid_snapshot)
+    ensure!(Enum.sort(Map.keys(manifest["tables"])) == Enum.sort(@tables), :invalid_snapshot)
+    for name <- @directories, do: directory!(Path.join(root, name))
+
+    manifest
   end
 
   defp migrate_fresh_schema! do
@@ -261,31 +316,48 @@ defmodule Singularity.Backup do
   defp copy_assets(source, target) do
     stream(
       """
-      SELECT kind, external_id, attributes->>'format', attributes->>'cover'
+      SELECT kind, external_id, jsonb_build_object(
+        'format', attributes->>'format',
+        'cover', attributes->>'cover',
+        'cover_sha256', attributes->>'cover_sha256'
+      )
       FROM items WHERE kind IN ('document', 'published_book') ORDER BY id
       """,
       []
     )
-    |> Enum.reduce(initial(), fn [kind, digest, format, cover], state ->
-      ensure!(Regex.match?(~r/\A[a-f0-9]{64}\z/, digest), :invalid_digest)
-
-      case kind do
-        "document" ->
-          copy_asset(state, source, target, "documents", digest, digest)
-
-        "published_book" ->
-          format = format || "epub"
-          ensure!(format in ["epub", "pdf"] and cover in [nil, "jpg", "png"], :invalid_format)
-
-          state =
-            copy_asset(state, source, target, "published-books", digest <> "." <> format, digest)
-
-          if cover,
-            do: copy_asset(state, source, target, "published-books", digest <> "." <> cover, nil),
-            else: state
-      end
+    |> Enum.reduce(initial(), fn [kind, digest, attrs], state ->
+      asset(state, source, target, kind, digest, attrs)
     end)
     |> finish()
+  end
+
+  defp asset(state, source, target, kind, digest, attrs) do
+    ensure!(Regex.match?(~r/\A[a-f0-9]{64}\z/, digest), :invalid_digest)
+
+    case kind do
+      "document" ->
+        copy_asset(state, source, target, "documents", digest, digest)
+
+      "published_book" ->
+        format = attrs["format"] || "epub"
+        cover = attrs["cover"]
+        ensure!(format in ["epub", "pdf"] and cover in [nil, "jpg", "png"], :invalid_format)
+
+        state =
+          copy_asset(state, source, target, "published-books", digest <> "." <> format, digest)
+
+        if cover,
+          do:
+            copy_asset(
+              state,
+              source,
+              target,
+              "published-books",
+              digest <> "." <> cover,
+              attrs["cover_sha256"]
+            ),
+          else: state
+    end
   end
 
   defp copy_asset(state, source, target, dir, name, original_hash) do
@@ -294,18 +366,28 @@ defmodule Singularity.Backup do
     relative = Path.join(dir, name)
 
     digest =
-      File.open!(Path.join(target, relative), [:write, :binary, :exclusive], fn io ->
-        from
-        |> File.stream!(65_536)
-        |> Enum.reduce(:crypto.hash_init(:sha256), fn bytes, hash ->
-          :ok = IO.binwrite(io, bytes)
-          :crypto.hash_update(hash, bytes)
-        end)
-        |> hex_digest()
-      end)
+      if is_nil(target) do
+        hash_file(from, nil)
+      else
+        File.open!(
+          Path.join(target, relative),
+          [:write, :binary, :exclusive],
+          &hash_file(from, &1)
+        )
+      end
 
     ensure!(is_nil(original_hash) or digest == original_hash, :checksum_mismatch)
     add(state, [relative, 0, digest, 0])
+  end
+
+  defp hash_file(from, io) do
+    from
+    |> File.stream!(65_536)
+    |> Enum.reduce(:crypto.hash_init(:sha256), fn bytes, hash ->
+      if io, do: :ok = IO.binwrite(io, bytes)
+      :crypto.hash_update(hash, bytes)
+    end)
+    |> hex_digest()
   end
 
   defp initial, do: {0, :crypto.hash_init(:sha256)}

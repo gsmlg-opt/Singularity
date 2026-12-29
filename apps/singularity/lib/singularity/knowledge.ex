@@ -585,6 +585,13 @@ defmodule Singularity.Knowledge do
   @doc false
   def retain_items!(ids), do: keep!(ids, nil, DateTime.truncate(DateTime.utc_now(), :second))
 
+  defdelegate embedding_status(), to: Singularity.Knowledge.EmbeddingProfiles
+  defdelegate save_embedding_profile(attrs), to: Singularity.Knowledge.EmbeddingProfiles
+  defdelegate remove_embedding_profile(id), to: Singularity.Knowledge.EmbeddingProfiles
+  defdelegate activate_embedding_profile(id), to: Singularity.Knowledge.EmbeddingProfiles
+  defdelegate test_embedding_profile(id), to: Singularity.Knowledge.EmbeddingProfiles
+  defdelegate reindex_embeddings(id), to: Singularity.Knowledge.EmbeddingProfiles
+
   defdelegate agent_search(args), to: Singularity.Knowledge.Reader, as: :search
   defdelegate agent_read(args), to: Singularity.Knowledge.Reader, as: :read
 

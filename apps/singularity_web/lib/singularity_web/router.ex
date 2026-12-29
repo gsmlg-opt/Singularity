@@ -47,6 +47,8 @@ defmodule SingularityWeb.Router do
     live "/source/runs/:id", SourceLive.RunShow, :show
     live "/system/accounts", SystemLive.Accounts, :show
     live "/system/accounts/:account", SystemLive.Accounts, :show
+    live "/system/agents", SystemLive.Agents, :show
+    live "/system/embeddings", SystemLive.Embeddings, :index
     live "/system/appearance", SystemLive.Appearance, :show
     live "/system/status", SystemLive.Status, :show
   end
@@ -57,14 +59,14 @@ defmodule SingularityWeb.Router do
 
   scope "/api/v1", SingularityWeb do
     pipe_through [:agent, :api]
-    get "/knowledge", AgentController, :search
-    get "/knowledge/:id", AgentController, :read
+    get "/knowledge", AgentController, :search, log: false
+    get "/knowledge/:id", AgentController, :read, log: false
   end
 
   scope "/", SingularityWeb do
     pipe_through :agent
-    post "/mcp", AgentController, :mcp
-    get "/mcp", AgentController, :stream
+    post "/mcp", AgentController, :mcp, log: false
+    get "/mcp", AgentController, :stream, log: false
   end
 
   # The root layout renders `data-theme` from the chosen colour theme.

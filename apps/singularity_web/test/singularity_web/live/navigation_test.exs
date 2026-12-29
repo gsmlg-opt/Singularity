@@ -23,6 +23,8 @@ defmodule SingularityWeb.NavigationTest do
     {"/system/accounts", "system", "system-accounts",
      [
        {"/system/accounts", "Accounts"},
+       {"/system/embeddings", "Embeddings"},
+       {"/system/agents", "Agent access"},
        {"/system/appearance", "Appearance"},
        {"/system/status", "System status"}
      ]}

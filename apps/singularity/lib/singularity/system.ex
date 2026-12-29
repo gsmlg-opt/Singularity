@@ -1,24 +1,48 @@
 defmodule Singularity.System do
   @moduledoc """
-  Read-only system status. Refer to it as `Singularity.System`: an alias would
-  shadow Elixir's `System`.
+  Local operational status, controlled job retry and data integrity checks.
+  Refer to it as Singularity.System to avoid shadowing Elixir's System.
   """
-
   import Ecto.Query
-
   alias Singularity.Repo
+  alias Singularity.System.{Jobs, Storage, Events}
 
-  @states ~w(available executing retryable)
+  @states ~w(available scheduled executing retryable discarded)
 
-  @type queue_status :: %{
-          name: String.t(),
-          available: non_neg_integer(),
-          executing: non_neg_integer(),
-          retryable: non_neg_integer()
-        }
+  defdelegate retry_job(id), to: Jobs, as: :retry
+  defdelegate check_files(), to: Storage, as: :scan
+  defdelegate quarantine(key), to: Storage
 
-  @spec status() :: %{version: String.t(), queues: [queue_status()]}
   def status do
+    %{
+      version: :singularity |> Application.spec(:vsn) |> to_string(),
+      queues: queues(),
+      failed_jobs: Jobs.failed(),
+      storage: storage(),
+      backups: Events.recent()
+    }
+  end
+
+  defp storage do
+    [[items, versions, embeddings, database, indexes]] =
+      Repo.query!("""
+      SELECT (SELECT count(*) FROM items),
+             (SELECT count(*) FROM item_versions),
+             (SELECT count(*) FROM knowledge_embeddings WHERE coordinates IS NOT NULL),
+             pg_size_pretty(pg_database_size(current_database())),
+             pg_size_pretty(pg_indexes_size('items') + pg_indexes_size('knowledge_embeddings'))
+      """).rows
+
+    %{
+      items: items,
+      versions: versions,
+      embeddings: embeddings,
+      database: database,
+      indexes: indexes
+    }
+  end
+
+  defp queues do
     counts =
       Styx.Job
       |> where([j], j.state in ^@states)
@@ -38,17 +62,15 @@ defmodule Singularity.System do
       |> Enum.uniq()
       |> Enum.sort()
 
-    %{
-      version: :singularity |> Application.spec(:vsn) |> to_string(),
-      queues:
-        Enum.map(names, fn name ->
-          %{
-            name: name,
-            available: Map.get(counts, {name, "available"}, 0),
-            executing: Map.get(counts, {name, "executing"}, 0),
-            retryable: Map.get(counts, {name, "retryable"}, 0)
-          }
-        end)
-    }
+    Enum.map(names, fn name ->
+      %{
+        name: name,
+        available: Map.get(counts, {name, "available"}, 0),
+        executing: Map.get(counts, {name, "executing"}, 0),
+        scheduled: Map.get(counts, {name, "scheduled"}, 0),
+        retryable: Map.get(counts, {name, "retryable"}, 0),
+        discarded: Map.get(counts, {name, "discarded"}, 0)
+      }
+    end)
   end
 end

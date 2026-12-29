@@ -16,7 +16,7 @@ msgstr ""
 msgid "Access token"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:33
+#: lib/singularity_web/live/system_live/status.ex:124
 #, elixir-autogen, elixir-format
 msgid "Available"
 msgstr ""
@@ -26,7 +26,7 @@ msgstr ""
 msgid "Clear token"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:36
+#: lib/singularity_web/live/system_live/status.ex:128
 #, elixir-autogen, elixir-format
 msgid "Executing"
 msgstr ""
@@ -36,28 +36,32 @@ msgstr ""
 msgid "From the GITHUB_TOKEN environment variable (••••%{last4})"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:30
+#: lib/singularity_web/live/system_live/status.ex:121
 #, elixir-autogen, elixir-format
 msgid "Job queues"
 msgstr ""
 
 #: lib/singularity_web/live/system_live/accounts.ex:151
 #: lib/singularity_web/live/system_live/accounts.ex:159
+#: lib/singularity_web/live/system_live/agents.ex:151
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:32
+#: lib/singularity_web/live/system_live/status.ex:123
 #, elixir-autogen, elixir-format
 msgid "Queue"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:26
+#: lib/singularity_web/live/system_live/agents.ex:132
+#: lib/singularity_web/live/system_live/embeddings.ex:139
+#: lib/singularity_web/live/system_live/status.ex:98
 #, elixir-autogen, elixir-format
 msgid "Refresh"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:39
+#: lib/singularity_web/live/system_live/status.ex:131
+#: lib/singularity_web/live/system_live/status.ex:150
 #, elixir-autogen, elixir-format
 msgid "Retryable"
 msgstr ""
@@ -73,7 +77,6 @@ msgid "Set ••••%{last4}"
 msgstr ""
 
 #: lib/singularity_web/live/system_live/status.ex:10
-#: lib/singularity_web/live/system_live/status.ex:24
 #, elixir-autogen, elixir-format
 msgid "System status"
 msgstr ""
@@ -88,7 +91,7 @@ msgstr ""
 msgid "Token saved"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/status.ex:29
+#: lib/singularity_web/live/system_live/status.ex:102
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr ""
@@ -152,6 +155,7 @@ msgid "Create a personal access token on GitHub; read access to public repositor
 msgstr ""
 
 #: lib/singularity_web/live/system_live/accounts.ex:155
+#: lib/singularity_web/live/system_live/embeddings.ex:196
 #, elixir-autogen, elixir-format
 msgid "From environment"
 msgstr ""
@@ -162,11 +166,16 @@ msgid "Rate limit"
 msgstr ""
 
 #: lib/singularity_web/live/system_live/accounts.ex:105
+#: lib/singularity_web/live/system_live/embeddings.ex:201
+#: lib/singularity_web/live/system_live/status.ex:147
+#: lib/singularity_web/live/system_live/status.ex:216
+#: lib/singularity_web/live/system_live/status.ex:248
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
 
 #: lib/singularity_web/live/system_live/accounts.ex:107
+#: lib/singularity_web/live/system_live/agents.ex:252
 #, elixir-autogen, elixir-format
 msgid "Token"
 msgstr ""
@@ -199,4 +208,698 @@ msgstr ""
 #: lib/singularity_web/live/system_live/appearance.ex:57
 #, elixir-autogen, elixir-format
 msgid "Theme"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:110
+#, elixir-autogen, elixir-format
+msgid "#%{id} · generation %{generation}"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:108
+#, elixir-autogen, elixir-format
+msgid "%{count} archived versions"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:200
+#, elixir-autogen, elixir-format
+msgid "%{count} older covers had only their format checked."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:116
+#, elixir-autogen, elixir-format
+msgid "%{count} stored vectors"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:193
+#, elixir-autogen, elixir-format
+msgid "%{files} files checked · %{bytes} bytes on disk · %{count} issues"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:96
+#, elixir-autogen, elixir-format
+msgid "API read"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:95
+#, elixir-autogen, elixir-format
+msgid "API search"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:201
+#: lib/singularity_web/live/system_live/embeddings.ex:208
+#: lib/singularity_web/live/system_live/status.ex:158
+#: lib/singularity_web/live/system_live/status.ex:217
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:222
+#, elixir-autogen, elixir-format
+msgid "Activate model"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:132
+#, elixir-autogen, elixir-format
+msgid "Activation sends queries and library text to the selected provider. Connection tests send only a fixed sample."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:202
+#, elixir-autogen, elixir-format
+msgid "Active"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Active model"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:187
+#, elixir-autogen, elixir-format
+msgid "Add a model to test the connection and enable hybrid search."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:263
+#, elixir-autogen, elixir-format
+msgid "Add embedding model"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:157
+#, elixir-autogen, elixir-format
+msgid "Add model"
+msgstr ""
+
+#: lib/singularity_web/components/layouts.ex:190
+#: lib/singularity_web/live/system_live/agents.ex:10
+#, elixir-autogen, elixir-format
+msgid "Agent access"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:85
+#, elixir-autogen, elixir-format
+msgid "Agent access changed. Review the current settings and try again."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:99
+#, elixir-autogen, elixir-format
+msgid "Allowed by environment token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:100
+#, elixir-autogen, elixir-format
+msgid "Allowed by managed token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:28
+#, elixir-autogen, elixir-format
+msgid "An equivalent job is already active."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:152
+#, elixir-autogen, elixir-format
+msgid "Attempts"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:121
+#, elixir-autogen, elixir-format
+msgid "Authentication"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:233
+#, elixir-autogen, elixir-format
+msgid "Backup and recovery"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:181
+#, elixir-autogen, elixir-format
+msgid "Check files"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:190
+#, elixir-autogen, elixir-format
+msgid "Checking files…"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:96
+#, elixir-autogen, elixir-format
+msgid "Choose a configured provider, a model name and a width from 1 to 8192."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:192
+#, elixir-autogen, elixir-format
+msgid "Client"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:279
+#, elixir-autogen, elixir-format
+msgid "Client name"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:187
+#, elixir-autogen, elixir-format
+msgid "Clients"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:150
+#, elixir-autogen, elixir-format
+msgid "Configured in SINGULARITY_AGENT_TOKEN"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:74
+#, elixir-autogen, elixir-format
+msgid "Connection and vector dimensions verified."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:114
+#, elixir-autogen, elixir-format
+msgid "Connection failed. Check the provider and try again."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:172
+#, elixir-autogen, elixir-format
+msgid "Copy this token to your secret store now"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:108
+#, elixir-autogen, elixir-format
+msgid "Could not schedule indexing. Try again."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:87
+#, elixir-autogen, elixir-format
+msgid "Create snapshot"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:82
+#, elixir-autogen, elixir-format
+msgid "Damaged"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:111
+#, elixir-autogen, elixir-format
+msgid "Database size"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:255
+#, elixir-autogen, elixir-format
+msgid "Decision"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:200
+#, elixir-autogen, elixir-format
+msgid "Dimensions"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:158
+#, elixir-autogen, elixir-format
+msgid "Disabled. Set SINGULARITY_AGENT_MANAGEMENT=true to enable managed tokens."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:134
+#: lib/singularity_web/live/system_live/status.ex:149
+#, elixir-autogen, elixir-format
+msgid "Discarded"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:182
+#, elixir-autogen, elixir-format
+msgid "Dismiss"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:125
+#, elixir-autogen, elixir-format
+msgid "Each token can read all knowledge and its history. Restrict this page to trusted operators."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:128
+#, elixir-autogen, elixir-format
+msgid "Embedding models"
+msgstr ""
+
+#: lib/singularity_web/components/layouts.ex:184
+#: lib/singularity_web/live/system_live/embeddings.ex:9
+#, elixir-autogen, elixir-format
+msgid "Embeddings"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:88
+#, elixir-autogen, elixir-format
+msgid "Embeddings paused. New searches use local text only."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:156
+#, elixir-autogen, elixir-format
+msgid "Enabled"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:35
+#, elixir-autogen, elixir-format
+msgid "Enter a client name with 1 to 64 characters."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:147
+#, elixir-autogen, elixir-format
+msgid "Environment token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:250
+#, elixir-autogen, elixir-format
+msgid "Failed"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:208
+#, elixir-autogen, elixir-format
+msgid "File"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:77
+#, elixir-autogen, elixir-format
+msgid "File check failed."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:173
+#, elixir-autogen, elixir-format
+msgid "File integrity"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:46
+#, elixir-autogen, elixir-format
+msgid "File moved to quarantine."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:53
+#, elixir-autogen, elixir-format
+msgid "File no longer eligible or database busy. Check files again."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:254
+#, elixir-autogen, elixir-format
+msgid "Files"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:245
+#, elixir-autogen, elixir-format
+msgid "Finished"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:206
+#, elixir-autogen, elixir-format
+msgid "Inactive"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:168
+#, elixir-autogen, elixir-format
+msgid "Indexed"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:85
+#, elixir-autogen, elixir-format
+msgid "Indexing scheduled."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:81
+#, elixir-autogen, elixir-format
+msgid "Invalid metadata"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:102
+#, elixir-autogen, elixir-format
+msgid "Invalid or missing token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:272
+#, elixir-autogen, elixir-format
+msgid "Issue a read-only token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:141
+#: lib/singularity_web/live/system_live/agents.ex:289
+#, elixir-autogen, elixir-format
+msgid "Issue token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:103
+#, elixir-autogen, elixir-format
+msgid "Issued"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:214
+#, elixir-autogen, elixir-format
+msgid "Item %{id}"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:113
+#, elixir-autogen, elixir-format
+msgid "Item and vector indexes"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:25
+#, elixir-autogen, elixir-format
+msgid "Job queued."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:104
+#, elixir-autogen, elixir-format
+msgid "Knowledge items"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:155
+#, elixir-autogen, elixir-format
+msgid "Last attempt"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:198
+#, elixir-autogen, elixir-format
+msgid "Last issued"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:165
+#, elixir-autogen, elixir-format
+msgid "Local text only"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:122
+#, elixir-autogen, elixir-format
+msgid "MCP and JSON API"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:153
+#, elixir-autogen, elixir-format
+msgid "Managed tokens"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:80
+#, elixir-autogen, elixir-format
+msgid "Missing"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:193
+#, elixir-autogen, elixir-format
+msgid "Model"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:279
+#, elixir-autogen, elixir-format
+msgid "Model name"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:225
+#, elixir-autogen, elixir-format
+msgid "Move this unreferenced file to quarantine?"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:243
+#, elixir-autogen, elixir-format
+msgid "No access events."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:240
+#, elixir-autogen, elixir-format
+msgid "No backup operations recorded yet."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:140
+#, elixir-autogen, elixir-format
+msgid "No jobs available for manual retry."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:189
+#, elixir-autogen, elixir-format
+msgid "No managed tokens."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:246
+#: lib/singularity_web/live/system_live/status.ex:242
+#, elixir-autogen, elixir-format
+msgid "Operation"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:289
+#, elixir-autogen, elixir-format
+msgid "Output dimensions"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:148
+#, elixir-autogen, elixir-format
+msgid "Pause"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:106
+#, elixir-autogen, elixir-format
+msgid "Pause or switch models before removing this profile."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:170
+#, elixir-autogen, elixir-format
+msgid "Pending"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:90
+#, elixir-autogen, elixir-format
+msgid "Profile removed."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:30
+#, elixir-autogen, elixir-format
+msgid "Profile saved. Test it before activation."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:117
+#, elixir-autogen, elixir-format
+msgid "Profile unavailable. Check the provider configuration."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:199
+#: lib/singularity_web/live/system_live/embeddings.ex:271
+#, elixir-autogen, elixir-format
+msgid "Provider"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:111
+#, elixir-autogen, elixir-format
+msgid "Provider returned HTTP %{status}."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:221
+#, elixir-autogen, elixir-format
+msgid "Quarantine file"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:236
+#, elixir-autogen, elixir-format
+msgid "Rebuild active index"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:235
+#, elixir-autogen, elixir-format
+msgid "Recent access"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:138
+#, elixir-autogen, elixir-format
+msgid "Recent failures"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:101
+#, elixir-autogen, elixir-format
+msgid "Rejected origin"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:92
+#, elixir-autogen, elixir-format
+msgid "Remove a profile before adding another."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:242
+#, elixir-autogen, elixir-format
+msgid "Remove and regenerate all vectors for this model? Text search remains available."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:251
+#, elixir-autogen, elixir-format
+msgid "Remove profile"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:256
+#, elixir-autogen, elixir-format
+msgid "Remove this profile? Cached vectors will be kept."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:212
+#, elixir-autogen, elixir-format
+msgid "Replace the token for %{name}? The previous token stops working immediately."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:89
+#, elixir-autogen, elixir-format
+msgid "Restore snapshot"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:163
+#, elixir-autogen, elixir-format
+msgid "Retry job"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:227
+#, elixir-autogen, elixir-format
+msgid "Revoke the token for %{name}?"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:221
+#, elixir-autogen, elixir-format
+msgid "Revoke token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:105
+#, elixir-autogen, elixir-format
+msgid "Revoked"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:205
+#, elixir-autogen, elixir-format
+msgid "Rotate token"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:104
+#, elixir-autogen, elixir-format
+msgid "Rotated"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:253
+#, elixir-autogen, elixir-format
+msgid "Rows"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:235
+#, elixir-autogen, elixir-format
+msgid "Run bin/backup offline. Restore drills are recorded on the destination instance."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:298
+#, elixir-autogen, elixir-format
+msgid "Save profile"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:127
+#, elixir-autogen, elixir-format
+msgid "Scheduled"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:127
+#, elixir-autogen, elixir-format
+msgid "Search"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:227
+#, elixir-autogen, elixir-format
+msgid "Send queries and library text to %{provider} using %{model}?"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:181
+#, elixir-autogen, elixir-format
+msgid "Set EMBEDDING_PROVIDERS on the server to allow trusted endpoints."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:205
+#, elixir-autogen, elixir-format
+msgid "Showing the first 100 issues."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:250
+#, elixir-autogen, elixir-format
+msgid "Success"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:213
+#, elixir-autogen, elixir-format
+msgid "Test connection"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:190
+#, elixir-autogen, elixir-format
+msgid "Testing connection…"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:100
+#, elixir-autogen, elixir-format
+msgid "The provider returned an invalid vector. Check the model and dimensions."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:39
+#, elixir-autogen, elixir-format
+msgid "This client name is in use."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:175
+#, elixir-autogen, elixir-format
+msgid "This is the only time you can view it. It disappears after one minute."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:31
+#, elixir-autogen, elixir-format
+msgid "This job can no longer be retried."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:91
+#, elixir-autogen, elixir-format
+msgid "This model and width are already saved."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:249
+#, elixir-autogen, elixir-format
+msgid "Time"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:97
+#, elixir-autogen, elixir-format
+msgid "Token management"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:69
+#, elixir-autogen, elixir-format
+msgid "Token revoked."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:204
+#, elixir-autogen, elixir-format
+msgid "Unavailable"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:84
+#, elixir-autogen, elixir-format
+msgid "Unreferenced"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:85
+#, elixir-autogen, elixir-format
+msgid "Unreferenced for less than a day"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:83
+#, elixir-autogen, elixir-format
+msgid "Unsafe or unreadable"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/agents.ex:237
+#, elixir-autogen, elixir-format
+msgid "Up to 50 recent authorization decisions and token changes. Access decisions precede query execution."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:88
+#, elixir-autogen, elixir-format
+msgid "Verify checksums"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:185
+#, elixir-autogen, elixir-format
+msgid "Verify originals and covers. Unreferenced files older than a day can be moved to quarantine."
+msgstr ""
+
+#: lib/singularity_web/live/system_live/embeddings.ex:172
+#, elixir-autogen, elixir-format
+msgid "Waiting to retry"
+msgstr ""
+
+#: lib/singularity_web/live/system_live/status.ex:143
+#, elixir-autogen, elixir-format
+msgid "Worker"
 msgstr ""

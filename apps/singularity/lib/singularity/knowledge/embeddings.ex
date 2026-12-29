@@ -44,21 +44,33 @@ defmodule Singularity.Knowledge.Embeddings do
     end
   end
 
-  defp configuration do
-    opts = Application.get_env(:singularity, __MODULE__, [])
+  @doc false
+  def configuration, do: Singularity.Knowledge.EmbeddingProfiles.current()
 
-    with url when is_binary(url) <- opts[:url],
-         %URI{scheme: scheme, host: host, userinfo: nil, query: nil, fragment: nil}
-         when scheme in ["http", "https"] and is_binary(host) and host != "" <- URI.parse(url),
-         model when is_binary(model) and byte_size(model) in 1..256 <- opts[:model],
-         dimensions when dimensions in 1..8192 <- opts[:dimensions] do
-      {:ok, opts}
-    else
-      _ -> :disabled
-    end
+  @doc false
+  def progress(config) do
+    sql = """
+    SELECT (SELECT count(*) FROM items),
+           count(*) FILTER (WHERE coordinates IS NOT NULL),
+           count(*) FILTER (WHERE retry_at IS NOT NULL)
+    FROM knowledge_embeddings
+    WHERE provider = $1 AND model = $2 AND dimensions = $3
+    """
+
+    [[total, indexed, retrying]] = Repo.query!(sql, namespace(config)).rows
+    %{total: total, indexed: indexed, retrying: retrying, pending: total - indexed - retrying}
   end
 
-  defp namespace(config) do
+  @doc false
+  def clear_index!(config) do
+    sql =
+      "DELETE FROM knowledge_embeddings WHERE provider = $1 AND model = $2 AND dimensions = $3"
+
+    Repo.query!(sql, namespace(config))
+  end
+
+  @doc false
+  def namespace(config) do
     provider = :crypto.hash(:sha256, ["item-v1:", config[:url]]) |> Base.encode16()
     [provider, config[:model], config[:dimensions]]
   end
@@ -140,7 +152,8 @@ defmodule Singularity.Knowledge.Embeddings do
     end)
   end
 
-  defp request(config, inputs, timeout) do
+  @doc false
+  def request(config, inputs, timeout) do
     headers = [{"content-type", "application/json"}, {"accept", "application/json"}]
 
     headers =

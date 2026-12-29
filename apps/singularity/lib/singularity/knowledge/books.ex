@@ -323,9 +323,15 @@ defmodule Singularity.Knowledge.Books do
 
   defp save_cover(book, attributes, bytes) do
     case BookFiles.save_cover(book.external_id, bytes) do
-      {:ok, format} -> {:ok, Map.put(attributes, "cover", format)}
-      :none -> {:ok, attributes}
-      {:error, _reason} = error -> error
+      {:ok, format} ->
+        sha256 = :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
+        {:ok, Map.merge(attributes, %{"cover" => format, "cover_sha256" => sha256})}
+
+      :none ->
+        {:ok, attributes}
+
+      {:error, _reason} = error ->
+        error
     end
   end
 

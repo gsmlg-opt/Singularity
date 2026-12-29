@@ -180,6 +180,18 @@ defmodule SingularityWeb.Layouts do
             icon: "account-key-outline"
           },
           %{
+            id: "system-embeddings",
+            label: dgettext("system", "Embeddings"),
+            to: "/system/embeddings",
+            icon: "vector-polyline"
+          },
+          %{
+            id: "system-agents",
+            label: dgettext("system", "Agent access"),
+            to: "/system/agents",
+            icon: "key-outline"
+          },
+          %{
             id: "system-appearance",
             label: gettext("Appearance"),
             to: "/system/appearance",

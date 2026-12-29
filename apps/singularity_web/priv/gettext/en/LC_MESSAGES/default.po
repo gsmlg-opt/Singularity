@@ -75,7 +75,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: lib/singularity_web/components/layouts.ex:190
+#: lib/singularity_web/components/layouts.ex:202
 #, elixir-autogen, elixir-format
 msgid "System status"
 msgstr ""
@@ -95,7 +95,7 @@ msgstr ""
 msgid "Accounts"
 msgstr ""
 
-#: lib/singularity_web/components/layouts.ex:184
+#: lib/singularity_web/components/layouts.ex:196
 #, elixir-autogen, elixir-format
 msgid "Appearance"
 msgstr ""
@@ -107,6 +107,8 @@ msgstr ""
 #: lib/singularity_web/live/source_live/library_form.ex:162
 #: lib/singularity_web/live/source_live/manual.ex:171
 #: lib/singularity_web/live/system_live/accounts.ex:134
+#: lib/singularity_web/live/system_live/agents.ex:287
+#: lib/singularity_web/live/system_live/embeddings.ex:295
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
@@ -116,6 +118,8 @@ msgstr ""
 #: lib/singularity_web/live/knowledge_live/show.ex:445
 #: lib/singularity_web/live/source_live/manual.ex:142
 #: lib/singularity_web/live/system_live/accounts.ex:113
+#: lib/singularity_web/live/system_live/agents.ex:270
+#: lib/singularity_web/live/system_live/embeddings.ex:262
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr ""

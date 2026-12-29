@@ -4,7 +4,14 @@ defmodule Singularity.Settings do
   import Ecto.Query
 
   alias Singularity.Repo
-  alias Singularity.Settings.Setting
+  alias Singularity.Settings.{Agents, Setting}
+
+  defdelegate agent_management?(), to: Agents, as: :enabled?
+  defdelegate agent_overview(), to: Agents, as: :overview
+  defdelegate issue_agent_token(name), to: Agents, as: :issue
+  defdelegate rotate_agent_token(id, generation), to: Agents, as: :rotate
+  defdelegate revoke_agent_token(id, generation), to: Agents, as: :revoke
+  defdelegate authorize_agent(operation, claim), to: Agents, as: :authorize
 
   @github_token "github_token"
   @theme "theme"

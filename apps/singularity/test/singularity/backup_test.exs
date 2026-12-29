@@ -55,6 +55,7 @@ defmodule Singularity.BackupTest do
 
     empty_target(output)
     assert {:ok, ^counts} = Backup.restore(path)
+    assert [%{operation: "restore", success: true}] = Singularity.System.status().backups
     assert Settings.theme() == "moonlight"
     assert Settings.get("github_token") == nil
     assert Settings.get("unrelated") == nil
@@ -113,6 +114,26 @@ defmodule Singularity.BackupTest do
     refute File.exists?(output)
   end
 
+  test "new covers must match their extraction checksum before export", %{path: path} do
+    book = original("published_book", "EPUB bytes")
+
+    attrs =
+      Map.put(
+        book.attributes,
+        "cover_sha256",
+        :crypto.hash(:sha256, "Cover") |> Base.encode16(case: :lower)
+      )
+
+    Repo.query!("UPDATE items SET attributes=$1 WHERE id=$2", [attrs, book.id])
+    file = Path.join([DataDir.root(), "published-books", book.external_id <> ".jpg"])
+    File.write!(file, "altered")
+    assert {:error, :checksum_mismatch} = Backup.create(path)
+    refute File.exists?(path)
+    File.write!(file, "Cover")
+    assert {:ok, counts} = Backup.create(path)
+    assert {:ok, ^counts} = Backup.verify(path)
+  end
+
   test "refuses symlinks, missing bytes and damaged table data", %{path: path, output: output} do
     doc = original("document", "Original")
     source = Path.join([DataDir.root(), "documents", doc.external_id])
@@ -150,6 +171,54 @@ defmodule Singularity.BackupTest do
     source_fixture(kind: "rss", config: %{"url" => "https://site.example/feed?token=example"})
     assert {:error, :credential_in_url} = Backup.create(path)
     refute File.exists?(path)
+  end
+
+  test "verification checks table and asset hashes without restoring or exposing paths", %{
+    path: path
+  } do
+    doc = original("document", "streamed")
+    assert {:ok, counts} = Backup.create(path)
+    assert {:ok, ^counts} = Backup.verify(path)
+    File.write!(Path.join([path, "documents", doc.external_id]), "bad")
+    assert {:error, :checksum_mismatch} = Backup.verify(path)
+    File.write!(Path.join([path, "documents", doc.external_id]), "streamed")
+    File.write!(Path.join(path, "items.jsonl"), "changed")
+    assert {:error, :checksum_mismatch} = Backup.verify(path)
+    events = Singularity.System.status().backups
+
+    assert [
+             %{success: false},
+             %{success: false},
+             %{operation: "verify", success: true},
+             %{operation: "create", success: true}
+           ] = events
+
+    refute inspect(events) =~ path
+    assert Repo.get!(Item, doc.id).title == "fixture-title"
+  end
+
+  test "restore refuses a target containing only managed credentials or access records", %{
+    path: path,
+    output: output
+  } do
+    assert {:ok, _} = Backup.create(path)
+    empty_target(output)
+
+    Repo.query!(
+      "INSERT INTO agent_tokens(name,digest,inserted_at,updated_at) VALUES ('test',$1,now(),now())",
+      [:crypto.strong_rand_bytes(32)]
+    )
+
+    assert {:error, :database_not_empty} = Backup.restore(path)
+    assert [[1]] = Repo.query!("SELECT count(*) FROM agent_tokens").rows
+    empty_target(output)
+
+    Repo.query!(
+      "INSERT INTO agent_access_events(operation,decision,inserted_at) VALUES ('read','deny',now())"
+    )
+
+    assert {:error, :database_not_empty} = Backup.restore(path)
+    refute File.exists?(output)
   end
 
   defp original(kind, bytes) do

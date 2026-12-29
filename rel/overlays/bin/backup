@@ -2,8 +2,8 @@
 set -eu
 umask 077
 
-if [ "$#" -ne 2 ] || { [ "$1" != create ] && [ "$1" != restore ]; }; then
-  echo 'Usage: bin/backup create|restore /absolute/snapshot-directory' >&2
+if [ "$#" -ne 2 ] || { [ "$1" != create ] && [ "$1" != verify ] && [ "$1" != restore ]; }; then
+  echo 'Usage: bin/backup create|verify|restore /absolute/snapshot-directory' >&2
   exit 64
 fi
 

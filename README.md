@@ -37,7 +37,7 @@ Optional hybrid search sends queries and bounded item excerpts to the configured
 
 ## Read-only agent access
 
-Keep the service behind TLS. Inject a random `SINGULARITY_AGENT_TOKEN` of at least 32 bytes into the running process. Without it the endpoints return 404. Pass `Authorization: Bearer <token>` from a trusted machine client. It grants read access to all knowledge. Browser origins are rejected. No browser session or settings token is accepted as a substitute.
+Keep the service behind TLS. Inject a random `SINGULARITY_AGENT_TOKEN` of at least 32 bytes into the running process. Without either this token or explicitly enabled managed credentials the endpoints return 404. Pass `Authorization: Bearer <token>` from a trusted machine client. It grants read access to all knowledge. Browser origins are rejected. No browser session or settings token is accepted as a substitute.
 
 - Connect an MCP Streamable HTTP client to `/mcp` using JSON mode. Discover `knowledge_search` and `knowledge_read` via `tools/list`.
 - Query `GET /api/v1/knowledge?q=...&mode=lexical&page=1&limit=10`. The default mode is hybrid, with lexical fallback. Maximum 30 items per page.
@@ -52,3 +52,10 @@ Search results and citations include a revision number. Include it when paging o
 ## Offline backup and recovery
 
 Stop writers first. Run `bin/backup create /backups/new-snapshot` on an encrypted volume. With the same release and separate empty PostgreSQL database and data directory, run `bin/backup restore /backups/new-snapshot` before the first server start. Restore verifies checksums, imports original documents, covers, books, source provenance, links and revisions, and leaves credentials and queues out. Supply secrets separately. The snapshot itself is plaintext. See the [restore procedure and limitations](docs/superpowers/specs/2026-12-29-knowledge-backup-design.md).
+
+## Operating the library
+
+- **System → System status** shows queues, eligible job retries, database and index sizes, and recent backup operations. Run an integrity scan to compare original files to their content IDs. Review orphan reports before quarantining anything. Quarantine moves an old unreferenced file without deleting it. The [operations guide](docs/superpowers/specs/2026-12-29-operations-design.md) describes the safeguards.
+- **System → Embeddings** supports multiple models and dimensions. Configure additional endpoints with `EMBEDDING_PROVIDERS`, for example `{"backplane":"https://backplane.example.org/v1/embeddings"}`, and supply `EMBEDDING_BACKPLANE_API_KEY` separately. Test a new profile with a fixed sample before activating it. Switching models preserves the other indexes. [Provider configuration and reindexing](docs/superpowers/specs/2026-12-29-embedding-profiles-design.md).
+- **System → Agent access** displays authorization history. The private operator UI can issue, rotate and revoke per-client tokens only when `SINGULARITY_AGENT_MANAGEMENT=true`. Protect the entire UI and its WebSocket with authenticated TLS before enabling this feature. Managed tokens authorize reads of the entire library and its history. Copy the secret once and put it directly into your client's secret store. [Access and retention rules](docs/superpowers/specs/2026-12-29-managed-agent-tokens-design.md).
+- Use `bin/backup verify /backups/new-snapshot` with the matching release to check an offline snapshot. Verify a full restore on a separate empty instance as well. A recovery instance must be configured again with its model profiles and new managed tokens. For upgrades, restore any earlier logical backup using its original release first, then run the new migrations.
