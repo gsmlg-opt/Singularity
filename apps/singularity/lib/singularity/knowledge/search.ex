@@ -76,7 +76,7 @@ defmodule Singularity.Knowledge.Search do
   )
   """
 
-  @fields "i.id, i.kind, i.title, i.external_id, i.summary, i.attributes, i.url"
+  @fields "i.id, i.kind, i.title, i.external_id, i.summary, i.attributes, i.url, i.revision"
 
   defp lexical_sql do
     @lexical <>

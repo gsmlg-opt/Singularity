@@ -32,6 +32,7 @@ defmodule SingularityWeb.AgentController do
         additionalProperties: false,
         properties: %{
           id: %{type: "integer", minimum: 1},
+          revision: %{type: "integer", minimum: 1},
           section: %{type: "string", enum: ~w(auto content instruction readme summary title)},
           offset: %{type: "integer", minimum: 0, maximum: 100_000_000},
           limit: %{type: "integer", minimum: 1, maximum: 8000},

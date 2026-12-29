@@ -103,6 +103,13 @@ defmodule SingularityWeb.KnowledgeLive.Show do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} socket={@socket} section={:knowledge} active="knowledge-projects">
+      <.link
+        id="item-history"
+        class="text-primary text-sm"
+        navigate={~p"/knowledge/items/#{@project.id}/history"}
+      >
+        {dgettext("knowledge", "Links and history")}
+      </.link>
       <header id="project-header" class="space-y-3">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0 space-y-2">

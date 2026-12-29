@@ -48,6 +48,13 @@ defmodule SingularityWeb.KnowledgeLive.LibraryShow do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} socket={@socket} section={:knowledge} active="knowledge-library">
+      <.link
+        id="item-history"
+        class="text-primary text-sm"
+        navigate={~p"/knowledge/items/#{@item.id}/history"}
+      >
+        {dgettext("knowledge", "Links and history")}
+      </.link>
       <header class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="min-w-0 text-2xl font-bold [overflow-wrap:anywhere]">{@item.title}</h1>
         <div class="flex flex-wrap gap-3">

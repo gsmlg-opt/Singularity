@@ -100,9 +100,9 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:193
-#: lib/singularity_web/live/knowledge_live/show.ex:428
-#: lib/singularity_web/live/knowledge_live/show.ex:457
+#: lib/singularity_web/live/knowledge_live/book_show.ex:200
+#: lib/singularity_web/live/knowledge_live/show.ex:435
+#: lib/singularity_web/live/knowledge_live/show.ex:464
 #: lib/singularity_web/live/source_live/book_form.ex:124
 #: lib/singularity_web/live/source_live/library_form.ex:162
 #: lib/singularity_web/live/source_live/manual.ex:171
@@ -111,9 +111,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:164
-#: lib/singularity_web/live/knowledge_live/show.ex:409
-#: lib/singularity_web/live/knowledge_live/show.ex:438
+#: lib/singularity_web/live/knowledge_live/book_show.ex:171
+#: lib/singularity_web/live/knowledge_live/show.ex:416
+#: lib/singularity_web/live/knowledge_live/show.ex:445
 #: lib/singularity_web/live/source_live/manual.ex:142
 #: lib/singularity_web/live/system_live/accounts.ex:113
 #, elixir-autogen, elixir-format
@@ -125,7 +125,7 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:431
+#: lib/singularity_web/live/knowledge_live/show.ex:438
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""

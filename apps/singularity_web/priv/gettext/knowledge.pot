@@ -11,28 +11,29 @@
 msgid ""
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:281
-#: lib/singularity_web/live/knowledge_live/show.ex:357
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:288
+#: lib/singularity_web/live/knowledge_live/show.ex:364
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:275
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:276
-#: lib/singularity_web/live/knowledge_live/show.ex:351
-#: lib/singularity_web/live/knowledge_live/show.ex:352
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:282
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:283
+#: lib/singularity_web/live/knowledge_live/show.ex:358
+#: lib/singularity_web/live/knowledge_live/show.ex:359
 #, elixir-autogen, elixir-format
 msgid "Add label"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:111
-#: lib/singularity_web/live/knowledge_live/show.ex:376
-#: lib/singularity_web/live/knowledge_live/show.ex:399
+#: lib/singularity_web/live/knowledge_live/library_show.ex:118
+#: lib/singularity_web/live/knowledge_live/show.ex:383
+#: lib/singularity_web/live/knowledge_live/show.ex:406
 #, elixir-autogen, elixir-format
 msgid "Added manually"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:277
+#: lib/singularity_web/live/knowledge_live/history.ex:193
+#: lib/singularity_web/live/knowledge_live/show.ex:284
 #, elixir-autogen, elixir-format
 msgid "Archived"
 msgstr ""
@@ -48,7 +49,7 @@ msgstr ""
 msgid "Clear label filter"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:271
+#: lib/singularity_web/live/knowledge_live/show.ex:278
 #, elixir-autogen, elixir-format
 msgid "Created"
 msgstr ""
@@ -58,7 +59,7 @@ msgstr ""
 msgid "Details failed"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:283
+#: lib/singularity_web/live/knowledge_live/show.ex:290
 #, elixir-autogen, elixir-format
 msgid "Details fetched"
 msgstr ""
@@ -68,7 +69,7 @@ msgstr ""
 msgid "Details will be fetched again shortly"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:125
+#: lib/singularity_web/live/knowledge_live/show.ex:132
 #, elixir-autogen, elixir-format
 msgid "Fetch again"
 msgstr ""
@@ -78,12 +79,12 @@ msgstr ""
 msgid "Fetching details"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:167
+#: lib/singularity_web/live/knowledge_live/show.ex:174
 #, elixir-autogen, elixir-format
 msgid "Forks"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:200
+#: lib/singularity_web/live/knowledge_live/show.ex:207
 #, elixir-autogen, elixir-format
 msgid "Homepage"
 msgstr ""
@@ -94,30 +95,31 @@ msgid "Label"
 msgstr ""
 
 #: lib/singularity_web/components/item_components.ex:73
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:235
-#: lib/singularity_web/live/knowledge_live/show.ex:313
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:242
+#: lib/singularity_web/live/knowledge_live/show.ex:320
 #, elixir-autogen, elixir-format
 msgid "Labels"
 msgstr ""
 
 #: lib/singularity_web/components/item_components.ex:54
-#: lib/singularity_web/live/knowledge_live/show.ex:175
+#: lib/singularity_web/live/knowledge_live/show.ex:182
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:273
+#: lib/singularity_web/live/knowledge_live/show.ex:280
 #, elixir-autogen, elixir-format
 msgid "Last pushed"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:182
+#: lib/singularity_web/live/knowledge_live/show.ex:189
 #, elixir-autogen, elixir-format
 msgid "License"
 msgstr ""
 
 #: lib/singularity_web/live/knowledge_live/book_index.ex:118
-#: lib/singularity_web/live/knowledge_live/book_show.ex:136
+#: lib/singularity_web/live/knowledge_live/book_show.ex:143
+#: lib/singularity_web/live/knowledge_live/history.ex:216
 #: lib/singularity_web/live/knowledge_live/index.ex:190
 #: lib/singularity_web/live/knowledge_live/library_index.ex:79
 #: lib/singularity_web/live/knowledge_live/rfc_index.ex:202
@@ -126,7 +128,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:281
+#: lib/singularity_web/live/knowledge_live/show.ex:288
 #, elixir-autogen, elixir-format
 msgid "No"
 msgstr ""
@@ -145,13 +147,14 @@ msgstr ""
 msgid "Pagination"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:401
+#: lib/singularity_web/live/knowledge_live/show.ex:408
 #, elixir-autogen, elixir-format
 msgid "Period"
 msgstr ""
 
 #: lib/singularity_web/live/knowledge_live/book_index.ex:114
-#: lib/singularity_web/live/knowledge_live/book_show.ex:132
+#: lib/singularity_web/live/knowledge_live/book_show.ex:139
+#: lib/singularity_web/live/knowledge_live/history.ex:211
 #: lib/singularity_web/live/knowledge_live/index.ex:183
 #: lib/singularity_web/live/knowledge_live/library_index.ex:78
 #: lib/singularity_web/live/knowledge_live/rfc_index.ex:199
@@ -160,7 +163,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:402
+#: lib/singularity_web/live/knowledge_live/show.ex:409
 #, elixir-autogen, elixir-format
 msgid "Rank"
 msgstr ""
@@ -170,14 +173,15 @@ msgstr ""
 msgid "Recently added"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:252
-#: lib/singularity_web/live/knowledge_live/show.ex:328
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:259
+#: lib/singularity_web/live/knowledge_live/show.ex:335
 #, elixir-autogen, elixir-format
 msgid "Remove label %{name}"
 msgstr ""
 
 #: lib/singularity_web/components/knowledge_search.ex:60
 #: lib/singularity_web/live/knowledge_live/book_index.ex:69
+#: lib/singularity_web/live/knowledge_live/history.ex:136
 #: lib/singularity_web/live/knowledge_live/search.ex:136
 #, elixir-autogen, elixir-format
 msgid "Search"
@@ -193,36 +197,36 @@ msgstr ""
 msgid "Sort by"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:103
-#: lib/singularity_web/live/knowledge_live/show.ex:368
-#: lib/singularity_web/live/knowledge_live/show.ex:398
+#: lib/singularity_web/live/knowledge_live/library_show.ex:110
+#: lib/singularity_web/live/knowledge_live/show.ex:375
+#: lib/singularity_web/live/knowledge_live/show.ex:405
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:393
+#: lib/singularity_web/live/knowledge_live/show.ex:400
 #, elixir-autogen, elixir-format
 msgid "Source records"
 msgstr ""
 
 #: lib/singularity_web/components/item_components.ex:62
 #: lib/singularity_web/live/knowledge_live/index.ex:147
-#: lib/singularity_web/live/knowledge_live/show.ex:159
+#: lib/singularity_web/live/knowledge_live/show.ex:166
 #, elixir-autogen, elixir-format
 msgid "Stars"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:403
+#: lib/singularity_web/live/knowledge_live/show.ex:410
 #, elixir-autogen, elixir-format
 msgid "Stars in period"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:395
+#: lib/singularity_web/live/knowledge_live/show.ex:402
 #, elixir-autogen, elixir-format
 msgid "Time"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:280
+#: lib/singularity_web/live/knowledge_live/show.ex:287
 #, elixir-autogen, elixir-format
 msgid "Yes"
 msgstr ""
@@ -233,17 +237,17 @@ msgstr ""
 msgid "Project"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:296
+#: lib/singularity_web/live/knowledge_live/show.ex:303
 #, elixir-autogen, elixir-format
 msgid "Address"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:305
+#: lib/singularity_web/live/knowledge_live/show.ex:312
 #, elixir-autogen, elixir-format
 msgid "Details are fetched automatically only for GitHub; labels for this project are added by hand."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:294
+#: lib/singularity_web/live/knowledge_live/show.ex:301
 #, elixir-autogen, elixir-format
 msgid "Host"
 msgstr ""
@@ -253,32 +257,32 @@ msgstr ""
 msgid "No automatic details"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:192
-#: lib/singularity_web/live/knowledge_live/show.ex:292
+#: lib/singularity_web/live/knowledge_live/show.ex:199
+#: lib/singularity_web/live/knowledge_live/show.ex:299
 #, elixir-autogen, elixir-format
 msgid "Repository"
 msgstr ""
 
 #: lib/singularity_web/live/knowledge_live/index.ex:158
-#: lib/singularity_web/live/knowledge_live/show.ex:383
+#: lib/singularity_web/live/knowledge_live/show.ex:390
 #, elixir-autogen, elixir-format
 msgid "Active"
 msgstr ""
 
 #: lib/singularity_web/live/knowledge_live/book_index.ex:103
 #: lib/singularity_web/live/knowledge_live/library_index.ex:67
-#: lib/singularity_web/live/knowledge_live/library_show.ex:113
-#: lib/singularity_web/live/knowledge_live/show.ex:378
+#: lib/singularity_web/live/knowledge_live/library_show.ex:120
+#: lib/singularity_web/live/knowledge_live/show.ex:385
 #, elixir-autogen, elixir-format
 msgid "Added"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:386
+#: lib/singularity_web/live/knowledge_live/show.ex:393
 #, elixir-autogen, elixir-format
 msgid "Left on %{date}"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:207
+#: lib/singularity_web/live/knowledge_live/show.ex:214
 #, elixir-autogen, elixir-format
 msgid "No source keeps this project any more. It will be removed on %{date} unless a source adds it again."
 msgstr ""
@@ -288,15 +292,15 @@ msgstr ""
 msgid "Removal on %{date}"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:101
-#: lib/singularity_web/live/knowledge_live/show.ex:366
+#: lib/singularity_web/live/knowledge_live/library_show.ex:108
+#: lib/singularity_web/live/knowledge_live/show.ex:373
 #, elixir-autogen, elixir-format
 msgid "Sources"
 msgstr ""
 
 #: lib/singularity_web/live/knowledge_live/index.ex:154
 #: lib/singularity_web/live/knowledge_live/rfc_index.ex:179
-#: lib/singularity_web/live/knowledge_live/show.ex:381
+#: lib/singularity_web/live/knowledge_live/show.ex:388
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
@@ -306,7 +310,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:144
+#: lib/singularity_web/live/knowledge_live/show.ex:151
 #, elixir-autogen, elixir-format
 msgid "Clear the deprecated mark?"
 msgstr ""
@@ -317,27 +321,28 @@ msgstr ""
 msgid "Deprecated"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:216
+#: lib/singularity_web/live/knowledge_live/show.ex:223
 #, elixir-autogen, elixir-format
 msgid "Deprecated since %{date}."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:222
+#: lib/singularity_web/live/knowledge_live/show.ex:229
 #, elixir-autogen, elixir-format
 msgid "Deprecated: archived on GitHub."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:237
+#: lib/singularity_web/live/knowledge_live/show.ex:244
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:410
+#: lib/singularity_web/live/knowledge_live/show.ex:417
 #, elixir-autogen, elixir-format
 msgid "Edit instruction"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:229
+#: lib/singularity_web/live/knowledge_live/history.ex:100
+#: lib/singularity_web/live/knowledge_live/show.ex:236
 #, elixir-autogen, elixir-format
 msgid "Instruction"
 msgstr ""
@@ -347,9 +352,9 @@ msgstr ""
 msgid "Instruction saved"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:136
-#: lib/singularity_web/live/knowledge_live/show.ex:439
-#: lib/singularity_web/live/knowledge_live/show.ex:460
+#: lib/singularity_web/live/knowledge_live/show.ex:143
+#: lib/singularity_web/live/knowledge_live/show.ex:446
+#: lib/singularity_web/live/knowledge_live/show.ex:467
 #, elixir-autogen, elixir-format
 msgid "Mark deprecated"
 msgstr ""
@@ -359,95 +364,96 @@ msgstr ""
 msgid "Marked as deprecated"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:147
+#: lib/singularity_web/live/knowledge_live/show.ex:154
 #, elixir-autogen, elixir-format
 msgid "Not deprecated"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:485
+#: lib/singularity_web/live/knowledge_live/show.ex:492
 #, elixir-autogen, elixir-format
 msgid "README is fetched automatically only for GitHub."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:488
+#: lib/singularity_web/live/knowledge_live/show.ex:495
 #, elixir-autogen, elixir-format
 msgid "README not fetched yet."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:452
+#: lib/singularity_web/live/knowledge_live/show.ex:459
 #, elixir-autogen, elixir-format
 msgid "Reason (optional)"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:490
+#: lib/singularity_web/live/knowledge_live/show.ex:497
 #, elixir-autogen, elixir-format
 msgid "This repository has no README."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:422
+#: lib/singularity_web/live/knowledge_live/show.ex:429
 #, elixir-autogen, elixir-format
 msgid "What this software is and does (Markdown)"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:191
-#: lib/singularity_web/live/knowledge_live/show.ex:269
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:198
+#: lib/singularity_web/live/knowledge_live/show.ex:276
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:275
+#: lib/singularity_web/live/knowledge_live/show.ex:282
 #, elixir-autogen, elixir-format
 msgid "Default branch"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/show.ex:245
+#: lib/singularity_web/live/knowledge_live/show.ex:252
 #, elixir-autogen, elixir-format
 msgid "No instruction yet. Write what this software is and what it is good for."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:260
-#: lib/singularity_web/live/knowledge_live/show.ex:336
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:267
+#: lib/singularity_web/live/knowledge_live/show.ex:343
 #, elixir-autogen, elixir-format
 msgid "No labels yet."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:170
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:177
 #, elixir-autogen, elixir-format
 msgid "Abstract"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:193
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:200
 #, elixir-autogen, elixir-format
 msgid "Authors"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:300
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:307
 #, elixir-autogen, elixir-format
 msgid "Change"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:197
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:204
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:153
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:160
 #, elixir-autogen, elixir-format
 msgid "Errata"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:91
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:175
+#: lib/singularity_web/live/knowledge_live/history.ex:102
+#: lib/singularity_web/live/knowledge_live/library_show.ex:98
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:182
 #, elixir-autogen, elixir-format
 msgid "Full text"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:184
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:191
 #, elixir-autogen, elixir-format
 msgid "Full text not synced yet."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:290
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:297
 #, elixir-autogen, elixir-format
 msgid "History"
 msgstr ""
@@ -457,7 +463,7 @@ msgstr ""
 msgid "IETF RFCs"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:199
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:206
 #, elixir-autogen, elixir-format
 msgid "Keywords"
 msgstr ""
@@ -467,12 +473,12 @@ msgstr ""
 msgid "No RFCs match."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:292
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:299
 #, elixir-autogen, elixir-format
 msgid "No recorded changes."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:230
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:237
 #, elixir-autogen, elixir-format
 msgid "No related RFCs."
 msgstr ""
@@ -487,13 +493,13 @@ msgstr ""
 msgid "Obsoletes"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:130
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:137
 #, elixir-autogen, elixir-format
 msgid "Pages"
 msgstr ""
 
 #: lib/singularity_web/live/knowledge_live/rfc_index.ex:184
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:123
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:130
 #, elixir-autogen, elixir-format
 msgid "Published"
 msgstr ""
@@ -504,12 +510,12 @@ msgstr ""
 msgid "RFC"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:207
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:214
 #, elixir-autogen, elixir-format
 msgid "Related RFCs"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:295
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:302
 #, elixir-autogen, elixir-format
 msgid "Run"
 msgstr ""
@@ -519,12 +525,12 @@ msgstr ""
 msgid "See also"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:201
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:208
 #, elixir-autogen, elixir-format
 msgid "Text updated"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:160
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:167
 #, elixir-autogen, elixir-format
 msgid "The RFC Editor no longer lists this RFC. It will be removed on %{date} unless it is listed again."
 msgstr ""
@@ -539,17 +545,17 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:303
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:310
 #, elixir-autogen, elixir-format
 msgid "What changed"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:195
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:202
 #, elixir-autogen, elixir-format
 msgid "Working group"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/rfc_show.ex:314
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:321
 #, elixir-autogen, elixir-format
 msgid "full text"
 msgstr ""
@@ -630,8 +636,9 @@ msgid_plural "%{count} results for %{query} on page %{page}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:151
-#: lib/singularity_web/live/knowledge_live/book_show.ex:179
+#: lib/singularity_web/live/knowledge_live/book_show.ex:158
+#: lib/singularity_web/live/knowledge_live/book_show.ex:186
+#: lib/singularity_web/live/knowledge_live/history.ex:97
 #, elixir-autogen, elixir-format
 msgid "Author"
 msgstr ""
@@ -642,22 +649,22 @@ msgstr ""
 msgid "Book"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:106
+#: lib/singularity_web/live/knowledge_live/book_show.ex:113
 #, elixir-autogen, elixir-format
 msgid "Could not extract the book details."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:93
+#: lib/singularity_web/live/knowledge_live/book_show.ex:100
 #, elixir-autogen, elixir-format
 msgid "Download EPUB"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:103
+#: lib/singularity_web/live/knowledge_live/book_show.ex:110
 #, elixir-autogen, elixir-format
 msgid "Extracting book details…"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:158
+#: lib/singularity_web/live/knowledge_live/book_show.ex:165
 #, elixir-autogen, elixir-format
 msgid "File"
 msgstr ""
@@ -678,22 +685,22 @@ msgstr ""
 msgid "Could not queue extraction."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:87
+#: lib/singularity_web/live/knowledge_live/book_show.ex:94
 #, elixir-autogen, elixir-format
 msgid "Extract again"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:146
+#: lib/singularity_web/live/knowledge_live/book_show.ex:153
 #, elixir-autogen, elixir-format
 msgid "Book cover"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:141
+#: lib/singularity_web/live/knowledge_live/book_show.ex:148
 #, elixir-autogen, elixir-format
 msgid "Book details"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:112
+#: lib/singularity_web/live/knowledge_live/book_show.ex:119
 #, elixir-autogen, elixir-format
 msgid "Book text"
 msgstr ""
@@ -703,17 +710,17 @@ msgstr ""
 msgid "Could not save book details."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:92
+#: lib/singularity_web/live/knowledge_live/book_show.ex:99
 #, elixir-autogen, elixir-format
 msgid "Download PDF"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:165
+#: lib/singularity_web/live/knowledge_live/book_show.ex:172
 #, elixir-autogen, elixir-format
 msgid "Edit book details"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:84
+#: lib/singularity_web/live/knowledge_live/book_show.ex:91
 #, elixir-autogen, elixir-format
 msgid "Edit details"
 msgstr ""
@@ -733,13 +740,14 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:155
-#: lib/singularity_web/live/knowledge_live/book_show.ex:186
+#: lib/singularity_web/live/knowledge_live/book_show.ex:162
+#: lib/singularity_web/live/knowledge_live/book_show.ex:193
+#: lib/singularity_web/live/knowledge_live/history.ex:98
 #, elixir-autogen, elixir-format
 msgid "ISBN"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:115
+#: lib/singularity_web/live/knowledge_live/book_show.ex:122
 #, elixir-autogen, elixir-format
 msgid "No extracted text available."
 msgstr ""
@@ -749,17 +757,19 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:195
+#: lib/singularity_web/live/knowledge_live/book_show.ex:202
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:134
+#: lib/singularity_web/live/knowledge_live/book_show.ex:141
 #, elixir-autogen, elixir-format
 msgid "Section %{number}"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/book_show.ex:171
+#: lib/singularity_web/live/knowledge_live/book_show.ex:178
+#: lib/singularity_web/live/knowledge_live/history.ex:96
+#: lib/singularity_web/live/knowledge_live/history.ex:192
 #: lib/singularity_web/live/knowledge_live/library_index.ex:48
 #, elixir-autogen, elixir-format
 msgid "Title"
@@ -793,27 +803,27 @@ msgstr ""
 msgid "Documents and articles"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:60
+#: lib/singularity_web/live/knowledge_live/library_show.ex:67
 #, elixir-autogen, elixir-format
 msgid "Download original"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:74
+#: lib/singularity_web/live/knowledge_live/library_show.ex:81
 #, elixir-autogen, elixir-format
 msgid "Extracting text…"
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:83
+#: lib/singularity_web/live/knowledge_live/library_show.ex:90
 #, elixir-autogen, elixir-format
 msgid "Extraction failed. You can retry using Refresh text."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:77
+#: lib/singularity_web/live/knowledge_live/library_show.ex:84
 #, elixir-autogen, elixir-format
 msgid "Link saved. Add this host to WEB_CONTENT_HOSTS before refreshing the text."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:63
+#: lib/singularity_web/live/knowledge_live/library_show.ex:70
 #, elixir-autogen, elixir-format
 msgid "Refresh text"
 msgstr ""
@@ -823,7 +833,7 @@ msgstr ""
 msgid "Save a bookmark, follow a feed or upload a document in Source."
 msgstr ""
 
-#: lib/singularity_web/live/knowledge_live/library_show.ex:86
+#: lib/singularity_web/live/knowledge_live/library_show.ex:93
 #, elixir-autogen, elixir-format
 msgid "Text updated %{time}"
 msgstr ""
@@ -831,4 +841,161 @@ msgstr ""
 #: lib/singularity_web/live/knowledge_live/library_show.ex:38
 #, elixir-autogen, elixir-format
 msgid "The page host is not in WEB_CONTENT_HOSTS."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:145
+#: lib/singularity_web/live/knowledge_live/history.ex:169
+#: lib/singularity_web/live/knowledge_live/history.ex:194
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:90
+#, elixir-autogen, elixir-format
+msgid "Changes saved."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:115
+#, elixir-autogen, elixir-format
+msgid "Current version %{revision}"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:161
+#, elixir-autogen, elixir-format
+msgid "Direction"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:133
+#: lib/singularity_web/live/knowledge_live/history.ex:134
+#, elixir-autogen, elixir-format
+msgid "Find items to link"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:166
+#, elixir-autogen, elixir-format
+msgid "Item"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:150
+#, elixir-autogen, elixir-format
+msgid "Link item"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:164
+#, elixir-autogen, elixir-format
+msgid "Linked from"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:121
+#, elixir-autogen, elixir-format
+msgid "Linking keeps both items in your library, even after the link is removed."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/book_show.ex:80
+#: lib/singularity_web/live/knowledge_live/history.ex:8
+#: lib/singularity_web/live/knowledge_live/library_show.ex:56
+#: lib/singularity_web/live/knowledge_live/rfc_show.ex:115
+#: lib/singularity_web/live/knowledge_live/show.ex:111
+#, elixir-autogen, elixir-format
+msgid "Links and history"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:163
+#, elixir-autogen, elixir-format
+msgid "Links to"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:142
+#, elixir-autogen, elixir-format
+msgid "Match"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:139
+#, elixir-autogen, elixir-format
+msgid "No new matches. Try a more specific search."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:158
+#, elixir-autogen, elixir-format
+msgid "No related items yet."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:223
+#, elixir-autogen, elixir-format
+msgid "Preview shows up to 4,000 characters per field. Restore applies the entire version."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:199
+#, elixir-autogen, elixir-format
+msgid "Preview version"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:186
+#, elixir-autogen, elixir-format
+msgid "Previous versions"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:101
+#, elixir-autogen, elixir-format
+msgid "README"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:119
+#, elixir-autogen, elixir-format
+msgid "Related items"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:174
+#, elixir-autogen, elixir-format
+msgid "Remove link"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:178
+#, elixir-autogen, elixir-format
+msgid "Remove the link between these items?"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:238
+#, elixir-autogen, elixir-format
+msgid "Restore this text as a new version? The current version will remain available."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:244
+#, elixir-autogen, elixir-format
+msgid "Restore version"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:99
+#, elixir-autogen, elixir-format
+msgid "Summary"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:86
+#, elixir-autogen, elixir-format
+msgid "The requested change could not be applied."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:188
+#, elixir-autogen, elixir-format
+msgid "There are no older versions on this page."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:74
+#, elixir-autogen, elixir-format
+msgid "This item changed. Review the new version before restoring."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:79
+#, elixir-autogen, elixir-format
+msgid "This version matches the current text."
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:191
+#, elixir-autogen, elixir-format
+msgid "Version"
+msgstr ""
+
+#: lib/singularity_web/live/knowledge_live/history.ex:220
+#, elixir-autogen, elixir-format
+msgid "Version %{revision}"
 msgstr ""

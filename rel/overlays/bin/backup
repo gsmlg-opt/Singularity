@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+umask 077
+
+if [ "$#" -ne 2 ] || { [ "$1" != create ] && [ "$1" != restore ]; }; then
+  echo 'Usage: bin/backup create|restore /absolute/snapshot-directory' >&2
+  exit 64
+fi
+
+case "$2" in
+  /*) ;;
+  *) echo 'Use an absolute snapshot directory.' >&2; exit 64 ;;
+esac
+
+export SINGULARITY_BACKUP_ACTION="$1" SINGULARITY_BACKUP_PATH="$2"
+cd -P -- "$(dirname -- "$0")"
+exec ./singularity eval 'Singularity.Backup.run!()'

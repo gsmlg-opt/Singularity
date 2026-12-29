@@ -107,6 +107,13 @@ defmodule SingularityWeb.KnowledgeLive.RfcShow do
 
     ~H"""
     <Layouts.app flash={@flash} socket={@socket} section={:knowledge} active="knowledge-rfcs">
+      <.link
+        id="item-history"
+        class="text-primary text-sm"
+        navigate={~p"/knowledge/items/#{@rfc.id}/history"}
+      >
+        {dgettext("knowledge", "Links and history")}
+      </.link>
       <header id="rfc-header" class="space-y-3">
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">

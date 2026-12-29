@@ -573,6 +573,18 @@ defmodule Singularity.Knowledge do
     |> Map.new(&{&1.external_id, &1})
   end
 
+  defdelegate history!(id, page), to: Singularity.Knowledge.History, as: :overview!
+  defdelegate link_items(from_id, to_id), to: Singularity.Knowledge.History, as: :link
+  defdelegate unlink_item(id, link_id), to: Singularity.Knowledge.History, as: :unlink
+  defdelegate item_version(id, revision), to: Singularity.Knowledge.History, as: :version
+
+  defdelegate restore_version(id, revision, expected),
+    to: Singularity.Knowledge.History,
+    as: :restore
+
+  @doc false
+  def retain_items!(ids), do: keep!(ids, nil, DateTime.truncate(DateTime.utc_now(), :second))
+
   defdelegate agent_search(args), to: Singularity.Knowledge.Reader, as: :search
   defdelegate agent_read(args), to: Singularity.Knowledge.Reader, as: :read
 

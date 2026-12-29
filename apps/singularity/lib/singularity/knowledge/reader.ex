@@ -31,14 +31,16 @@ defmodule Singularity.Knowledge.Reader do
   def search(_), do: {:error, :invalid_arguments}
 
   def read(%{"id" => id} = args) do
-    with true <- valid_keys?(args, ~w(id section offset limit sha256)),
+    with true <- valid_keys?(args, ~w(id section offset limit sha256 revision)),
          {:ok, id} <- number(id, 1..@max_id),
          {:ok, offset} <- number(Map.get(args, "offset", 0), 0..100_000_000),
          {:ok, limit} <- number(Map.get(args, "limit", 2000), 1..8000),
          section when section in ~w(auto content instruction readme summary title) <-
            Map.get(args, "section", "auto"),
          true <- valid_digest?(args["sha256"]),
-         %Item{} = item <- Repo.get(Item, id) do
+         {:ok, revision} <- requested_revision(args["revision"]),
+         %Item{} = current <- Repo.get(Item, id),
+         %Item{} = item <- Knowledge.History.snapshot(current, revision) do
       available = Enum.filter(@sections, &(Map.get(item, &1) not in [nil, ""]))
       field = Enum.find(available, &(section == "auto" or Atom.to_string(&1) == section))
       excerpt(item, field, available, offset, limit, args["sha256"])
@@ -49,6 +51,9 @@ defmodule Singularity.Knowledge.Reader do
   end
 
   def read(_), do: {:error, :invalid_arguments}
+
+  defp requested_revision(nil), do: {:ok, nil}
+  defp requested_revision(value), do: number(value, 1..@max_id)
 
   defp excerpt(_, nil, _, _, _, _), do: {:error, :section_not_found}
 
@@ -67,7 +72,15 @@ defmodule Singularity.Knowledge.Reader do
       true ->
         {text, rest} = String.split_at(sample, limit)
         size = String.length(text)
-        citation = %{id: item.id, section: field, offset: offset, limit: size, sha256: hash}
+
+        citation = %{
+          id: item.id,
+          section: field,
+          offset: offset,
+          limit: size,
+          sha256: hash,
+          revision: item.revision
+        }
 
         {:ok,
          Map.merge(description(item), %{
@@ -83,6 +96,7 @@ defmodule Singularity.Knowledge.Reader do
     %{
       id: item.id,
       kind: item.kind,
+      revision: item.revision,
       title: String.slice(item.title, 0, 512),
       summary: String.slice(item.summary || "", 0, 500),
       source: source(item),
@@ -90,7 +104,19 @@ defmodule Singularity.Knowledge.Reader do
     }
   end
 
-  defp source(%{kind: "software_project", external_id: key}), do: "https://" <> key
+  # Preserve case, scheme and non-default ports on web repositories.
+  # A git remote may contain login data and need not have a public web URL.
+  defp source(%{kind: "software_project", external_id: key, url: url}) do
+    case URI.new(url || "") do
+      {:ok, %URI{scheme: scheme, host: host, userinfo: nil} = uri}
+      when scheme in ["http", "https"] and is_binary(host) ->
+        URI.to_string(%{uri | query: nil, fragment: nil})
+
+      _ ->
+        key
+    end
+  end
+
   defp source(%{url: url}) when is_binary(url), do: url
   defp source(_item), do: nil
 

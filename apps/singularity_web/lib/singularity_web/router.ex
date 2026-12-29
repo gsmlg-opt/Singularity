@@ -22,6 +22,7 @@ defmodule SingularityWeb.Router do
     live "/", OverviewLive.Index, :index
     live "/overview/activity", OverviewLive.Activity, :index
     live "/knowledge", KnowledgeLive.Search, :index
+    live "/knowledge/items/:id/history", KnowledgeLive.History, :index
     live "/knowledge/projects", KnowledgeLive.Index, :projects
     live "/knowledge/projects/:id", KnowledgeLive.Show, :show
     live "/knowledge/ietf-rfcs", KnowledgeLive.RfcIndex, :index
