@@ -136,3 +136,7 @@ if config_env() == :prod do
 
   config :singularity, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 end
+
+if config_env() != :test do
+  config :singularity_web, :agent_token, System.get_env("SINGULARITY_AGENT_TOKEN")
+end

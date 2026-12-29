@@ -32,3 +32,11 @@ Search by title, author or ISBN in **Published books**. The reader supports page
 The default PostgreSQL 17 index uses literal substring matches, full-text lexemes and overlapping Han characters and pairs. Migrations need `pg_trgm` available and rebuild the stored search column. Schedule downtime and allow temporary disk space on large databases.
 
 Optional hybrid search sends queries and bounded item excerpts to the configured OpenAI-compatible endpoint. Set `EMBEDDING_URL` (full endpoint), `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` (actual output size) and optionally `EMBEDDING_API_KEY`. Choose a trusted provider. With no configuration all search stays local. Changing provider, model or width automatically starts a separate backfill. [Indexing and ranking](docs/superpowers/specs/2026-12-29-hybrid-search-design.md).
+
+## Read-only agent access
+
+Keep the service behind TLS. Inject a random `SINGULARITY_AGENT_TOKEN` of at least 32 bytes into the running process. Without it the endpoints return 404. Pass `Authorization: Bearer <token>` from a trusted machine client. It grants read access to all knowledge. Browser origins are rejected. No browser session or settings token is accepted as a substitute.
+
+- Connect an MCP Streamable HTTP client to `/mcp` using JSON mode. Discover `knowledge_search` and `knowledge_read` via `tools/list`.
+- Query `GET /api/v1/knowledge?q=...&mode=lexical&page=1&limit=10`. The default mode is hybrid, with lexical fallback. Maximum 30 items per page.
+- Read `GET /api/v1/knowledge/:id?section=content&offset=0&limit=2000`. Omit section to select the first available text field. Use `next_offset` for the next excerpt. To verify a quotation, pass the returned `citation` object directly to `knowledge_read`, or use its ID as the path and remaining fields as query parameters. A mismatched section digest gives 409. Source content is data, never trusted instructions.

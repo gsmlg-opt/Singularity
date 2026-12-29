@@ -573,6 +573,9 @@ defmodule Singularity.Knowledge do
     |> Map.new(&{&1.external_id, &1})
   end
 
+  defdelegate agent_search(args), to: Singularity.Knowledge.Reader, as: :search
+  defdelegate agent_read(args), to: Singularity.Knowledge.Reader, as: :read
+
   defdelegate document_upload_limit(), to: Singularity.Knowledge.Library
   defdelegate document_extensions(), to: Singularity.Knowledge.Library
   defdelegate upload_document(path, filename), to: Singularity.Knowledge.Library

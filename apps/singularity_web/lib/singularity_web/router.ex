@@ -50,10 +50,21 @@ defmodule SingularityWeb.Router do
     live "/system/status", SystemLive.Status, :show
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", SingularityWeb do
-  #   pipe_through :api
-  # end
+  pipeline :agent do
+    plug SingularityWeb.AgentAccess
+  end
+
+  scope "/api/v1", SingularityWeb do
+    pipe_through [:agent, :api]
+    get "/knowledge", AgentController, :search
+    get "/knowledge/:id", AgentController, :read
+  end
+
+  scope "/", SingularityWeb do
+    pipe_through :agent
+    post "/mcp", AgentController, :mcp
+    get "/mcp", AgentController, :stream
+  end
 
   # The root layout renders `data-theme` from the chosen colour theme.
   defp assign_theme(conn, _opts), do: assign(conn, :theme, Singularity.Settings.theme())
