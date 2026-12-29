@@ -26,3 +26,9 @@ Search by title, author or ISBN in **Published books**. The reader supports page
 ## Documents, bookmarks and RSS
 
 **Source → Manual** accepts documents (50 MiB), including Markdown, HTML, PDF and common Office formats, or a bookmark URL. Find extracted text under **Knowledge → Documents and articles**. Set `WEB_CONTENT_HOSTS` to comma-separated, trusted public hostnames for feed and article retrieval. Links to other hosts are stored without fetching. Use final URLs on standard HTTP(S) ports. **Source → Sources → RSS / Atom** imports new articles hourly by default. [Details and limits](docs/superpowers/specs/2026-12-29-library-design.md).
+
+## Search
+
+The default PostgreSQL 17 index uses literal substring matches, full-text lexemes and overlapping Han characters and pairs. Migrations need `pg_trgm` available and rebuild the stored search column. Schedule downtime and allow temporary disk space on large databases.
+
+Optional hybrid search sends queries and bounded item excerpts to the configured OpenAI-compatible endpoint. Set `EMBEDDING_URL` (full endpoint), `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` (actual output size) and optionally `EMBEDDING_API_KEY`. Choose a trusted provider. With no configuration all search stays local. Changing provider, model or width automatically starts a separate backfill. [Indexing and ranking](docs/superpowers/specs/2026-12-29-hybrid-search-design.md).

@@ -1,4 +1,13 @@
 import Config
+# This is an opt-in disclosure of query text and item excerpts to the selected
+# endpoint. Keep test runs fully local even on hosts with production settings.
+if config_env() != :test and System.get_env("EMBEDDING_URL") do
+  config :singularity, Singularity.Knowledge.Embeddings,
+    url: System.fetch_env!("EMBEDDING_URL"),
+    model: System.fetch_env!("EMBEDDING_MODEL"),
+    dimensions: String.to_integer(System.fetch_env!("EMBEDDING_DIMENSIONS")),
+    api_key: System.get_env("EMBEDDING_API_KEY")
+end
 
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the

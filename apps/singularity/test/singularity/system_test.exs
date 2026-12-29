@@ -18,6 +18,7 @@ defmodule Singularity.SystemTest do
              "book_import",
              "collect",
              "default",
+             "embeddings",
              "github_api",
              "github_web",
              "rfc_editor",
