@@ -3,6 +3,7 @@ defmodule SingularityWeb.SourceLive.Show do
 
   import SingularityWeb.ItemComponents, only: [format_time: 1]
   import SingularityWeb.RunComponents
+  import SingularityWeb.SourceLive.Sync
 
   alias Singularity.{Collection, Sources}
   alias SingularityWeb.SourceLive.Index
@@ -10,78 +11,182 @@ defmodule SingularityWeb.SourceLive.Show do
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     if connected?(socket), do: Collection.subscribe()
-    source = Sources.get_source!(id)
+    {:ok, load(socket, Sources.get_source!(id))}
+  end
 
-    {:ok,
-     assign(socket,
-       page_title: source.name,
-       source: source,
-       runs: Collection.list_runs(source.id)
-     )}
+  defp load(socket, source) do
+    runs = Collection.list_runs(source.id)
+
+    assign(socket,
+      page_title: source.name,
+      source: source,
+      runs: runs,
+      running: match?([%{status: "running"} | _], runs),
+      sync: Collection.sync_status(source.id)
+    )
+  end
+
+  defp refresh(socket) do
+    case Sources.get_source(socket.assigns.source.id) do
+      nil -> push_navigate(socket, to: ~p"/source/sources")
+      source -> load(socket, source)
+    end
   end
 
   @impl true
-  def handle_event("collect", _params, socket) do
-    {:ok, _job} = Collection.enqueue(socket.assigns.source.id)
-    {:noreply, put_flash(socket, :info, dgettext("source", "Collection queued"))}
+  def handle_event("toggle", _params, socket) do
+    source = socket.assigns.source
+
+    case Sources.set_enabled(source, !source.enabled) do
+      {:ok, _} ->
+        {:noreply, refresh(socket)}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, dgettext("source", "Could not update this source."))}
+    end
   end
+
+  def handle_event(event, _params, socket) when event in ~w(collect backfill restart) do
+    id = socket.assigns.source.id
+
+    result =
+      case event do
+        "collect" ->
+          case Sources.get_source(id) do
+            %{enabled: true} -> Collection.enqueue(id)
+            _ -> {:error, :unavailable}
+          end
+
+        "backfill" ->
+          Collection.backfill(id)
+
+        "restart" ->
+          Collection.restart(id)
+      end
+
+    socket = socket |> clear_flash() |> refresh()
+
+    case result do
+      {:ok, _} ->
+        {:noreply, put_flash(socket, :info, queued_message(event))}
+
+      {:error, _} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           dgettext(
+             "source",
+             "Could not queue this request. Check the source status and current run."
+           )
+         )}
+    end
+  end
+
+  defp queued_message("collect"), do: dgettext("source", "Collection queued")
+  defp queued_message("backfill"), do: dgettext("source", "Backfill queued")
+  defp queued_message("restart"), do: dgettext("source", "Restart queued")
 
   @impl true
   def handle_info(
         {:fetch_run, %{source_id: source_id}},
         %{assigns: %{source: %{id: source_id}}} = socket
       ) do
-    {:noreply, assign(socket, runs: Collection.list_runs(source_id))}
+    {:noreply, refresh(socket)}
   end
 
   def handle_info({:fetch_run, _run}, socket), do: {:noreply, socket}
+
+  # Private feed URLs can carry credentials in their path and query string.
+  defp config_label(%{kind: "rss", config: %{"url" => url}}) when is_binary(url),
+    do: URI.parse(url).host || "—"
+
+  defp config_label(source) do
+    case Sources.fetch_source_type(source.kind) do
+      {:ok, %{fields: [_ | _] = fields}} ->
+        source.config |> Map.take(Enum.map(fields, &Atom.to_string(&1.name))) |> Jason.encode!()
+
+      _ ->
+        "—"
+    end
+  end
 
   @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} socket={@socket} section={:source} active="source-sources">
-      <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold">{@source.name}</h1>
-        <div class="flex gap-2">
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="min-w-0 text-2xl font-bold [overflow-wrap:anywhere]">{@source.name}</h1>
+        <div class="flex flex-wrap gap-2">
           <.dm_btn
             :if={@source.enabled}
             size="sm"
             variant="secondary"
             id="collect-now"
             phx-click="collect"
+            disabled={@running and not @sync.pending}
+            phx-disable-with={dgettext("source", "Queuing…")}
           >
-            {dgettext("source", "Collect now")}
+            <%= cond do %>
+              <% @sync.pending -> %>
+                {dgettext("source", "Resume collection")}
+              <% @running -> %>
+                {dgettext("source", "Running")}
+              <% true -> %>
+                {dgettext("source", "Collect now")}
+            <% end %>
           </.dm_btn>
-          <.link navigate={~p"/source/sources/#{@source.id}/edit"}>
-            <.dm_btn size="sm" variant="outline">{dgettext("source", "Edit")}</.dm_btn>
-          </.link>
+          <.dm_btn size="sm" variant="outline" id="toggle-source" phx-click="toggle">
+            {if @source.enabled, do: dgettext("source", "Disable"), else: dgettext("source", "Enable")}
+          </.dm_btn>
+          <.dm_btn size="sm" variant="outline" navigate={~p"/source/sources/#{@source.id}/edit"}>
+            {dgettext("source", "Edit")}
+          </.dm_btn>
         </div>
-      </div>
+      </header>
 
-      <dl class="grid grid-cols-[10rem_1fr] gap-1 text-sm">
-        <dt>{dgettext("source", "Type")}</dt>
+      <dl class="grid grid-cols-[minmax(0,10rem)_1fr] gap-1 text-sm">
+        <dt class="text-on-surface-variant">{dgettext("source", "Type")}</dt>
         <dd>{Index.type_label(@source)}</dd>
-        <dt>{dgettext("source", "Config")}</dt>
-        <dd><code>{Jason.encode!(@source.config)}</code></dd>
-        <dt>{dgettext("source", "Interval")}</dt>
+        <dt class="text-on-surface-variant">
+          {if @source.kind == "rss",
+            do: dgettext("source", "Feed host"),
+            else: dgettext("source", "Config")}
+        </dt>
+        <dd class="min-w-0 break-all"><code>{config_label(@source)}</code></dd>
+        <dt class="text-on-surface-variant">{dgettext("source", "Interval")}</dt>
         <dd>
           {dngettext("source", "%{count} minute", "%{count} minutes", @source.interval_minutes)}
         </dd>
-        <dt>{dgettext("source", "Status")}</dt>
+        <dt class="text-on-surface-variant">{dgettext("source", "Status")}</dt>
         <dd>{Index.enabled_label(@source.enabled)}</dd>
-        <dt>{dgettext("source", "Next run")}</dt>
-        <dd>{format_time(@source.next_run_at)}</dd>
+        <dt class="text-on-surface-variant">{dgettext("source", "Next run")}</dt>
+        <dd>{if @source.enabled, do: format_time(@source.next_run_at), else: "—"}</dd>
       </dl>
 
-      <h2 class="text-lg font-semibold">{dgettext("source", "Recent runs")}</h2>
-      <.dm_table id="runs" data={@runs}>
-        <:col :let={run} label={dgettext("source", "Status")}><.run_status run={run} /></:col>
-        <:col :let={run} label={dgettext("source", "Started")}>{format_time(run.started_at)}</:col>
-        <:col :let={run} label={dgettext("source", "Finished")}>{format_time(run.finished_at)}</:col>
-        <:col :let={run} label={dgettext("source", "Items")}>{run.item_count}</:col>
-        <:col :let={run} label={dgettext("source", "Skipped")}>{run.skipped_count}</:col>
-        <:col :let={run} label={dgettext("source", "Error")}>{run.error}</:col>
-      </.dm_table>
+      <.sync_summary :if={@sync.supported} sync={@sync} />
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold">{dgettext("source", "Recent runs")}</h2>
+        <p :if={@runs == []} id="runs-empty" class="text-sm text-on-surface-variant">
+          {dgettext("source", "No collection has run yet.")}
+        </p>
+        <.dm_table :if={@runs != []} id="runs" data={@runs} hover>
+          <:col :let={run} label={dgettext("source", "Started")}>
+            <.link navigate={~p"/source/runs/#{run.id}"} class="font-medium hover:underline">
+              {format_time(run.started_at)}
+            </.link>
+            <p class="text-sm text-on-surface-variant line-clamp-1">{mode_label(run.mode)}</p>
+          </:col>
+          <:col :let={run} label={dgettext("source", "Status")}><.run_status run={run} /></:col>
+          <:col :let={run} label={dgettext("source", "Finished")}>
+            {format_time(run.finished_at)}
+          </:col>
+          <:col :let={run} label={dgettext("source", "Items")}>{run.item_count}</:col>
+          <:col :let={run} label={dgettext("source", "Skipped")}>{run.skipped_count}</:col>
+          <:col :let={run} label={dgettext("source", "Error")}>{run.error}</:col>
+        </.dm_table>
+      </section>
     </Layouts.app>
     """
   end

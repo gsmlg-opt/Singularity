@@ -13,6 +13,13 @@ defmodule Singularity.Collection do
 
   def subscribe, do: Phoenix.PubSub.subscribe(Singularity.PubSub, @topic)
 
+  defdelegate sync_status(id), to: Singularity.Collection.Sync, as: :status
+  defdelegate archive_pages(id), to: Singularity.Collection.Archive, as: :pages
+  defdelegate replayable?(id), to: Singularity.Collection.Sync
+  def backfill(id), do: Singularity.Collection.Sync.request(id, :backfill)
+  def restart(id), do: Singularity.Collection.Sync.request(id, :restart)
+  def replay(id, run_id), do: Singularity.Collection.Sync.request(id, :replay, run_id)
+
   @doc "Queues a collection in the queue of the source's collector (see `Collector.queue/1`)."
   def enqueue(source_id) when is_integer(source_id) do
     queue =
@@ -26,8 +33,12 @@ defmodule Singularity.Collection do
     %{source_id: source_id} |> CollectSourceWorker.new(queue: queue) |> Styx.insert()
   end
 
+  @doc "Process one page. Workers reschedule :more on the same source queue."
   @spec run(Source.t(), DateTime.t()) ::
-          {:ok, FetchRun.t()} | {:error, term(), FetchRun.t()} | {:error, :unavailable}
+          {:ok, FetchRun.t()}
+          | {:more, FetchRun.t()}
+          | {:error, term(), FetchRun.t()}
+          | {:error, :unavailable}
   def run(%Source{} = source, now \\ DateTime.utc_now()) do
     now = DateTime.truncate(now, :second)
 
@@ -36,14 +47,22 @@ defmodule Singularity.Collection do
         {:error, :unavailable}
 
       {:ok, collector} ->
-        run = start_run!(source, now)
-        outcome = collect(collector, source, now, run.id)
-        run = finish_run!(run, outcome)
-
-        case outcome do
-          {:ok, _counts, _skipped} -> {:ok, run}
-          {:error, reason} -> {:error, reason, run}
+        if Collector.paged?(collector) do
+          Singularity.Collection.Sync.step(source, collector, now)
+        else
+          run_legacy(source, collector, now)
         end
+    end
+  end
+
+  defp run_legacy(source, collector, now) do
+    run = start_run!(source, now)
+    outcome = collect(collector, source, now, run.id)
+    run = finish_run!(run, outcome)
+
+    case outcome do
+      {:ok, _counts, _skipped} -> {:ok, run}
+      {:error, reason} -> {:error, reason, run}
     end
   end
 
@@ -95,7 +114,8 @@ defmodule Singularity.Collection do
     |> broadcast()
   end
 
-  defp broadcast(%FetchRun{} = run) do
+  @doc false
+  def broadcast(%FetchRun{} = run) do
     Phoenix.PubSub.broadcast(Singularity.PubSub, @topic, {:fetch_run, run})
     run
   end

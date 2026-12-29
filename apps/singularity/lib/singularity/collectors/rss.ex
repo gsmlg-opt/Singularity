@@ -40,11 +40,22 @@ defmodule Singularity.Collectors.Rss do
   end
 
   @impl true
-  def fetch(%{"url" => url}, now) do
-    with {:ok, body} <- WebContent.get(url, :feed),
-         {:ok, entries, skipped} <- parse(body, url) do
+  def fetch(config, now) do
+    with {:ok, page} <- fetch_page(config, now, %{}, %{}),
+         {:ok, result, nil} <- parse_page(config, now, %{}, page.body),
+         do: {:ok, result}
+  end
+
+  @impl true
+  def fetch_page(%{"url" => url}, now, _cursor, validators) do
+    WebContent.get_page(url, :feed, now, validators)
+  end
+
+  @impl true
+  def parse_page(%{"url" => url}, now, _cursor, body) do
+    with {:ok, entries, skipped} <- parse(body, url) do
       period = now |> DateTime.to_date() |> Date.to_iso8601()
-      {:ok, %Result{period: period, entries: entries, skipped: skipped}}
+      {:ok, %Result{period: period, entries: entries, skipped: skipped}, nil}
     end
   end
 

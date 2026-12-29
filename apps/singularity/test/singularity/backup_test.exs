@@ -167,6 +167,31 @@ defmodule Singularity.BackupTest do
     refute File.exists?(output)
   end
 
+  test "restores the raw response, provenance and offline replay without any queued HTTP", %{
+    path: path,
+    output: output
+  } do
+    HTTP.Test.verify_on_exit!()
+    source = source_fixture(kind: "rss", config: %{"url" => "https://news.example.org/feed"})
+
+    feed =
+      "<rss><channel><item><title>Archived item</title><link>https://news.example.org/item</link></item></channel></rss>"
+
+    HTTP.Test.expect(Singularity.Knowledge.WebContent, fn _ -> HTTP.Test.text(feed) end)
+    assert {:ok, run} = Singularity.Collection.run(source)
+    assert {:ok, counts} = Backup.create(path)
+    assert {:ok, ^counts} = Backup.verify(path)
+    empty_target(output)
+    assert {:ok, ^counts} = Backup.restore(path)
+    assert [[^feed]] = Repo.query!("SELECT body FROM collection_bodies").rows
+    assert [[1]] = Repo.query!("SELECT count(*) FROM collection_members").rows
+    assert {:ok, _} = Singularity.Collection.replay(source.id, run.id)
+    assert {:ok, %{mode: "replay", item_count: 1}} = Singularity.Collection.run(source)
+    assert [[1]] = Repo.query!("SELECT count(*) FROM collection_bodies").rows
+    assert [[2]] = Repo.query!("SELECT count(*) FROM collection_members").rows
+    assert Repo.aggregate(Styx.Job, :count) == 1
+  end
+
   test "does not export a credential-bearing feed URL", %{path: path} do
     source_fixture(kind: "rss", config: %{"url" => "https://site.example/feed?token=example"})
     assert {:error, :credential_in_url} = Backup.create(path)

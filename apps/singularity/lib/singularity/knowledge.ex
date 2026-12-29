@@ -72,6 +72,11 @@ defmodule Singularity.Knowledge do
            }}
           | {:error, term()}
   def record(%Source{} = source, %Result{} = result, %DateTime{} = now, fetch_run_id) do
+    record_page(source, result, now, fetch_run_id, nil, false)
+  end
+
+  @doc false
+  def record_page(source, result, now, fetch_run_id, page_id, replay?) do
     now = DateTime.truncate(now, :second)
 
     Repo.transaction(
@@ -84,7 +89,7 @@ defmodule Singularity.Knowledge do
             insert_observation!(item, source, entry.period || result.period, entry, now)
             add_trending_label!(item, entry, now)
             sync_entry_labels!(item, entry, now)
-            keep_details!(item, entry, now)
+            unless replay?, do: keep_details!(item, entry, now)
 
             previous = Map.get(before, {item.kind, item.external_id})
             content = put_content!(item, entry, previous, now)
@@ -94,10 +99,30 @@ defmodule Singularity.Knowledge do
         item_ids = Enum.map(items, & &1.id)
         added_ids = keep!(item_ids, source.id, now)
 
+        if page_id do
+          item_ids
+          |> Enum.map(&%{fetch_run_id: fetch_run_id, page_id: page_id, item_id: &1})
+          |> Enum.chunk_every(1000)
+          |> Enum.each(&Repo.insert_all("collection_members", &1))
+        end
+
         removed_ids =
-          if result.complete and result.skipped == 0,
-            do: leave!(source.id, item_ids, now),
-            else: []
+          if result.complete and result.skipped == 0 and not replay? do
+            listed =
+              if page_id do
+                Repo.all(
+                  from m in "collection_members",
+                    where: m.fetch_run_id == ^fetch_run_id,
+                    select: m.item_id
+                )
+              else
+                item_ids
+              end
+
+            leave!(source.id, listed, now)
+          else
+            []
+          end
 
         added = MapSet.new(added_ids)
         updates = Enum.reject(updates, &MapSet.member?(added, &1.item_id))
@@ -152,34 +177,41 @@ defmodule Singularity.Knowledge do
 
   # Writes the entry's content when its text differs from the stored one.
   # Returns `:unchanged` or `{:changed, old_content_or_nil, new_content}`.
+  defp put_content!(item, %Entry{content: text}, previous, now) when is_binary(text) do
+    write_content!(item, text, previous, now)
+  end
+
   defp put_content!(_item, %Entry{content_path: nil}, _previous, _now), do: :unchanged
 
   defp put_content!(item, %Entry{content_path: path}, previous, now) do
     case File.read(path) do
       {:ok, bytes} ->
-        text = to_text(bytes)
-        md5 = :crypto.hash(:md5, text) |> Base.encode16(case: :lower)
-        previous_md5 = previous && previous.content_md5
-
-        if md5 == previous_md5 do
-          :unchanged
-        else
-          old =
-            if previous_md5,
-              do:
-                Repo.one(from(i in Item, where: i.id == ^item.id, select: i.content), log: false)
-
-          # Full texts are large; they are kept out of the query log.
-          Item
-          |> where(id: ^item.id)
-          |> Repo.update_all([set: [content: text, content_updated_at: now]], log: false)
-
-          {:changed, old, text}
-        end
+        write_content!(item, bytes, previous, now)
 
       {:error, reason} ->
         Logger.warning("content of #{item.external_id} not read from #{path}: #{inspect(reason)}")
         :unchanged
+    end
+  end
+
+  defp write_content!(item, bytes, previous, now) do
+    text = to_text(bytes)
+    md5 = :crypto.hash(:md5, text) |> Base.encode16(case: :lower)
+    previous_md5 = previous && previous.content_md5
+
+    if md5 == previous_md5 do
+      :unchanged
+    else
+      old =
+        if previous_md5,
+          do: Repo.one(from(i in Item, where: i.id == ^item.id, select: i.content), log: false)
+
+      # Full texts are large; they are kept out of the query log.
+      Item
+      |> where(id: ^item.id)
+      |> Repo.update_all([set: [content: text, content_updated_at: now]], log: false)
+
+      {:changed, old, text}
     end
   end
 

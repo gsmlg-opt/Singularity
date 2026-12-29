@@ -29,7 +29,16 @@ defmodule Singularity.Collector do
   """
   @callback queue() :: atom()
 
-  @optional_callbacks queue: 0
+  @callback fetch_page(map(), DateTime.t(), map(), map()) ::
+              {:ok, Singularity.Collector.Page.t()} | :not_modified | {:error, term()}
+  @callback parse_page(map(), DateTime.t(), map(), binary()) ::
+              {:ok, Result.t(), map() | nil} | {:error, term()}
+  @optional_callbacks queue: 0, fetch: 2, fetch_page: 4, parse_page: 4
+
+  def paged?(module) do
+    Code.ensure_loaded?(module) and function_exported?(module, :fetch_page, 4) and
+      function_exported?(module, :parse_page, 4)
+  end
 
   @spec all() :: [module()]
   def all, do: Application.get_env(:singularity, :collectors, [])

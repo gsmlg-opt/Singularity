@@ -55,7 +55,13 @@ defmodule Singularity.Sources do
   def set_enabled(%Source{} = source, enabled) when is_boolean(enabled),
     do: source |> Ecto.Changeset.change(enabled: enabled) |> Repo.update()
 
-  def delete_source(%Source{} = source), do: Repo.delete(source)
+  def delete_source(%Source{} = source) do
+    Repo.transact(fn ->
+      Repo.one!(from s in Source, where: s.id == ^source.id, lock: "FOR UPDATE")
+      Singularity.Collection.Archive.release_source!(source.id)
+      Repo.delete(source)
+    end)
+  end
 
   @typedoc "What a form needs to know about a source type."
   @type source_type :: %{kind: String.t(), label: String.t(), fields: [Collector.field()]}

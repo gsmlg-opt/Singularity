@@ -4,7 +4,7 @@ defmodule Singularity.Collectors.GithubTrending do
   @behaviour Singularity.Collector
 
   alias Singularity.Collector.{Entry, Result}
-  alias Singularity.HttpClient
+  alias Singularity.Collector.HTTP, as: CollectorHTTP
   alias Singularity.Knowledge.Address
 
   @base_url "https://github.com/trending"
@@ -74,34 +74,22 @@ defmodule Singularity.Collectors.GithubTrending do
 
   @impl true
   def fetch(config, now) do
-    case HttpClient.get(trending_url(config), [{"User-Agent", "Singularity"}], adapter()) do
-      {:ok, %{status: 200, body: body}} ->
-        {entries, skipped} = parse(body, config["since"])
-        period = now |> DateTime.to_date() |> Date.to_iso8601()
-        {:ok, %Result{period: period, entries: entries, skipped: skipped}}
-
-      {:ok, %{status: 429, headers: headers}} ->
-        case headers |> HTTP.Headers.get("retry-after") |> retry_after() do
-          nil -> {:error, {:http_status, 429}}
-          seconds -> {:error, {:rate_limited, seconds}}
-        end
-
-      {:ok, %{status: status}} ->
-        {:error, {:http_status, status}}
-
-      {:error, {:transport, _message}} = error ->
-        error
-    end
+    with {:ok, page} <- fetch_page(config, now, %{}, %{}),
+         {:ok, result, nil} <- parse_page(config, now, %{}, page.body),
+         do: {:ok, result}
   end
 
-  defp retry_after(value) when is_binary(value) do
-    case Integer.parse(String.trim(value)) do
-      {seconds, ""} when seconds > 0 -> seconds
-      _other -> nil
-    end
+  @impl true
+  def fetch_page(config, now, _cursor, validators) do
+    CollectorHTTP.get(trending_url(config), validators, adapter: adapter(), now: now)
   end
 
-  defp retry_after(_value), do: nil
+  @impl true
+  def parse_page(config, now, _cursor, body) do
+    {entries, skipped} = parse(body, config["since"])
+    period = now |> DateTime.to_date() |> Date.to_iso8601()
+    {:ok, %Result{period: period, entries: entries, skipped: skipped}, nil}
+  end
 
   def trending_url(config) do
     base =

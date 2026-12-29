@@ -11,7 +11,7 @@ defmodule Singularity.Backup do
   alias Singularity.System.Events
 
   @tables ~w(settings sources items item_labels item_observations item_sources fetch_runs
-             item_changes item_links item_versions)
+             item_changes item_links item_versions collection_bodies collection_pages collection_members)
   @directories ~w(documents published-books)
   @format "singularity/1"
   @settings ~w(theme seeded_trending_daily_languages)
@@ -280,7 +280,7 @@ defmodule Singularity.Backup do
       "SELECT row_to_json(r)::text FROM (SELECT #{fields} FROM #{table} #{filter} ORDER BY id) r"
 
     File.open!(Path.join(root, table <> ".jsonl"), [:write, :binary, :exclusive], fn io ->
-      stream(query, params)
+      stream(query, params, if(table == "collection_bodies", do: 1, else: 8))
       |> Enum.reduce(initial(), fn [line], state ->
         bytes = [line, "\n"]
         :ok = IO.binwrite(io, bytes)
@@ -398,9 +398,9 @@ defmodule Singularity.Backup do
 
   defp hex_digest(hash), do: hash |> :crypto.hash_final() |> Base.encode16(case: :lower)
 
-  defp stream(query, params) do
+  defp stream(query, params, max_rows \\ 8) do
     Repo
-    |> Ecto.Adapters.SQL.stream(query, params, [max_rows: 8] ++ @query_opts)
+    |> Ecto.Adapters.SQL.stream(query, params, [max_rows: max_rows] ++ @query_opts)
     |> Stream.flat_map(& &1.rows)
   end
 

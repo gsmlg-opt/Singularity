@@ -24,8 +24,14 @@ defmodule Singularity.HttpClient do
   end
 
   @doc "Fetch a feed or article without redirecting away from the validated target."
-  def get_page(url, headers, adapter, address) do
-    bounded(url, headers, adapter, @timeout, 4 * 1024 * 1024, connect_address: address)
+  def get_page(url, headers, adapter, address, limit \\ 4 * 1024 * 1024) do
+    bounded(url, headers, adapter, @timeout, limit, connect_address: address)
+  end
+
+  @doc "Stream bytes to an open binary file. The caller owns the file and publishes only a completed download."
+  def download(url, headers, adapter, address, file, limit, timeout) do
+    sink = {file, :crypto.hash_init(:sha256), 0}
+    bounded(url, headers, adapter, timeout, limit, [connect_address: address], sink)
   end
 
   @doc "POST a serialized body and never forward the request to a redirect target."
@@ -33,7 +39,7 @@ defmodule Singularity.HttpClient do
     bounded(url, headers, adapter, timeout, 2 * 1024 * 1024, method: :post, body: body)
   end
 
-  defp bounded(url, headers, adapter, timeout, limit, options) do
+  defp bounded(url, headers, adapter, timeout, limit, options, sink \\ []) do
     deadline = System.monotonic_time(:millisecond) + timeout
 
     options =
@@ -48,7 +54,7 @@ defmodule Singularity.HttpClient do
 
     case HTTP.fetch(url, options) |> HTTP.Promise.await(timeout + 1_000) do
       %HTTP.Response{} = response ->
-        with {:ok, body} <- bounded_body(response, limit, deadline) do
+        with {:ok, body} <- bounded_body(response, limit, deadline, sink) do
           {:ok, %{status: response.status, headers: response.headers, body: body}}
         end
 
@@ -61,18 +67,30 @@ defmodule Singularity.HttpClient do
     :exit, _reason -> {:error, {:transport, "request exited"}}
   end
 
-  defp bounded_body(response, limit, deadline) do
+  # Error responses and 304s are interpreted from status and headers. They
+  # must not write bytes to a destination file, even if a server sends a body.
+  defp bounded_body(%{status: status} = response, _, _, _) when status != 200 do
+    if stream = HTTP.Response.stream_pid(response), do: HTTP.Stream.stop(stream, :cancelled)
+    {:ok, ""}
+  end
+
+  defp bounded_body(response, limit, deadline, sink) do
     case HTTP.Response.stream_pid(response) do
       nil ->
         body = response.body || ""
-        if byte_size(body) <= limit, do: {:ok, body}, else: {:error, :too_large}
+
+        if byte_size(body) <= limit do
+          with {:ok, next} <- consume(sink, body), do: finish(next)
+        else
+          {:error, :too_large}
+        end
 
       stream ->
         monitor = Process.monitor(stream)
 
         try do
           send(stream, {:read_chunk, self(), :ack})
-          receive_body(stream, monitor, limit, deadline, [])
+          receive_body(stream, monitor, limit, deadline, sink)
         after
           Process.demonitor(monitor, [:flush])
         end
@@ -81,40 +99,70 @@ defmodule Singularity.HttpClient do
 
   # The http_fetch acknowledgement protocol keeps the producer paused until
   # the consumer has checked each chunk against the remaining byte budget.
-  defp receive_body(stream, monitor, remaining, deadline, chunks) do
-    receive do
-      {:stream_chunk, ^stream, chunk, ack} when byte_size(chunk) <= remaining ->
-        send(stream, {:stream_chunk_ack, ack})
-        receive_body(stream, monitor, remaining - byte_size(chunk), deadline, [chunk | chunks])
+  defp receive_body(stream, monitor, remaining, deadline, sink) do
+    case deadline - System.monotonic_time(:millisecond) do
+      ms when ms <= 0 ->
+        timeout(stream)
 
-      {:stream_chunk, ^stream, _chunk, _ack} ->
-        HTTP.Stream.stop(stream, :too_large)
-        {:error, :too_large}
+      ms ->
+        receive do
+          {:stream_chunk, ^stream, chunk, ack} ->
+            deliver(stream, monitor, remaining, deadline, sink, chunk, ack)
 
-      {:stream_chunk, ^stream, chunk} when byte_size(chunk) <= remaining ->
-        receive_body(stream, monitor, remaining - byte_size(chunk), deadline, [chunk | chunks])
+          {:stream_chunk, ^stream, chunk} ->
+            deliver(stream, monitor, remaining, deadline, sink, chunk, nil)
 
-      {:stream_chunk, ^stream, _chunk} ->
-        HTTP.Stream.stop(stream, :too_large)
-        {:error, :too_large}
+          {:stream_trailers, ^stream, _headers} ->
+            receive_body(stream, monitor, remaining, deadline, sink)
 
-      {:stream_trailers, ^stream, _headers} ->
-        receive_body(stream, monitor, remaining, deadline, chunks)
+          {:stream_end, ^stream} ->
+            finish(sink)
 
-      {:stream_end, ^stream} ->
-        {:ok, chunks |> Enum.reverse() |> IO.iodata_to_binary()}
+          {:stream_error, ^stream, reason} ->
+            {:error, {:transport, describe(reason)}}
 
-      {:stream_error, ^stream, reason} ->
-        {:error, {:transport, describe(reason)}}
-
-      {:DOWN, ^monitor, :process, ^stream, _reason} ->
-        {:error, {:transport, "stream closed"}}
-    after
-      max(0, deadline - System.monotonic_time(:millisecond)) ->
-        HTTP.Stream.stop(stream, :timeout)
-        {:error, {:transport, "timeout"}}
+          {:DOWN, ^monitor, :process, ^stream, _reason} ->
+            {:error, {:transport, "stream closed"}}
+        after
+          ms -> timeout(stream)
+        end
     end
   end
+
+  defp timeout(stream) do
+    HTTP.Stream.stop(stream, :timeout)
+    {:error, {:transport, "timeout"}}
+  end
+
+  defp deliver(stream, monitor, remaining, deadline, sink, chunk, ack) do
+    with true <- byte_size(chunk) <= remaining,
+         {:ok, next} <- consume(sink, chunk) do
+      if ack, do: send(stream, {:stream_chunk_ack, ack})
+      receive_body(stream, monitor, remaining - byte_size(chunk), deadline, next)
+    else
+      false ->
+        HTTP.Stream.stop(stream, :too_large)
+        {:error, :too_large}
+
+      {:error, _} = error ->
+        HTTP.Stream.stop(stream, :write_failed)
+        error
+    end
+  end
+
+  defp consume({file, hash, size}, chunk) do
+    with :ok <- :file.write(file, chunk) do
+      {:ok, {file, :crypto.hash_update(hash, chunk), size + byte_size(chunk)}}
+    end
+  end
+
+  defp consume(chunks, chunk), do: {:ok, [chunk | chunks]}
+
+  defp finish({_file, hash, size}) do
+    {:ok, %{sha256: Base.encode16(:crypto.hash_final(hash), case: :lower), size: size}}
+  end
+
+  defp finish(chunks), do: {:ok, chunks |> Enum.reverse() |> IO.iodata_to_binary()}
 
   # HTTP.Response.text/1 raises when a streamed body fails part way.
   defp read(%HTTP.Response{} = response) do
@@ -127,5 +175,5 @@ defmodule Singularity.HttpClient do
   defp read({:error, reason}), do: {:error, {:transport, describe(reason)}}
 
   defp describe(reason) when is_atom(reason), do: Atom.to_string(reason)
-  defp describe(reason), do: inspect(reason)
+  defp describe(_reason), do: "request failed"
 end

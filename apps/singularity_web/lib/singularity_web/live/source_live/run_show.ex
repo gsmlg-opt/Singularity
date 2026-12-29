@@ -4,9 +4,9 @@ defmodule SingularityWeb.SourceLive.RunShow do
   import SingularityWeb.ItemComponents, only: [format_time: 1, format_count: 1, item_path: 1]
   import SingularityWeb.RfcComponents
   import SingularityWeb.RunComponents
+  import SingularityWeb.SourceLive.Sync
 
   alias Singularity.Collection
-  alias Singularity.Knowledge.ItemChange
 
   @per_page 50
 
@@ -24,21 +24,57 @@ defmodule SingularityWeb.SourceLive.RunShow do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    change = if params["change"] in ItemChange.changes(), do: params["change"]
+    change = if params["change"] in ~w(added updated removed), do: params["change"]
     {:noreply, socket |> assign(change: change, page: parse_page(params["page"])) |> load()}
   end
 
-  # A running run's counters and changes appear when it finishes.
+  @impl true
+  def handle_event("replay", _params, %{assigns: %{run: run}} = socket) do
+    result = Collection.replay(run.source_id, run.id)
+    socket = socket |> clear_flash() |> load_sync(run)
+
+    case result do
+      {:ok, _} ->
+        {:noreply, put_flash(socket, :info, dgettext("source", "Replay queued"))}
+
+      {:error, _} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           dgettext(
+             "source",
+             "Could not replay this run. Check the archive, source configuration and pending work."
+           )
+         )}
+    end
+  end
+
+  # Refresh archive progress on each page without changing the active filters.
   @impl true
   def handle_info({:fetch_run, %{id: id}}, %{assigns: %{run: %{id: id}}} = socket),
     do: {:noreply, socket |> assign(run: Collection.get_run!(id)) |> load()}
 
+  def handle_info(
+        {:fetch_run, %{source_id: id}},
+        %{assigns: %{run: %{source_id: id}}} = socket
+      ),
+      do: {:noreply, load_sync(socket, socket.assigns.run)}
+
   def handle_info({:fetch_run, _other}, socket), do: {:noreply, socket}
+
+  defp load_sync(socket, run) do
+    assign(socket,
+      sync: Collection.sync_status(run.source_id),
+      replayable: run.replayable and Collection.replayable?(run.id)
+    )
+  end
 
   defp load(%{assigns: %{run: run, change: change, page: page}} = socket) do
     total = Collection.count_run_changes(run.id, change: change)
 
-    assign(socket,
+    assign(load_sync(socket, run),
+      pages: Collection.archive_pages(run.id),
       changes:
         Collection.list_run_changes(run.id, change: change, page: page, per_page: @per_page),
       total: total,
@@ -46,9 +82,9 @@ defmodule SingularityWeb.SourceLive.RunShow do
     )
   end
 
-  defp parse_page(value) when is_binary(value) do
+  defp parse_page(value) when is_binary(value) and byte_size(value) <= 10 do
     case Integer.parse(value) do
-      {page, ""} when page > 1 -> page
+      {page, ""} when page in 2..2_147_483_647 -> page
       _other -> 1
     end
   end
@@ -73,8 +109,8 @@ defmodule SingularityWeb.SourceLive.RunShow do
     ]
   end
 
-  defp changed_item_path(%ItemChange{item_id: nil}), do: nil
-  defp changed_item_path(%ItemChange{} = change), do: item_path(change)
+  defp changed_item_path(%{item_id: nil}), do: nil
+  defp changed_item_path(change), do: item_path(change)
 
   @impl true
   def render(assigns) do
@@ -92,6 +128,17 @@ defmodule SingularityWeb.SourceLive.RunShow do
             {@run.source.name}
           </.link>
         </dd>
+        <dt class="text-on-surface-variant">{dgettext("source", "Mode")}</dt>
+        <dd>
+          {mode_label(@run.mode)}
+          <.link
+            :if={@run.replay_from}
+            class="text-primary"
+            navigate={~p"/source/runs/#{@run.replay_from}"}
+          >
+            {dgettext("source", "View original run")}
+          </.link>
+        </dd>
         <dt class="text-on-surface-variant">{dgettext("source", "Started")}</dt>
         <dd>{format_time(@run.started_at)}</dd>
         <dt class="text-on-surface-variant">{dgettext("source", "Finished")}</dt>
@@ -100,9 +147,27 @@ defmodule SingularityWeb.SourceLive.RunShow do
         <dd>{format_count(@run.item_count)}</dd>
         <dt class="text-on-surface-variant">{dgettext("source", "Skipped")}</dt>
         <dd>{format_count(@run.skipped_count)}</dd>
+        <%= if @sync.supported or @run.page_count > 0 do %>
+          <dt class="text-on-surface-variant">{dgettext("source", "Pages processed")}</dt>
+          <dd>{format_count(@run.page_count)}</dd>
+          <dt class="text-on-surface-variant">{dgettext("source", "Bytes")}</dt>
+          <dd>{format_count(@run.byte_count)}</dd>
+          <dt class="text-on-surface-variant">{dgettext("source", "Not modified (304)")}</dt>
+          <dd>{format_count(@run.unchanged_count)}</dd>
+          <dt class="text-on-surface-variant">{dgettext("source", "Duplicates")}</dt>
+          <dd>{format_count(@run.duplicate_count)}</dd>
+        <% end %>
         <dt :if={@run.error} class="text-on-surface-variant">{dgettext("source", "Error")}</dt>
         <dd :if={@run.error} class="text-error">{@run.error}</dd>
       </dl>
+
+      <.archive
+        :if={@sync.supported or @pages != []}
+        run={@run}
+        pages={@pages}
+        sync={@sync}
+        replayable={@replayable}
+      />
 
       <section class="space-y-3">
         <h2 class="text-lg font-semibold">{dgettext("source", "Changes")}</h2>

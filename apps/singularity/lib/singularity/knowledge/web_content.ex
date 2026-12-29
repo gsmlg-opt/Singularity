@@ -3,7 +3,7 @@ defmodule Singularity.Knowledge.WebContent do
   Web references can be saved offline. Fetches are limited to configured DNS
   hosts, with a validated public address pinned for the entire request.
   """
-  alias Singularity.HttpClient
+  alias Singularity.Collector.HTTP, as: CollectorHTTP
 
   @name ~r/\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,63}\z/
   @noise "script, style, iframe, noscript, nav, form, aside, footer, template, svg, [hidden], [aria-hidden=true]"
@@ -32,16 +32,21 @@ defmodule Singularity.Knowledge.WebContent do
   def key(url), do: :crypto.hash(:sha256, url) |> Base.encode16(case: :lower)
 
   def get(url, type) do
+    with {:ok, page} <- get_page(url, type, DateTime.utc_now(), %{}), do: {:ok, page.body}
+  end
+
+  def get_page(url, type, now, validators) do
     adapter = Application.get_env(:singularity, __MODULE__, [])[:adapter]
 
     with {:ok, url} <- normalize(url),
          true <- allowed?(url),
-         {:ok, address} <- address(URI.parse(url).host, adapter),
-         {:ok, response} <- HttpClient.get_page(url, headers(type), adapter, address) do
-      case response do
-        %{status: 200, body: body} -> {:ok, body}
-        %{status: status} -> {:error, {:http_status, status}}
-      end
+         {:ok, address} <- address(URI.parse(url).host, adapter) do
+      CollectorHTTP.get(url, validators,
+        headers: headers(type),
+        adapter: adapter,
+        connect_address: address,
+        now: now
+      )
     else
       false -> {:error, :host_not_allowed}
       {:error, _reason} = error -> error

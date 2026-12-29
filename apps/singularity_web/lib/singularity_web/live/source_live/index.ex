@@ -57,7 +57,10 @@ defmodule SingularityWeb.SourceLive.Index do
         </.link>
       </div>
 
-      <.dm_table id="sources" data={@sources}>
+      <p :if={@sources == []} class="text-sm text-on-surface-variant">
+        {dgettext("source", "Add a source to begin collecting.")}
+      </p>
+      <.dm_table :if={@sources != []} id="sources" data={@sources} hover>
         <:col :let={source} label={dgettext("source", "Name")}>
           <.link navigate={~p"/source/sources/#{source.id}"} id={"source-#{source.id}"}>
             {source.name}
@@ -73,7 +76,11 @@ defmodule SingularityWeb.SourceLive.Index do
           </.dm_badge>
         </:col>
         <:col :let={source} label={dgettext("source", "Latest run")}>
-          <span :if={run = @runs[source.id]}>
+          <.link
+            :if={run = @runs[source.id]}
+            navigate={~p"/source/runs/#{@runs[source.id].id}"}
+            class="hover:underline"
+          >
             <.run_status run={run} />
             {format_time(run.started_at)} · {dngettext(
               "source",
@@ -81,7 +88,7 @@ defmodule SingularityWeb.SourceLive.Index do
               "%{count} items",
               run.item_count
             )}
-          </span>
+          </.link>
           <span :if={!@runs[source.id]}>—</span>
         </:col>
         <:col :let={source} label={dgettext("source", "Actions")} label_class="text-right">

@@ -44,6 +44,51 @@ defmodule Singularity.Collectors.GithubStars do
     end
   end
 
+  # Stars are a mutable inventory. A page-one 304 cannot say whether a
+  # repository was removed from a later page. Always scan all pages.
+  @impl true
+  def fetch_page(%{"user" => user}, now, cursor, _validators) do
+    page = Map.get(cursor, "page", 1)
+
+    path =
+      "/users/#{URI.encode(user, &URI.char_unreserved?/1)}/starred?per_page=#{@per_page}&page=#{page}"
+
+    if page in 1..(@max_pages + 1) do
+      GitHub.collect_page(path, now, %{},
+        token: Settings.get_github_token(),
+        accept: "application/vnd.github.star+json"
+      )
+    else
+      {:error, :invalid_cursor}
+    end
+  end
+
+  @impl true
+  def parse_page(%{"user" => user}, now, cursor, body) do
+    page = Map.get(cursor, "page", 1)
+
+    with {:ok, stars} when is_list(stars) <- JSON.decode(body) do
+      cond do
+        page not in 1..(@max_pages + 1) ->
+          {:error, :invalid_cursor}
+
+        page > @max_pages and stars != [] ->
+          {:error, :too_many_stars}
+
+        length(stars) > @per_page ->
+          {:error, :invalid_response}
+
+        true ->
+          next = if length(stars) == @per_page, do: %{"page" => page + 1}
+          {entries, skipped} = parse(stars, user)
+          period = now |> DateTime.to_date() |> Date.to_iso8601()
+          {:ok, %Result{period: period, entries: entries, skipped: skipped, complete: true}, next}
+      end
+    else
+      _ -> {:error, :invalid_response}
+    end
+  end
+
   @impl true
   def fetch(%{"user" => user}, now) do
     with {:ok, stars} <- fetch_pages(user, 1, [], token: Settings.get_github_token(), now: now) do

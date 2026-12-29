@@ -3,6 +3,7 @@ defmodule SingularityWeb.SourceLive.Runs do
 
   import SingularityWeb.ItemComponents, only: [format_time: 1]
   import SingularityWeb.RunComponents
+  import SingularityWeb.SourceLive.Sync, only: [mode_label: 1]
   import SingularityWeb.TableComponents
 
   alias Singularity.Collection
@@ -33,6 +34,7 @@ defmodule SingularityWeb.SourceLive.Runs do
       <.dm_table :if={@runs != []} id="runs" data={@runs} hover>
         <:col :let={run} label={dgettext("source", "Source")}>
           <.link navigate={~p"/source/sources/#{run.source_id}"}>{run.source.name}</.link>
+          <p class="text-sm text-on-surface-variant line-clamp-1">{mode_label(run.mode)}</p>
         </:col>
         <:col :let={run} label={dgettext("source", "Status")}><.run_status run={run} /></:col>
         <:col :let={run} label={dgettext("source", "Started")}>{format_time(run.started_at)}</:col>

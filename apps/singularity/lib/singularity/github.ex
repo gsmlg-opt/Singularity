@@ -4,6 +4,7 @@ defmodule Singularity.GitHub do
   JSON into project details is the pure `parse_repo/1`.
   """
 
+  alias Singularity.Collector.HTTP, as: CollectorHTTP
   alias Singularity.GitHub.Quota
   alias Singularity.HttpClient
 
@@ -63,6 +64,25 @@ defmodule Singularity.GitHub do
     end
   end
 
+  @doc "Fetch one bounded, non-redirecting page from the fixed GitHub REST host."
+  def collect_page("/" <> _ = path, now, validators, opts) do
+    accept = Keyword.get(opts, :accept, "application/vnd.github+json")
+    headers = [{"accept", accept}] ++ authorization(opts[:token])
+
+    with :ok <- check_quota(now) do
+      case CollectorHTTP.get(@api <> path, validators,
+             now: now,
+             headers: headers,
+             adapter: adapter(),
+             limit: 16 * 1024 * 1024,
+             on_headers: fn fields -> record_quota({:ok, %{headers: fields}}) end
+           ) do
+        {:error, {:http_status, 404}} -> {:error, :not_found}
+        result -> result
+      end
+    end
+  end
+
   @doc "Page size of `fetch_starred/3`."
   def per_page, do: @per_page
 
@@ -75,7 +95,10 @@ defmodule Singularity.GitHub do
     now = Keyword.get(opts, :now, DateTime.utc_now())
 
     with :ok <- check_quota(now) do
-      url |> HttpClient.get(headers, adapter()) |> record_quota() |> handle(now)
+      url
+      |> HttpClient.get_page(headers, adapter(), nil, 16 * 1024 * 1024)
+      |> record_quota()
+      |> handle(now)
     end
   end
 
@@ -92,6 +115,9 @@ defmodule Singularity.GitHub do
 
       {:ok, %{status: status}} ->
         {:error, {:http_status, status}}
+
+      {:error, :too_large} ->
+        {:error, :invalid_response}
 
       {:error, {:transport, _message}} = error ->
         error
