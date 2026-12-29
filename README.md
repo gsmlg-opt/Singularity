@@ -17,7 +17,7 @@ Run `ghcr.io/gsmlg-dev/singularity` with a published version tag. Set `DATABASE_
 
 ## Development
 
-Use `devenv up -d` for the local PostgreSQL socket and the web process on port 4120. Check `devenv processes list`. To run a configured source immediately use `devenv shell -- mix singularity.collect <source_id>`.
+Use `devenv up -d` for the local PostgreSQL socket and the web process on port 4120. Check `devenv processes list`. To run a configured source immediately use `devenv shell -- mix singularity.collect <source_id>`. The task saves the first page immediately. The running service processes any remaining pages on the source queue.
 
 Run `mix format --check-formatted`, `MIX_ENV=test mix compile --warnings-as-errors` and `mix test` inside the shell. See [conventions](AGENTS.md) and [designs](docs/superpowers/specs/).
 

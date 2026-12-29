@@ -69,6 +69,21 @@ defmodule Singularity.CollectionSyncTest do
     |> List.flatten()
   end
 
+  test "the manual Mix task queues subsequent pages at the saved cursor", %{source: s} do
+    page(["first"], %{"page" => 2})
+
+    assert ExUnit.CaptureIO.capture_io(fn ->
+             Mix.Tasks.Singularity.Collect.run([to_string(s.id)])
+           end) =~ "queued continuation"
+
+    assert_enqueued(worker: CollectSourceWorker, args: %{source_id: s.id}, queue: :collect)
+    assert_received {:request, _, %{}, %{}}
+    page(["second"])
+    assert :ok = perform_job(CollectSourceWorker, %{source_id: s.id})
+    assert_received {:request, _, %{"page" => 2}, %{}}
+    assert [%{status: "ok", page_count: 2, item_count: 2}] = Collection.list_runs(s.id)
+  end
+
   test "failed page retains its cursor, atomic commits and final reconciliation span pages", %{
     source: s
   } do
