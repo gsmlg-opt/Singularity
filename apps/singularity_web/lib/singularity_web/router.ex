@@ -29,6 +29,7 @@ defmodule SingularityWeb.Router do
     live "/knowledge/books", KnowledgeLive.BookIndex, :index
     live "/knowledge/books/:id", KnowledgeLive.BookShow, :show
     get "/knowledge/books/:id/download", BookDownloadController, :show
+    get "/knowledge/books/:id/cover", BookDownloadController, :cover
     live "/source/sources", SourceLive.Index, :index
     live "/source/sources/new", SourceLive.Form, :new
     live "/source/sources/:id/edit", SourceLive.Form, :edit

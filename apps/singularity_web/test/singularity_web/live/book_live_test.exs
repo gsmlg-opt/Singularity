@@ -64,7 +64,7 @@ defmodule SingularityWeb.BookLiveTest do
     upload(form, "Another name.epub", epub)
     form |> form("#book-form") |> render_submit()
 
-    assert {^path, %{"info" => "This EPUB is already in your knowledge base."}} =
+    assert {^path, %{"info" => "This book is already in your knowledge base."}} =
              assert_redirect(form)
   end
 
@@ -94,6 +94,35 @@ defmodule SingularityWeb.BookLiveTest do
 
     {:ok, reopened, _html} = live(conn, ~p"/source/manual/books/import")
     assert has_element?(reopened, "#book-imports td", location)
+  end
+
+  test "edits book details, filters by ISBN and queues extraction from the detail page", %{
+    conn: conn
+  } do
+    bytes = epub_file()
+    digest = Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
+
+    on_exit(fn ->
+      File.rm(Path.join([Singularity.DataDir.root(), "published-books", digest <> ".epub"]))
+    end)
+
+    {:ok, view, _} = live(conn, "/source/manual/books/new")
+    upload(view, "Handbook.epub", bytes)
+    view |> form("#book-form") |> render_submit()
+    {path, _} = assert_redirect(view)
+    {:ok, detail, _} = live(conn, path)
+    detail |> element("#retry-book") |> render_click()
+    assert [_] = all_enqueued(worker: BookMetadataWorker)
+
+    edit = %{title: "Reference", author: "L. Li", isbn: "bad"}
+    detail |> form("#book-details-form", book: edit) |> render_submit()
+    assert has_element?(detail, "#book-details-form [role='alert']", "ISBN-10")
+    detail |> form("#book-details-form", book: %{edit | isbn: "0-306-40615-2"}) |> render_submit()
+    assert_redirect(detail, path)
+    {:ok, list, _} = live(conn, "/knowledge/books")
+    list |> form("#book-search", q: "0306406152") |> render_submit()
+    assert has_element?(list, "#books a[href='#{path}']", "Reference")
+    assert response(get(conn, path <> "/cover"), 404)
   end
 
   defp upload(view, name, content) do

@@ -16,7 +16,7 @@ defmodule SingularityWeb.SourceLive.BookForm do
        error: nil,
        max_mib: div(max_bytes, 1024 * 1024)
      )
-     |> allow_upload(:epub, accept: ~w(.epub), max_entries: 1, max_file_size: max_bytes)}
+     |> allow_upload(:epub, accept: ~w(.epub .pdf), max_entries: 1, max_file_size: max_bytes)}
   end
 
   @impl true
@@ -36,7 +36,7 @@ defmodule SingularityWeb.SourceLive.BookForm do
         {:noreply, finish_upload(socket, outcome)}
 
       {[], []} ->
-        {:noreply, assign(socket, error: dgettext("source", "Choose an EPUB file."))}
+        {:noreply, assign(socket, error: dgettext("source", "Choose an EPUB or PDF file."))}
 
       {_completed, _in_progress} ->
         {:noreply, socket}
@@ -51,20 +51,21 @@ defmodule SingularityWeb.SourceLive.BookForm do
 
   defp finish_upload(socket, {:existing, book}) do
     socket
-    |> put_flash(:info, dgettext("source", "This EPUB is already in your knowledge base."))
+    |> put_flash(:info, dgettext("source", "This book is already in your knowledge base."))
     |> push_navigate(to: item_path(book))
   end
 
   defp finish_upload(socket, {:error, reason}), do: assign(socket, error: error_message(reason))
 
+  defp error_message(:invalid_pdf), do: dgettext("source", "This file is not a valid PDF.")
   defp error_message(:invalid_epub), do: dgettext("source", "This file is not a valid EPUB.")
-  defp error_message(:too_large), do: dgettext("source", "This EPUB exceeds the upload limit.")
-  defp error_message(:not_accepted), do: dgettext("source", "Choose an EPUB file.")
+  defp error_message(:too_large), do: dgettext("source", "This book exceeds the upload limit.")
+  defp error_message(:not_accepted), do: dgettext("source", "Choose an EPUB or PDF file.")
 
   defp error_message(:too_many_files),
-    do: dgettext("source", "Choose one EPUB file at a time.")
+    do: dgettext("source", "Choose one EPUB or PDF file at a time.")
 
-  defp error_message(_error), do: dgettext("source", "Could not save the EPUB. Try again.")
+  defp error_message(_error), do: dgettext("source", "Could not save the book. Try again.")
 
   @impl true
   def render(assigns) do
@@ -74,14 +75,14 @@ defmodule SingularityWeb.SourceLive.BookForm do
 
       <form id="book-form" phx-change="validate" phx-submit="upload" class="max-w-lg space-y-6">
         <div class="form-group">
-          <label for={@uploads.epub.ref} class="label">{dgettext("source", "EPUB file")}</label>
+          <label for={@uploads.epub.ref} class="label">{dgettext("source", "EPUB or PDF file")}</label>
           <.live_file_input
             upload={@uploads.epub}
             aria-describedby="epub-hint"
             class="input file-upload w-full"
           />
           <p id="epub-hint" class="text-xs text-on-surface-variant">
-            {dgettext("source", "Choose an EPUB up to %{size} MiB.", size: @max_mib)}
+            {dgettext("source", "Choose an EPUB or PDF up to %{size} MiB.", size: @max_mib)}
           </p>
           <p :for={error <- upload_errors(@uploads.epub)} class="text-sm text-error" role="alert">
             {error_message(error)}
@@ -126,7 +127,7 @@ defmodule SingularityWeb.SourceLive.BookForm do
             variant="primary"
             phx-disable-with={dgettext("source", "Uploading…")}
           >
-            {dgettext("source", "Upload EPUB")}
+            {dgettext("source", "Upload book")}
           </.dm_btn>
         </div>
       </form>

@@ -105,7 +105,7 @@ defmodule Singularity.KnowledgeBookImportTest do
     {:ok, file} = BookFiles.prepare(path, "input.epub", :upload)
 
     assert {:error, :aborted} =
-             BookFiles.stage(path, file.digest, :upload, fn staged ->
+             BookFiles.stage(path, file, :upload, fn staged ->
                assert File.regular?(staged)
                {:error, :aborted}
              end)

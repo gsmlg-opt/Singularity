@@ -1,5 +1,11 @@
 defmodule Singularity.Knowledge.Epub do
-  @moduledoc "Reads EPUB package metadata without extracting or loading the book into memory."
+  @moduledoc "Reads the OPF, cover and bounded spine text directly from an EPUB archive."
+
+  alias Singularity.Knowledge.{BookFiles, BookISBN}
+
+  @max_chapter_bytes 4 * 1024 * 1024
+  @max_book_bytes 32 * 1024 * 1024
+  @max_chapters 4096
 
   @mimetype "application/epub+zip"
   @container ~c"META-INF/container.xml"
@@ -16,35 +22,134 @@ defmodule Singularity.Knowledge.Epub do
     end
   end
 
-  def metadata(path) do
+  def metadata(path), do: read(path, :metadata)
+  def extract(path), do: read(path, :full)
+
+  defp read(path, mode) do
     with {:ok, files} <- :zip.list_dir(String.to_charlist(path)),
-         {:ok, {:ok, fields}} <- File.open(path, [:read, :binary], &read_metadata(&1, files)) do
-      {:ok, fields}
+         entries = Map.new(for {:zip_file, name, _, _, _, _} = f <- files, do: {name, f}),
+         {:ok, result} <- File.open(path, [:read, :binary], &read_package(&1, entries, mode)) do
+      result
     else
       _invalid -> {:error, :invalid_epub_metadata}
     end
+  rescue
+    _exception -> {:error, :invalid_epub_metadata}
   end
 
-  defp read_metadata(file, files) do
+  defp read_package(file, files, mode) do
     with {:ok, container} <- read_entry(file, files, @container),
          {:ok, document} <- Floki.parse_document(container),
          [package_path | _] <- Floki.attribute(document, "rootfile", "full-path"),
          {:ok, package} <- read_entry(file, files, String.to_charlist(package_path)),
          {:ok, document} <- Floki.parse_document(package),
          [{"metadata", _, nodes} | _] <- Floki.find(document, "metadata") do
-      title = nodes |> values("title") |> List.first()
-      author = nodes |> values("creator") |> Enum.join(", ")
+      fields = %{
+        "title" => List.first(values(nodes, "title")),
+        "author" => Enum.join(values(nodes, "creator"), ", "),
+        "isbn" => Enum.find_value(values(nodes, "identifier"), &BookISBN.normalize/1)
+      }
 
-      {:ok,
-       Map.filter(%{"title" => title, "author" => author}, fn {_key, value} ->
-         value not in [nil, ""]
-       end)}
+      fields = Map.reject(fields, fn {_key, value} -> value in [nil, ""] end)
+
+      if mode == :metadata do
+        {:ok, fields}
+      else
+        read_spine(file, files, package_path, document, fields)
+      end
+    else
+      _ -> {:error, :invalid_epub_metadata}
+    end
+  end
+
+  defp read_spine(file, files, package_path, document, fields) do
+    manifest =
+      for {"item", attrs, _} <- Floki.find(document, "manifest item"),
+          item = Map.new(attrs),
+          item["id"] && item["href"],
+          into: %{} do
+        {item["id"], Map.put(item, "entry", relative_entry(package_path, item["href"]))}
+      end
+
+    chapters =
+      for id <- Floki.attribute(document, "spine itemref", "idref"),
+          item = manifest[id],
+          item && item["media-type"] in [nil, "application/xhtml+xml", "text/html"] do
+        item["entry"]
+      end
+
+    with {:ok, text} <- chapters(file, files, chapters) do
+      fields =
+        fields
+        |> Map.put("content", text)
+        |> Map.put("cover_bytes", read_cover(file, files, manifest, document))
+        |> Map.put_new_lazy("isbn", fn -> BookISBN.find(text) end)
+        |> Map.reject(fn {_k, v} -> is_nil(v) end)
+
+      {:ok, fields}
+    end
+  end
+
+  # Resolve archive paths only. Never dereference URLs or materialize arbitrary ZIP paths.
+  defp relative_entry(package_path, href) do
+    case URI.parse(href) do
+      %URI{scheme: nil, host: nil, path: path} when is_binary(path) ->
+        path
+        |> URI.decode()
+        |> Path.expand(Path.dirname("/" <> package_path))
+        |> String.trim_leading("/")
+        |> String.to_charlist()
+
+      _other ->
+        nil
+    end
+  end
+
+  defp read_cover(file, files, manifest, document) do
+    legacy = List.first(Floki.attribute(document, "metadata meta[name=cover]", "content"))
+
+    cover =
+      Enum.find_value(manifest, fn {_id, item} ->
+        if "cover-image" in String.split(item["properties"] || ""), do: item
+      end) || manifest[legacy]
+
+    with %{"entry" => entry} <- cover,
+         {:ok, bytes} <- read_entry(file, files, entry, BookFiles.max_cover_bytes()) do
+      bytes
+    else
+      _ -> nil
+    end
+  end
+
+  defp chapters(_file, _files, names) when length(names) > @max_chapters,
+    do: {:error, :book_too_large}
+
+  defp chapters(file, files, names) do
+    Enum.reduce_while(names, {[], @max_book_bytes}, fn name, {acc, remaining} ->
+      with {:ok, source} <- read_entry(file, files, name, min(remaining, @max_chapter_bytes)),
+           true <- String.valid?(source),
+           {:ok, doc} <- Floki.parse_document(source) do
+        text =
+          doc
+          |> Floki.filter_out("head, script, style, noscript, svg")
+          |> Floki.text(sep: " ", style: false)
+          |> String.replace(~r/[\s\x00]+/u, " ")
+          |> String.trim()
+
+        {:cont, {[text | acc], remaining - byte_size(source)}}
+      else
+        _ -> {:halt, {:error, :invalid_epub_chapter}}
+      end
+    end)
+    |> case do
+      {:error, _reason} = error -> error
+      {parts, _remaining} -> {:ok, parts |> Enum.reverse() |> Enum.join("\n\n")}
     end
   end
 
   defp values(nodes, field) do
     for {tag, _, _} = node <- nodes, List.last(String.split(tag, ":")) == field do
-      node |> Floki.text() |> Singularity.Knowledge.BookFiles.clean_text(512)
+      node |> Floki.text() |> BookFiles.clean_text(512)
     end
     |> Enum.reject(&(&1 == ""))
   end
@@ -52,11 +157,15 @@ defmodule Singularity.Knowledge.Epub do
   defp has_entry?(files, name),
     do: Enum.any?(files, &match?({:zip_file, ^name, _, _, _, _}, &1))
 
-  defp read_entry(file, files, name) do
-    with {:zip_file, ^name, info, _, offset, packed} <-
-           Enum.find(files, &match?({:zip_file, ^name, _, _, _, _}, &1)),
+  defp read_entry(file, files, name, limit \\ @metadata_limit) do
+    entry =
+      if is_map(files),
+        do: files[name],
+        else: Enum.find(files, &match?({:zip_file, ^name, _, _, _, _}, &1))
+
+    with {:zip_file, ^name, info, _, offset, packed} <- entry,
          size = elem(info, 1),
-         true <- size in 1..@metadata_limit and packed in 1..@metadata_limit,
+         true <- size > 0 and size <= limit and packed > 0 and packed <= limit,
          {:ok,
           <<"PK", 3, 4, _version::16, flags::little-16, method::little-16, _fields::128,
             name_size::little-16, extra_size::little-16>>} <- :file.pread(file, offset, 30),

@@ -69,7 +69,7 @@ defmodule SingularityWeb.SourceLive.BookImport do
         <p class="text-sm text-on-surface-variant">
           {dgettext(
             "source",
-            "Use an SSH target configured on the server. EPUB files in subdirectories are included."
+            "Use an SSH target configured on the server. EPUB and PDF files in subdirectories are included."
           )}
         </p>
         <p :if={@error} id="book-ssh-error" role="alert" class="text-sm text-error">{@error}</p>

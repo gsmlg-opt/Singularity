@@ -1,5 +1,5 @@
 defmodule Singularity.Knowledge.BookMetadataWorker do
-  @moduledoc "Extracts the bibliographic metadata of an uploaded EPUB."
+  @moduledoc "Extracts bibliographic metadata, cover and text of an uploaded book."
 
   use Styx.Worker,
     queue: :default,
@@ -7,7 +7,7 @@ defmodule Singularity.Knowledge.BookMetadataWorker do
     unique: [keys: [:item_id], states: :incomplete, period: :infinity]
 
   alias Singularity.Knowledge
-  alias Singularity.Knowledge.Epub
+  alias Singularity.Knowledge.{BookPDF, Epub}
 
   @impl Styx.Worker
   def perform(%Styx.Job{args: %{"item_id" => item_id}}) do
@@ -18,8 +18,10 @@ defmodule Singularity.Knowledge.BookMetadataWorker do
   end
 
   defp extract(book) do
+    extractor = if book.attributes["format"] == "pdf", do: BookPDF, else: Epub
+
     with {:ok, path, _filename} <- Knowledge.book_file(book),
-         {:ok, fields} <- Epub.metadata(path) do
+         {:ok, fields} <- extractor.extract(path) do
       {:ok, _book} = Knowledge.update_book_metadata(book, "ready", fields)
       :ok
     else

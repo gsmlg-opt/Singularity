@@ -29,7 +29,11 @@ defmodule Singularity.Knowledge.BookImportSSH do
 
   @impl true
   def list(host, directory) do
-    case run(host, "find #{quote_path(directory)} -type f -iname '*.epub' -print0", nil) do
+    case run(
+           host,
+           "find #{quote_path(directory)} -type f \\( -iname '*.epub' -o -iname '*.pdf' \\) -print0",
+           nil
+         ) do
       {:ok, listing} ->
         prefix = String.trim_trailing(directory, "/")
         paths = :binary.split(listing, <<0>>, [:global, :trim_all])

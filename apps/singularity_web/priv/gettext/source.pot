@@ -499,32 +499,6 @@ msgstr ""
 msgid "Book uploaded."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/book_form.ex:39
-#: lib/singularity_web/live/source_live/book_form.ex:62
-#, elixir-autogen, elixir-format
-msgid "Choose an EPUB file."
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:84
-#, elixir-autogen, elixir-format
-msgid "Choose an EPUB up to %{size} MiB."
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:65
-#, elixir-autogen, elixir-format
-msgid "Choose one EPUB file at a time."
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:67
-#, elixir-autogen, elixir-format
-msgid "Could not save the EPUB. Try again."
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:77
-#, elixir-autogen, elixir-format
-msgid "EPUB file"
-msgstr ""
-
 #: lib/singularity_web/live/source_live/manual.ex:101
 #, elixir-autogen, elixir-format
 msgid "Manually added projects"
@@ -535,37 +509,22 @@ msgstr ""
 msgid "No manually added projects."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/book_form.ex:101
+#: lib/singularity_web/live/source_live/book_form.ex:102
 #, elixir-autogen, elixir-format
 msgid "Remove file"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_form.ex:61
 #, elixir-autogen, elixir-format
-msgid "This EPUB exceeds the upload limit."
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:54
-#, elixir-autogen, elixir-format
-msgid "This EPUB is already in your knowledge base."
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:60
-#, elixir-autogen, elixir-format
 msgid "This file is not a valid EPUB."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/book_form.ex:129
-#, elixir-autogen, elixir-format
-msgid "Upload EPUB"
-msgstr ""
-
-#: lib/singularity_web/live/source_live/book_form.ex:109
+#: lib/singularity_web/live/source_live/book_form.ex:110
 #, elixir-autogen, elixir-format
 msgid "Upload progress"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/book_form.ex:127
+#: lib/singularity_web/live/source_live/book_form.ex:128
 #, elixir-autogen, elixir-format
 msgid "Uploading…"
 msgstr ""
@@ -637,7 +596,53 @@ msgstr ""
 msgid "This SSH target is not configured on the server."
 msgstr ""
 
+#: lib/singularity_web/live/source_live/book_form.ex:39
+#: lib/singularity_web/live/source_live/book_form.ex:63
+#, elixir-autogen, elixir-format
+msgid "Choose an EPUB or PDF file."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:85
+#, elixir-autogen, elixir-format
+msgid "Choose an EPUB or PDF up to %{size} MiB."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:66
+#, elixir-autogen, elixir-format
+msgid "Choose one EPUB or PDF file at a time."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:68
+#, elixir-autogen, elixir-format
+msgid "Could not save the book. Try again."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:78
+#, elixir-autogen, elixir-format
+msgid "EPUB or PDF file"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:62
+#, elixir-autogen, elixir-format
+msgid "This book exceeds the upload limit."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:54
+#, elixir-autogen, elixir-format
+msgid "This book is already in your knowledge base."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:60
+#, elixir-autogen, elixir-format
+msgid "This file is not a valid PDF."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/book_form.ex:130
+#, elixir-autogen, elixir-format
+msgid "Upload book"
+msgstr ""
+
 #: lib/singularity_web/live/source_live/book_import.ex:70
 #, elixir-autogen, elixir-format
-msgid "Use an SSH target configured on the server. EPUB files in subdirectories are included."
+msgid "Use an SSH target configured on the server. EPUB and PDF files in subdirectories are included."
 msgstr ""

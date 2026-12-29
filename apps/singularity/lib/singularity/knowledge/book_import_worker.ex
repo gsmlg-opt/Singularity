@@ -1,5 +1,5 @@
 defmodule Singularity.Knowledge.BookImportWorker do
-  @moduledoc "Imports an SSH directory one EPUB at a time."
+  @moduledoc "Imports an SSH directory one book at a time."
 
   use Styx.Worker,
     queue: :book_import,
@@ -27,7 +27,7 @@ defmodule Singularity.Knowledge.BookImportWorker do
 
     with {:ok, host, directory} <- BookImportSSH.parse(location),
          {:ok, paths} <- ssh.list(host, directory) do
-      destination = Path.join(DataDir.path!("book-imports"), "job-#{job.id}.epub")
+      destination = Path.join(DataDir.path!("book-imports"), "job-#{job.id}.part")
       counts = %{"total" => length(paths), "imported" => 0, "duplicates" => 0, "failed" => 0}
       record_progress!(job, counts)
 

@@ -653,6 +653,10 @@ defmodule Singularity.Knowledge do
   defdelegate upload_book(path, filename, now), to: Books
   defdelegate import_staged_book(path, filename), to: Books
   defdelegate list_books(page, per_page), to: Books
+  defdelegate list_books(page, per_page, query), to: Books
+  defdelegate book_cover(book), to: Books
+  defdelegate edit_book(id, attrs), to: Books
+  defdelegate backfill_book_content(), to: Books
   defdelegate get_book(id), to: Books
   defdelegate get_book!(id), to: Books
   defdelegate book_file(book), to: Books
