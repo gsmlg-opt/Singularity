@@ -20,8 +20,30 @@ defmodule Singularity.Sources.Source do
   def changeset(source, attrs) do
     source
     |> cast(attrs, [:kind, :name, :config, :enabled, :interval_minutes])
+    |> validate_kind()
+    |> unique_constraint(:kind, name: :one_wikipedia, message: "has already been added")
     |> validate_required([:kind, :name])
     |> validate_collector()
+  end
+
+  defp validate_kind(changeset) do
+    old = changeset.data.kind
+    kind = get_field(changeset, :kind)
+
+    cond do
+      old != nil and old != kind and "wikipedia" in [old, kind] ->
+        add_error(changeset, :kind, "cannot change a snapshot subscription")
+
+      kind == "wikipedia" ->
+        put_change(
+          changeset,
+          :interval_minutes,
+          Singularity.Collectors.Wikipedia.default_interval_minutes()
+        )
+
+      true ->
+        changeset
+    end
   end
 
   defp validate_collector(changeset) do

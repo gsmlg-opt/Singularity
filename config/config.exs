@@ -21,6 +21,7 @@ config :singularity, Styx,
     collect: 1,
     book_import: 1,
     embeddings: [limit: 1, rate_limit: [allowed: 1, period: 1]],
+    wikimedia: [limit: 1, rate_limit: [allowed: 1, period: 2]],
     web_content: [limit: 1, rate_limit: [allowed: 1, period: 3]],
     github_web: [limit: 1, rate_limit: [allowed: 1, period: 30]],
     github_api: [limit: 1, rate_limit: [allowed: 1, period: 2]],
@@ -47,6 +48,7 @@ config :singularity, Styx,
   ]
 
 config :singularity, :collectors, [
+  Singularity.Collectors.Wikipedia,
   Singularity.Collectors.Rss,
   Singularity.Collectors.GithubTrending,
   Singularity.Collectors.GithubStars,

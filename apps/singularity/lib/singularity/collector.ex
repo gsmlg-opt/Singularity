@@ -33,7 +33,10 @@ defmodule Singularity.Collector do
               {:ok, Singularity.Collector.Page.t()} | :not_modified | {:error, term()}
   @callback parse_page(map(), DateTime.t(), map(), binary()) ::
               {:ok, Result.t(), map() | nil} | {:error, term()}
-  @optional_callbacks queue: 0, fetch: 2, fetch_page: 4, parse_page: 4
+  @doc "Bulk inventories use a dedicated importer while sharing the source lifecycle."
+  @callback bulk() :: module()
+  @callback next_run_at(DateTime.t()) :: DateTime.t()
+  @optional_callbacks bulk: 0, next_run_at: 1, queue: 0, fetch: 2, fetch_page: 4, parse_page: 4
 
   def paged?(module) do
     Code.ensure_loaded?(module) and function_exported?(module, :fetch_page, 4) and

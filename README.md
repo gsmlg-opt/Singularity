@@ -95,3 +95,67 @@ In **Source → Sources**, add one subscription per repository, organization, gr
 Every new subscription uses the [checkpoint and replay controls](#collection-and-recovery). Each registry has a separate queue limited to one request every two seconds. The GitHub API queue is shared. No new source is enabled by upgrading. No additional database migration is needed from v0.9.1.
 
 [GitHub and GitLab details](docs/superpowers/specs/2026-12-29-software-forges-design.md) · [Package metadata and limits](docs/superpowers/plans/2026-12-29-package-collectors.md)
+
+## English Wikipedia
+
+Use **Source → Sources → English Wikipedia** to opt into the fixed
+`enwiki_namespace_0` Structured Contents snapshot. Adding an enabled source
+makes the first full import due immediately. The regular run is scheduled for
+the second of each month at 02:00 Shanghai time (the first at 18:00 UTC).
+Missed schedules run on the next scheduler pass. **Collect now** checks the
+manifest immediately. An unchanged edition skips the download. Failed runs
+and delayed editions are checked again after six hours, in addition to queue
+retries. Only one subscription is allowed.
+
+1. Back up PostgreSQL and `DATA_DIR`, upgrade the release and run
+   `bin/migrate` before serving. The container runs migrations on startup.
+2. Register a [Wikimedia Enterprise account](https://enterprise.wikimedia.com/).
+   Inject `WIKIMEDIA_ENTERPRISE_USERNAME` and `WIKIMEDIA_ENTERPRISE_PASSWORD`
+   through the service's secret environment. A temporary
+   `WIKIMEDIA_ENTERPRISE_ACCESS_TOKEN` takes precedence and must be replaced
+   when it expires. Use the credentials for unattended updates. Keep values
+   out of source configuration, logs and shell history.
+3. Allow outbound HTTPS to the authentication and API hosts and their signed
+   object storage destination. Each fresh transfer requests a short-lived URL.
+   Only the Enterprise endpoints receive the access token.
+4. Size storage for the current, previous and incoming compressed bundles
+   together, the PostgreSQL article data, indexes, temporary files, WAL and
+   backups. One compressed bundle alone can occupy tens of GB. The transfer
+   limit is 256 GiB and the uncompressed NDJSON line limit is 16 MiB. Keep the
+   persistent volume writable and monitor free space throughout the first run.
+5. Check the source run, then open **Knowledge → English Wikipedia**. Search
+   full words from titles, summaries, Wikidata identifiers and body text.
+   The reader shows sections, tables, citations, contributors, license and
+   revision links when supplied. Article text is a local projection. Follow
+   the revision link for the original rendering.
+
+### Updating and recovering
+
+Every new edition downloads a complete tar.gz bundle. Interrupted transfers
+retain a partial file under `DATA_DIR/wikipedia`. The next attempt verifies the
+object identity and byte range before appending. The importer streams NDJSON
+without unpacking files, commits bounded PostgreSQL COPY batches, keeps the
+highest revision per page and reuses unchanged revisions. Restarting a load
+replays the compressed stream up to its last committed checkpoint. It does not
+feed millions of pages into personal item history or embedding queues.
+
+Reader queries see one published inventory at a time. Missing or malformed
+records, truncated archives and mismatched counts block publication.
+Disabling the source prevents the next batch from committing. Deleting the
+source leaves existing editions readable. Use **Switch to previous snapshot**
+from the encyclopedia to roll back. The next new upstream edition resumes
+the normal cycle. An edition already kept as the rollback target is not
+automatically reactivated. Successful publication retires older editions.
+
+The offline backup includes the Wikipedia article payloads, search inputs,
+memberships and snapshot progress. The optional compressed download cache
+is excluded. Keep a separate copy of `DATA_DIR/wikipedia` if you need to resume
+an interrupted import after a restore. Stop writers before copying. Never
+replace a partially imported bundle with different data under the same version.
+A corrupt archive cannot be promoted. Re-fetch the matching edition after
+moving the affected cache file aside or wait for a new snapshot.
+
+See the [Snapshot API](https://enterprise.wikimedia.com/docs/snapshot/) and
+[Structured Contents data dictionary](https://enterprise.wikimedia.com/docs/data-dictionary/).
+The upstream format is in beta. Retain attribution and the license information
+attached to each article when reusing it.

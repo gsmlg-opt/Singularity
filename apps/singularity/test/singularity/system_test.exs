@@ -29,7 +29,8 @@ defmodule Singularity.SystemTest do
              "pub_package",
              "pypi_package",
              "rfc_editor",
-             "web_content"
+             "web_content",
+             "wikimedia"
            ]
 
     assert %{available: 1, executing: 0, retryable: 0} =

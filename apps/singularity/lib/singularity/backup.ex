@@ -11,7 +11,8 @@ defmodule Singularity.Backup do
   alias Singularity.System.Events
 
   @tables ~w(settings sources items item_labels item_observations item_sources fetch_runs
-             item_changes item_links item_versions collection_bodies collection_pages collection_members)
+             item_changes item_links item_versions collection_bodies collection_pages collection_members
+             wikipedia_snapshots wikipedia_articles wikipedia_members)
   @directories ~w(documents published-books)
   @format "singularity/1"
   @settings ~w(theme seeded_trending_daily_languages)
@@ -280,7 +281,11 @@ defmodule Singularity.Backup do
       "SELECT row_to_json(r)::text FROM (SELECT #{fields} FROM #{table} #{filter} ORDER BY id) r"
 
     File.open!(Path.join(root, table <> ".jsonl"), [:write, :binary, :exclusive], fn io ->
-      stream(query, params, if(table == "collection_bodies", do: 1, else: 8))
+      stream(
+        query,
+        params,
+        if(table in ["collection_bodies", "wikipedia_articles"], do: 1, else: 8)
+      )
       |> Enum.reduce(initial(), fn [line], state ->
         bytes = [line, "\n"]
         :ok = IO.binwrite(io, bytes)

@@ -13,6 +13,7 @@ defmodule Singularity.Collection do
 
   def subscribe, do: Phoenix.PubSub.subscribe(Singularity.PubSub, @topic)
 
+  defdelegate rollback_wikipedia(expected), to: Singularity.Wikipedia.Store, as: :rollback
   defdelegate sync_status(id), to: Singularity.Collection.Sync, as: :status
   defdelegate archive_pages(id), to: Singularity.Collection.Archive, as: :pages
   defdelegate replayable?(id), to: Singularity.Collection.Sync
@@ -47,10 +48,10 @@ defmodule Singularity.Collection do
         {:error, :unavailable}
 
       {:ok, collector} ->
-        if Collector.paged?(collector) do
-          Singularity.Collection.Sync.step(source, collector, now)
-        else
-          run_legacy(source, collector, now)
+        cond do
+          Collector.paged?(collector) -> Singularity.Collection.Sync.step(source, collector, now)
+          function_exported?(collector, :bulk, 0) -> collector.bulk().run(source, now)
+          true -> run_legacy(source, collector, now)
         end
     end
   end

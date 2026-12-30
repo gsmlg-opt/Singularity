@@ -11,7 +11,7 @@
 msgid ""
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:128
+#: lib/singularity_web/live/system_live/accounts.ex:130
 #, elixir-autogen, elixir-format
 msgid "Access token"
 msgstr ""
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:91
+#: lib/singularity_web/live/system_live/accounts.ex:93
 #, elixir-autogen, elixir-format
 msgid "Clear token"
 msgstr ""
@@ -31,7 +31,7 @@ msgstr ""
 msgid "Executing"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:163
+#: lib/singularity_web/live/system_live/accounts.ex:165
 #, elixir-autogen, elixir-format
 msgid "From the GITHUB_TOKEN environment variable (••••%{last4})"
 msgstr ""
@@ -41,8 +41,8 @@ msgstr ""
 msgid "Job queues"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:151
-#: lib/singularity_web/live/system_live/accounts.ex:159
+#: lib/singularity_web/live/system_live/accounts.ex:153
+#: lib/singularity_web/live/system_live/accounts.ex:161
 #: lib/singularity_web/live/system_live/agents.ex:151
 #, elixir-autogen, elixir-format
 msgid "Not set"
@@ -66,12 +66,12 @@ msgstr ""
 msgid "Retryable"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:137
+#: lib/singularity_web/live/system_live/accounts.ex:139
 #, elixir-autogen, elixir-format
 msgid "Save token"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:167
+#: lib/singularity_web/live/system_live/accounts.ex:169
 #, elixir-autogen, elixir-format
 msgid "Set ••••%{last4}"
 msgstr ""
@@ -96,29 +96,29 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:176
+#: lib/singularity_web/live/system_live/accounts.ex:178
 #, elixir-autogen, elixir-format
 msgid "5,000 requests per hour."
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:171
+#: lib/singularity_web/live/system_live/accounts.ex:173
 #, elixir-autogen, elixir-format
 msgid "60 requests per hour; detail fetches wait when the limit is reached."
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:81
+#: lib/singularity_web/live/system_live/accounts.ex:83
 #, elixir-autogen, elixir-format
 msgid "Access token for repository details and a higher rate limit."
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:77
+#: lib/singularity_web/live/system_live/accounts.ex:79
 #, elixir-autogen, elixir-format
 msgid "Account"
 msgstr ""
 
 #: lib/singularity_web/live/system_live/accounts.ex:12
-#: lib/singularity_web/live/system_live/accounts.ex:56
-#: lib/singularity_web/live/system_live/accounts.ex:59
+#: lib/singularity_web/live/system_live/accounts.ex:58
+#: lib/singularity_web/live/system_live/accounts.ex:61
 #, elixir-autogen, elixir-format
 msgid "Accounts"
 msgstr ""
@@ -129,43 +129,43 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:89
+#: lib/singularity_web/live/system_live/accounts.ex:91
 #, elixir-autogen, elixir-format
 msgid "Clear the GitHub token?"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:99
+#: lib/singularity_web/live/system_live/accounts.ex:101
 #, elixir-autogen, elixir-format
 msgid "Configure"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:114
+#: lib/singularity_web/live/system_live/accounts.ex:116
 #, elixir-autogen, elixir-format
 msgid "Configure GitHub"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:158
+#: lib/singularity_web/live/system_live/accounts.ex:160
 #, elixir-autogen, elixir-format
 msgid "Configured"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:118
+#: lib/singularity_web/live/system_live/accounts.ex:120
 #, elixir-autogen, elixir-format
 msgid "Create a personal access token on GitHub; read access to public repositories is enough."
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:155
+#: lib/singularity_web/live/system_live/accounts.ex:157
 #: lib/singularity_web/live/system_live/embeddings.ex:213
 #, elixir-autogen, elixir-format
 msgid "From environment"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:109
+#: lib/singularity_web/live/system_live/accounts.ex:111
 #, elixir-autogen, elixir-format
 msgid "Rate limit"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:105
+#: lib/singularity_web/live/system_live/accounts.ex:107
 #: lib/singularity_web/live/system_live/embeddings.ex:218
 #: lib/singularity_web/live/system_live/status.ex:150
 #: lib/singularity_web/live/system_live/status.ex:219
@@ -174,7 +174,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: lib/singularity_web/live/system_live/accounts.ex:107
+#: lib/singularity_web/live/system_live/accounts.ex:109
 #: lib/singularity_web/live/system_live/agents.ex:252
 #, elixir-autogen, elixir-format
 msgid "Token"
@@ -278,7 +278,7 @@ msgstr ""
 msgid "Add model"
 msgstr ""
 
-#: lib/singularity_web/components/layouts.ex:196
+#: lib/singularity_web/components/layouts.ex:207
 #: lib/singularity_web/live/system_live/agents.ex:10
 #, elixir-autogen, elixir-format
 msgid "Agent access"
@@ -425,7 +425,7 @@ msgstr ""
 msgid "Embedding models"
 msgstr ""
 
-#: lib/singularity_web/components/layouts.ex:190
+#: lib/singularity_web/components/layouts.ex:201
 #: lib/singularity_web/live/system_live/embeddings.ex:9
 #, elixir-autogen, elixir-format
 msgid "Embeddings"

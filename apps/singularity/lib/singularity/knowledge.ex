@@ -628,6 +628,10 @@ defmodule Singularity.Knowledge do
   defdelegate test_embedding_profile(id), to: Singularity.Knowledge.EmbeddingProfiles
   defdelegate reindex_embeddings(id), to: Singularity.Knowledge.EmbeddingProfiles
 
+  defdelegate wikipedia_status(), to: Singularity.Wikipedia.Reader, as: :status
+  defdelegate wikipedia_articles(query, page), to: Singularity.Wikipedia.Reader, as: :articles
+  defdelegate wikipedia_article!(id), to: Singularity.Wikipedia.Reader, as: :article!
+
   defdelegate software_items(query, kind, page), to: Singularity.Knowledge.Software
   defdelegate software_item!(id), to: Singularity.Knowledge.Software
 

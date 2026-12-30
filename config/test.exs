@@ -31,6 +31,7 @@ config :singularity, Singularity.Knowledge.WebContent,
   adapter: {HTTP.Test, Singularity.Knowledge.WebContent}
 
 config :singularity, :collectors, [
+  Singularity.Collectors.Wikipedia,
   Singularity.Collectors.Rss,
   Singularity.Collectors.GithubTrending,
   Singularity.Collectors.GithubStars,

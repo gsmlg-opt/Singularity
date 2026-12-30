@@ -127,6 +127,12 @@ defmodule SingularityWeb.Layouts do
             icon: "ui:package"
           },
           %{
+            id: "knowledge-wikipedia",
+            label: dgettext("knowledge", "English Wikipedia"),
+            to: "/knowledge/wikipedia",
+            icon: "ui:archive"
+          },
+          %{
             id: "knowledge-rfcs",
             label: gettext("IETF RFCs"),
             to: "/knowledge/ietf-rfcs",

@@ -92,17 +92,31 @@ defmodule Singularity.Sources do
         |> lock("FOR UPDATE SKIP LOCKED")
         |> Repo.all()
         |> Enum.map(fn source ->
-          {:ok, _} = enqueue.(source.id)
+          {:ok, job} = enqueue.(source.id)
+
+          # A manual or long-running import can span a calendar boundary.
+          # A uniqueness conflict did not enqueue the new month's check.
+          due =
+            case {source.kind, job} do
+              {"wikipedia", %{conflict?: true}} -> DateTime.add(now, 1, :hour)
+              _ -> next_run_at(source, now)
+            end
 
           source
-          |> Ecto.Changeset.change(
-            next_run_at: DateTime.add(now, source.interval_minutes * 60, :second)
-          )
+          |> Ecto.Changeset.change(next_run_at: due)
           |> Repo.update!()
         end)
       end)
 
     claimed
+  end
+
+  defp next_run_at(source, now) do
+    {:ok, collector} = Collector.fetch_module(source.kind)
+
+    if function_exported?(collector, :next_run_at, 1),
+      do: collector.next_run_at(now),
+      else: DateTime.add(now, source.interval_minutes * 60, :second)
   end
 
   @doc """

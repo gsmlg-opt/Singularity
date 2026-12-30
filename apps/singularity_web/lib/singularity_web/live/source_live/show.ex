@@ -101,6 +101,8 @@ defmodule SingularityWeb.SourceLive.Show do
   defp config_label(%{kind: "rss", config: %{"url" => url}}) when is_binary(url),
     do: URI.parse(url).host || "—"
 
+  defp config_label(%{kind: "wikipedia"}), do: "enwiki_namespace_0"
+
   defp config_label(source) do
     case Sources.fetch_source_type(source.kind) do
       {:ok, %{fields: [_ | _] = fields}} ->
@@ -156,13 +158,25 @@ defmodule SingularityWeb.SourceLive.Show do
         <dd class="min-w-0 break-all"><code>{config_label(@source)}</code></dd>
         <dt class="text-on-surface-variant">{dgettext("source", "Interval")}</dt>
         <dd>
-          {dngettext("source", "%{count} minute", "%{count} minutes", @source.interval_minutes)}
+          {if @source.kind == "wikipedia",
+            do: dgettext("source", "Monthly on day 2 at 02:00 Shanghai time"),
+            else: dngettext("source", "%{count} minute", "%{count} minutes", @source.interval_minutes)}
         </dd>
         <dt class="text-on-surface-variant">{dgettext("source", "Status")}</dt>
         <dd>{Index.enabled_label(@source.enabled)}</dd>
         <dt class="text-on-surface-variant">{dgettext("source", "Next run")}</dt>
         <dd>{if @source.enabled, do: format_time(@source.next_run_at), else: "—"}</dd>
       </dl>
+
+      <.link
+        :if={@source.kind == "wikipedia"}
+        id="open-wikipedia"
+        class="inline-flex items-center gap-2 text-primary hover:underline"
+        navigate={~p"/knowledge/wikipedia"}
+      >
+        <.dm_icon name="ui:book-open" class="size-4" aria-hidden="true" />
+        {dgettext("source", "Read English Wikipedia and manage snapshots")}
+      </.link>
 
       <.sync_summary :if={@sync.supported} sync={@sync} />
 

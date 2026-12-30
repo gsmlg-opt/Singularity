@@ -28,6 +28,28 @@ defmodule Singularity.HttpClient do
     bounded(url, headers, adapter, @timeout, limit, connect_address: address)
   end
 
+  @doc "Inspect object headers without following redirects or consuming a response body."
+  def head(url, headers, adapter) do
+    bounded(url, headers, adapter, @timeout, 0, method: :head, decode_body: false)
+  end
+
+  @doc """
+  Stream exact entity bytes only after the caller verifies status and headers.
+  The caller retains ownership of the file, including any partial transfer.
+  """
+  def download_checked(url, headers, adapter, address, file, limit, verify) do
+    options = [
+      connect_address: address,
+      telemetry: false,
+      decode_body: false,
+      connect_timeout: @timeout,
+      read_idle_timeout: 120_000,
+      response_stream_idle_timeout: 120_000
+    ]
+
+    bounded(url, headers, adapter, :timer.hours(24), limit, options, {:checked, file, verify})
+  end
+
   @doc "Stream bytes to an open binary file. The caller owns the file and publishes only a completed download."
   def download(url, headers, adapter, address, file, limit, timeout) do
     sink = {file, :crypto.hash_init(:sha256), 0}
@@ -67,6 +89,17 @@ defmodule Singularity.HttpClient do
     :exit, _reason -> {:error, {:transport, "request exited"}}
   end
 
+  defp bounded_body(response, limit, deadline, {:checked, file, verify}) do
+    case verify.(response.status, response.headers) do
+      :ok when response.status in [200, 206] ->
+        read_body(response, limit, deadline, {file, :crypto.hash_init(:sha256), 0})
+
+      error ->
+        if stream = HTTP.Response.stream_pid(response), do: HTTP.Stream.stop(stream, :cancelled)
+        if error == :ok, do: {:error, :unexpected_status}, else: error
+    end
+  end
+
   # Error responses and 304s are interpreted from status and headers. They
   # must not write bytes to a destination file, even if a server sends a body.
   defp bounded_body(%{status: status} = response, _, _, _) when status != 200 do
@@ -74,7 +107,10 @@ defmodule Singularity.HttpClient do
     {:ok, ""}
   end
 
-  defp bounded_body(response, limit, deadline, sink) do
+  defp bounded_body(response, limit, deadline, sink),
+    do: read_body(response, limit, deadline, sink)
+
+  defp read_body(response, limit, deadline, sink) do
     case HTTP.Response.stream_pid(response) do
       nil ->
         body = response.body || ""

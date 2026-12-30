@@ -17,6 +17,7 @@ defmodule SingularityWeb.NavigationTest do
        {"/knowledge", "All knowledge"},
        {"/knowledge/projects", "Software projects"},
        {"/knowledge/software", "Software records"},
+       {"/knowledge/wikipedia", "English Wikipedia"},
        {"/knowledge/ietf-rfcs", "IETF RFCs"},
        {"/knowledge/books", "Published books"},
        {"/knowledge/library", "Documents and articles"}

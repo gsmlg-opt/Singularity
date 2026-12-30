@@ -155,6 +155,7 @@ defmodule SingularityWeb.SourceLive.Form do
       dgettext_noop("source", "GitHub Trending"),
       dgettext_noop("source", "GitHub Stars"),
       dgettext_noop("source", "IETF RFCs"),
+      dgettext_noop("source", "English Wikipedia"),
       dgettext_noop("source", "Feed URL"),
       dgettext_noop("source", "GitHub repository"),
       dgettext_noop("source", "Repository (owner/repo)"),
@@ -206,6 +207,20 @@ defmodule SingularityWeb.SourceLive.Form do
           "Follow the repositories a GitHub user stars as their collection changes."
         ),
       setup: dgettext("source", "Enter a GitHub username")
+    }
+  end
+
+  defp type_presentation("wikipedia") do
+    %{
+      icon: "ui:archive",
+      tone: "bg-tertiary-container text-on-tertiary-container",
+      category: dgettext("source", "Reference documents"),
+      description:
+        dgettext(
+          "source",
+          "Download the full English Wikipedia snapshot for offline search and reading."
+        ),
+      setup: dgettext("source", "Monthly updates via Wikimedia Enterprise")
     }
   end
 
@@ -468,7 +483,37 @@ defmodule SingularityWeb.SourceLive.Form do
         </p>
         <.field_errors form={@form} field={:config} />
 
+        <div
+          :if={@type.kind == "wikipedia"}
+          id="wikipedia-setup"
+          class="space-y-3 text-sm text-on-surface-variant [overflow-wrap:anywhere]"
+        >
+          <p>
+            {dgettext(
+              "source",
+              "One source manages the full English Wikipedia snapshot. Updates run on the second day of each month at 02:00 Shanghai time."
+            )}
+          </p>
+          <p>
+            {dgettext(
+              "source",
+              "Allow tens of gigabytes for each download and additional space for the database, search indexes and rollback copy."
+            )}
+          </p>
+          <p>
+            {dgettext(
+              "source",
+              "On the server, set WIKIMEDIA_ENTERPRISE_USERNAME and WIKIMEDIA_ENTERPRISE_PASSWORD for automatic updates or supply a valid WIKIMEDIA_ENTERPRISE_ACCESS_TOKEN."
+            )}
+          </p>
+          <.link class="text-primary hover:underline" navigate={~p"/knowledge/wikipedia"}>
+            {dgettext("source", "View snapshot status")}
+          </.link>
+          <.field_errors form={@form} field={:kind} />
+        </div>
+
         <.dm_input
+          :if={@type.kind != "wikipedia"}
           id="source-interval"
           type="number"
           name="source[interval_minutes]"

@@ -28,6 +28,8 @@ defmodule SingularityWeb.Router do
     live "/knowledge/software/:id", KnowledgeLive.SoftwareShow, :show
     live "/knowledge/projects", KnowledgeLive.Index, :projects
     live "/knowledge/projects/:id", KnowledgeLive.Show, :show
+    live "/knowledge/wikipedia", KnowledgeLive.WikipediaIndex, :index
+    live "/knowledge/wikipedia/:id", KnowledgeLive.WikipediaShow, :show
     live "/knowledge/ietf-rfcs", KnowledgeLive.RfcIndex, :index
     live "/knowledge/ietf-rfcs/:number", KnowledgeLive.RfcShow, :show
     live "/knowledge/books", KnowledgeLive.BookIndex, :index

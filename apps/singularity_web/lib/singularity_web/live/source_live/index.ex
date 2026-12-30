@@ -68,7 +68,9 @@ defmodule SingularityWeb.SourceLive.Index do
         </:col>
         <:col :let={source} label={dgettext("source", "Type")}>{type_label(source)}</:col>
         <:col :let={source} label={dgettext("source", "Interval")}>
-          {dngettext("source", "%{count} minute", "%{count} minutes", source.interval_minutes)}
+          {if source.kind == "wikipedia",
+            do: dgettext("source", "Monthly"),
+            else: dngettext("source", "%{count} minute", "%{count} minutes", source.interval_minutes)}
         </:col>
         <:col :let={source} label={dgettext("source", "Status")}>
           <.dm_badge size="sm" variant={if source.enabled, do: "success", else: "warning"}>
@@ -126,7 +128,13 @@ defmodule SingularityWeb.SourceLive.Index do
               phx-click="delete"
               phx-value-id={source.id}
               data-confirm={
-                dgettext("source", "Delete this source and its records? Projects are kept.")
+                if source.kind == "wikipedia",
+                  do:
+                    dgettext(
+                      "source",
+                      "Delete the Wikipedia source and its run history? Downloaded snapshots remain available."
+                    ),
+                  else: dgettext("source", "Delete this source and its records? Projects are kept.")
               }
             />
           </.row_actions>
