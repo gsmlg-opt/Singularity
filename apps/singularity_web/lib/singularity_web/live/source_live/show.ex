@@ -3,6 +3,7 @@ defmodule SingularityWeb.SourceLive.Show do
 
   import SingularityWeb.ItemComponents, only: [format_time: 1]
   import SingularityWeb.RunComponents
+  import SingularityWeb.SourceLive.Download, only: [download_summary: 1, collecting?: 1]
   import SingularityWeb.SourceLive.Sync
 
   alias Singularity.{Collection, Sources}
@@ -10,8 +11,14 @@ defmodule SingularityWeb.SourceLive.Show do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
-    if connected?(socket), do: Collection.subscribe()
-    {:ok, load(socket, Sources.get_source!(id))}
+    source = Sources.get_source!(id)
+
+    if connected?(socket) do
+      Collection.subscribe()
+      if source.kind == "wikipedia", do: Collection.subscribe_download(source.id)
+    end
+
+    {:ok, load(socket, source)}
   end
 
   defp load(socket, source) do
@@ -22,6 +29,7 @@ defmodule SingularityWeb.SourceLive.Show do
       source: source,
       runs: runs,
       running: match?([%{status: "running"} | _], runs),
+      download: if(source.kind == "wikipedia", do: Collection.download_status(source.id)),
       sync: Collection.sync_status(source.id)
     )
   end
@@ -43,6 +51,27 @@ defmodule SingularityWeb.SourceLive.Show do
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, dgettext("source", "Could not update this source."))}
+    end
+  end
+
+  def handle_event("download", %{"action" => action}, socket)
+      when action in ~w(pause resume cancel) do
+    source = socket.assigns.source
+    control = %{"pause" => :pause, "resume" => :resume, "cancel" => :cancel}
+    result = Collection.control_download(source.id, Map.fetch!(control, action))
+    socket = socket |> clear_flash() |> refresh()
+
+    case result do
+      :ok ->
+        {:noreply, socket}
+
+      {:error, _} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           dgettext("source", "Could not change the download. Check its current status.")
+         )}
     end
   end
 
@@ -97,6 +126,12 @@ defmodule SingularityWeb.SourceLive.Show do
 
   def handle_info({:fetch_run, _run}, socket), do: {:noreply, socket}
 
+  def handle_info({:download, id}, %{assigns: %{source: %{id: id, kind: "wikipedia"}}} = socket) do
+    {:noreply, assign(socket, download: Collection.download_status(id))}
+  end
+
+  def handle_info({:download, _id}, socket), do: {:noreply, socket}
+
   # Private feed URLs can carry credentials in their path and query string.
   defp config_label(%{kind: "rss", config: %{"url" => url}}) when is_binary(url),
     do: URI.parse(url).host || "—"
@@ -121,7 +156,7 @@ defmodule SingularityWeb.SourceLive.Show do
         <h1 class="min-w-0 text-2xl font-bold [overflow-wrap:anywhere]">{@source.name}</h1>
         <div class="flex flex-wrap gap-2">
           <.dm_btn
-            :if={@source.enabled}
+            :if={@source.enabled and not collecting?(@download)}
             size="sm"
             variant="secondary"
             id="collect-now"
@@ -178,6 +213,7 @@ defmodule SingularityWeb.SourceLive.Show do
         {dgettext("source", "Read English Wikipedia and manage snapshots")}
       </.link>
 
+      <.download_summary :if={@download} download={@download} enabled={@source.enabled} />
       <.sync_summary :if={@sync.supported} sync={@sync} />
 
       <section class="space-y-3">

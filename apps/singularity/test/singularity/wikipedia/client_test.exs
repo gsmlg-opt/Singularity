@@ -16,7 +16,12 @@ defmodule Singularity.Wikipedia.ClientTest do
     saved = Application.fetch_env(:singularity, Client)
     variables = Map.new(@keys, &{&1, System.get_env(&1)})
     Enum.each(@keys, &System.delete_env/1)
-    Application.put_env(:singularity, Client, adapter: {HTTP.Test, Client}, delay_ms: 0)
+
+    Application.put_env(:singularity, Client,
+      adapter: {HTTP.Test, Client},
+      delay_ms: 0,
+      max_retries: 0
+    )
 
     on_exit(fn ->
       for {key, value} <- variables do
@@ -90,7 +95,11 @@ defmodule Singularity.Wikipedia.ClientTest do
     assert {:error, :download_incomplete} = Client.download(@manifest, file, "example")
     refute File.exists?(file)
     assert File.read!(file <> ".part") == "ab"
-    assert byte_size(File.read!(file <> ".part.meta")) == 32
+    metadata = File.read!(file <> ".part.meta")
+    assert byte_size(metadata) > 0
+    refute metadata =~ "example"
+    refute metadata =~ "signature"
+    refute metadata =~ "test-value"
   end
 
   test "credentials remain on the API host and static tokens bypass login" do
@@ -160,6 +169,158 @@ defmodule Singularity.Wikipedia.ClientTest do
     assert File.read!(file) == "abcd"
     refute File.exists?(file <> ".part")
     refute File.exists?(file <> ".part.meta")
+  end
+
+  defp segment(body, range, tag) do
+    HTTP.Test.stream([body],
+      status: 206,
+      headers: [
+        {"etag", tag},
+        {"content-range", "bytes #{range}/4"},
+        {"content-length", to_string(byte_size(body))}
+      ]
+    )
+  end
+
+  test "parallel ranges share one signed redirect and never carry credentials", %{target: file} do
+    head(@tag_a)
+    redirect()
+
+    HTTP.Test.expect(Client, 2, fn req ->
+      assert req.url.host == "storage.example.org"
+      assert req.url.query == "signature=test-value"
+      assert req.transport_options[:redirect] == :manual
+      refute Headers.get(req.headers, "authorization")
+      assert Headers.get(req.headers, "if-range") == @tag_a
+
+      case Headers.get(req.headers, "range") do
+        "bytes=0-2" -> segment("abc", "0-2", @tag_a)
+        "bytes=3-" -> segment("d", "3-3", @tag_a)
+      end
+    end)
+
+    assert :ok = Client.download(@manifest, file, "example", chunk_size: 3, concurrency: 2)
+    assert File.read!(file) == "abcd"
+    refute File.exists?(file <> ".part.meta")
+  end
+
+  test "long requests group multiple parts and renew an expired address", %{target: file} do
+    head(@tag_a)
+    redirect()
+    HTTP.Test.expect(Client, fn _ -> HTTP.Test.response(403, "expired") end)
+    redirect(@url <> "2")
+
+    HTTP.Test.expect(Client, fn req ->
+      assert req.url.query == "signature=test-value2"
+      refute Headers.get(req.headers, "authorization")
+      HTTP.Test.stream(["abc", "d"], headers: [{"etag", @tag_a}])
+    end)
+
+    assert :ok =
+             Client.download(@manifest, file, "example",
+               chunk_size: 1,
+               concurrency: 1,
+               max_retries: 1
+             )
+
+    assert File.read!(file) == "abcd"
+  end
+
+  test "a fresh signed URL resumes only unfinished ranges after an expired transfer", %{
+    target: file
+  } do
+    head(@tag_a)
+    redirect()
+
+    HTTP.Test.expect(Client, fn req ->
+      assert Headers.get(req.headers, "range") == "bytes=0-1"
+      segment("ab", "0-1", @tag_a)
+    end)
+
+    HTTP.Test.expect(Client, fn req ->
+      assert Headers.get(req.headers, "range") == "bytes=2-"
+      HTTP.Test.response(403, "expired")
+    end)
+
+    opts = [chunk_size: 2, concurrency: 1, group_ranges: false]
+    assert {:error, :download_failed} = Client.download(@manifest, file, "example", opts)
+    refute File.exists?(file)
+    head(@tag_a)
+    redirect(@url <> "2")
+
+    HTTP.Test.expect(Client, fn req ->
+      assert req.url.query == "signature=test-value2"
+      assert Headers.get(req.headers, "range") == "bytes=2-"
+      segment("cd", "2-3", @tag_a)
+    end)
+
+    assert :ok = Client.download(@manifest, file, "example", opts)
+    assert File.read!(file) == "abcd"
+  end
+
+  test "rotation during a segmented transfer rejects the changed bytes before writing", %{
+    target: file
+  } do
+    head(@tag_a)
+    redirect()
+
+    HTTP.Test.expect(Client, fn req ->
+      assert Headers.get(req.headers, "range") == "bytes=0-1"
+      segment("ab", "0-1", @tag_a)
+    end)
+
+    HTTP.Test.expect(Client, fn req ->
+      assert Headers.get(req.headers, "range") == "bytes=2-"
+      segment("ZZ", "2-3", @tag_b)
+    end)
+
+    opts = [chunk_size: 2, concurrency: 1, group_ranges: false]
+    assert {:error, :snapshot_rotated} = Client.download(@manifest, file, "example", opts)
+    refute File.exists?(file)
+    refute File.read!(file <> ".part") =~ "ZZ"
+
+    head(@tag_b)
+    redirect(@url <> "2")
+
+    HTTP.Test.expect(Client, fn req ->
+      assert req.url.query == "signature=test-value2"
+      assert Headers.get(req.headers, "range") == "bytes=0-1"
+      assert Headers.get(req.headers, "if-range") == @tag_b
+      segment("12", "0-1", @tag_b)
+    end)
+
+    HTTP.Test.expect(Client, fn req ->
+      assert Headers.get(req.headers, "range") == "bytes=2-"
+      segment("34", "2-3", @tag_b)
+    end)
+
+    assert :ok = Client.download(@manifest, file, "example", opts)
+    assert File.read!(file) == "1234"
+  end
+
+  test "a bounded first range rejects a full response or mismatched end offset", %{target: file} do
+    for response <- [
+          fn -> HTTP.Test.response(200, "ab", [{"etag", @tag_a}]) end,
+          fn -> segment("ab", "0-2", @tag_a) end
+        ] do
+      head(@tag_a)
+      redirect()
+
+      HTTP.Test.expect(Client, fn req ->
+        assert Headers.get(req.headers, "range") == "bytes=0-1"
+        response.()
+      end)
+
+      assert {:error, :invalid_range} =
+               Client.download(@manifest, file, "example",
+                 chunk_size: 2,
+                 concurrency: 1,
+                 group_ranges: false
+               )
+
+      refute File.exists?(file)
+      refute File.read!(file <> ".part") =~ "ab"
+    end
   end
 
   test "bad ranges, ignored Range and object rotation cannot corrupt a partial bundle", %{

@@ -52,6 +52,25 @@ defmodule Singularity.Sources do
   def update_source(%Source{} = source, attrs),
     do: source |> Source.changeset(attrs) |> Repo.update()
 
+  # A resumed job may still be queued. Disabling it must not leave a queued
+  # badge with no job to consume it when the user enables the source again.
+  def set_enabled(%Source{kind: "wikipedia", id: id}, false) do
+    Repo.transact(fn ->
+      current = Repo.one!(from s in Source, where: s.id == ^id, lock: "FOR UPDATE")
+
+      attrs =
+        case current.download do
+          %{"state" => state} = data when state in ["downloading", "queued"] ->
+            [enabled: false, download: %{data | "state" => "paused"}]
+
+          _ ->
+            [enabled: false]
+        end
+
+      current |> Ecto.Changeset.change(attrs) |> Repo.update()
+    end)
+  end
+
   def set_enabled(%Source{} = source, enabled) when is_boolean(enabled),
     do: source |> Ecto.Changeset.change(enabled: enabled) |> Repo.update()
 
@@ -88,6 +107,10 @@ defmodule Singularity.Sources do
       Repo.transaction(fn ->
         Source
         |> where([s], s.enabled and s.next_run_at <= ^now and s.kind in ^kinds)
+        |> where(
+          [s],
+          fragment("coalesce(?->>'state', '') NOT IN ('paused','cancelling')", s.download)
+        )
         |> order_by(:id)
         |> lock("FOR UPDATE SKIP LOCKED")
         |> Repo.all()

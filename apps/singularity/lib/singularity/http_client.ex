@@ -35,9 +35,11 @@ defmodule Singularity.HttpClient do
 
   @doc """
   Stream exact entity bytes only after the caller verifies status and headers.
-  The caller retains ownership of the file, including any partial transfer.
+  The destination can be an open file or a chunk consumer returning
+  `:ok` or `{:error, reason}`. A chunk is acknowledged only after the
+  consumer finishes, so parallel requests apply backpressure independently.
   """
-  def download_checked(url, headers, adapter, address, file, limit, verify) do
+  def download_checked(url, headers, adapter, address, destination, limit, verify) do
     options = [
       connect_address: address,
       telemetry: false,
@@ -47,7 +49,12 @@ defmodule Singularity.HttpClient do
       response_stream_idle_timeout: 120_000
     ]
 
-    bounded(url, headers, adapter, :timer.hours(24), limit, options, {:checked, file, verify})
+    sink =
+      if is_function(destination, 1),
+        do: {destination, 0},
+        else: {destination, :crypto.hash_init(:sha256), 0}
+
+    bounded(url, headers, adapter, :timer.hours(24), limit, options, {:checked, sink, verify})
   end
 
   @doc "Stream bytes to an open binary file. The caller owns the file and publishes only a completed download."
@@ -89,10 +96,10 @@ defmodule Singularity.HttpClient do
     :exit, _reason -> {:error, {:transport, "request exited"}}
   end
 
-  defp bounded_body(response, limit, deadline, {:checked, file, verify}) do
+  defp bounded_body(response, limit, deadline, {:checked, sink, verify}) do
     case verify.(response.status, response.headers) do
       :ok when response.status in [200, 206] ->
-        read_body(response, limit, deadline, {file, :crypto.hash_init(:sha256), 0})
+        read_body(response, limit, deadline, sink)
 
       error ->
         if stream = HTTP.Response.stream_pid(response), do: HTTP.Stream.stop(stream, :cancelled)
@@ -186,6 +193,10 @@ defmodule Singularity.HttpClient do
     end
   end
 
+  defp consume({write, size}, chunk) when is_function(write, 1) do
+    with :ok <- write.(chunk), do: {:ok, {write, size + byte_size(chunk)}}
+  end
+
   defp consume({file, hash, size}, chunk) do
     with :ok <- :file.write(file, chunk) do
       {:ok, {file, :crypto.hash_update(hash, chunk), size + byte_size(chunk)}}
@@ -193,6 +204,8 @@ defmodule Singularity.HttpClient do
   end
 
   defp consume(chunks, chunk), do: {:ok, [chunk | chunks]}
+
+  defp finish({write, size}) when is_function(write, 1), do: {:ok, %{size: size}}
 
   defp finish({_file, hash, size}) do
     {:ok, %{sha256: Base.encode16(:crypto.hash_final(hash), case: :lower), size: size}}

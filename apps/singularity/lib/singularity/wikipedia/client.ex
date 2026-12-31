@@ -6,7 +6,7 @@ defmodule Singularity.Wikipedia.Client do
   """
 
   alias HTTP.Headers
-  alias Singularity.HttpClient
+  alias Singularity.{Download, HttpClient}
   alias Singularity.Knowledge.WebContent
 
   @dataset "enwiki_namespace_0"
@@ -102,7 +102,7 @@ defmodule Singularity.Wikipedia.Client do
     with {:ok, access} <- session(), do: download(manifest, target, access)
   end
 
-  def download(manifest, target, access) do
+  def download(manifest, target, access, opts \\ []) do
     # Snapshot Info's version and the storage ETag are distinct opaque values.
     # Bracket HEAD with the caller's manifest and a second metadata check. The
     # actual transfer must then match the HEAD identity before writing a byte.
@@ -112,9 +112,25 @@ defmodule Singularity.Wikipedia.Client do
          {:ok, ^manifest} <- info(access),
          {:ok, size} <- file_size(target) do
       cond do
-        is_nil(size) -> stage(target, manifest.version, bytes, etag, access)
-        size == bytes -> :ok
-        true -> {:error, :existing_snapshot_mismatch}
+        is_nil(size) ->
+          object = %{version: manifest.version, size: bytes, etag: etag}
+          resolve = fn -> resolve(access, bytes, etag) end
+
+          opts =
+            options()
+            |> Keyword.take([:max_retries, :chunk_size, :concurrency])
+            |> Keyword.merge(opts)
+            |> Keyword.put(:request_interval_ms, request_interval())
+            |> Keyword.put_new(:group_ranges, true)
+            |> Keyword.put(:address_ttl_ms, 50_000)
+
+          Download.fetch(target, object, resolve, opts)
+
+        size == bytes ->
+          :ok
+
+        true ->
+          {:error, :existing_snapshot_mismatch}
       end
     else
       {:ok, _} -> {:error, :snapshot_rotated}
@@ -133,21 +149,6 @@ defmodule Singularity.Wikipedia.Client do
     end
   end
 
-  # Only the content identity is persisted. An interrupted reset must never
-  # leave a valid new checkpoint next to bytes from an earlier download.
-  defp stage(target, version, bytes, etag, access) do
-    part = target <> ".part"
-    meta = part <> ".meta"
-    marker = :crypto.hash(:sha256, JSON.encode!([version, bytes, etag]))
-
-    with {:ok, offset} <- checkpoint(part, meta, marker, bytes),
-         :ok <- transfer(part, offset, bytes, etag, access),
-         :ok <- File.rename(part, target) do
-      File.rm(meta)
-      :ok
-    end
-  end
-
   defp file_size(path) do
     case File.lstat(path) do
       {:ok, %{type: :regular, links: 1, size: size}} -> {:ok, size}
@@ -156,80 +157,51 @@ defmodule Singularity.Wikipedia.Client do
     end
   end
 
-  defp checkpoint(part, meta, marker, bytes) do
-    with {:ok, size} <- file_size(part),
-         {:ok, length} <- file_size(meta) do
-      # A full-size .part may have failed before the HTTP end-of-stream or
-      # fsync. Only a cleanly completed transfer can be promoted.
-      if is_integer(size) and size < bytes and length == byte_size(marker) and
-           File.read(meta) == {:ok, marker} do
-        {:ok, size}
-      else
-        with :ok <- remove(part),
-             :ok <- remove(meta),
-             :ok <- File.write(meta, marker, [:exclusive, :sync]) do
-          {:ok, 0}
-        end
-      end
-    end
-  end
-
-  defp remove(path) do
-    case File.rm(path) do
-      {:error, :enoent} -> :ok
-      other -> other
-    end
-  end
-
-  defp transfer(part, offset, bytes, etag, access) do
+  # Share each short-lived address across range requests. Only the signed storage URL and its
+  # pinned address reach the range workers. The Enterprise token stays here.
+  defp resolve(access, bytes, etag) do
     with {:ok, redirect} <-
            request(fn -> HttpClient.get_page(@download, auth(access), adapter(), nil, 0) end, 307),
-         {:ok, url, address} <- destination(redirect.headers),
-         {:ok, file} <- File.open(part, [:raw, :append, :binary]) do
-      try do
-        headers =
-          if offset > 0,
-            do: [{"range", "bytes=#{offset}-"}, {"if-range", etag} | @headers],
-            else: @headers
-
-        remaining = bytes - offset
-        verify = &check_transfer(&1, &2, offset, bytes, etag)
-
-        with :ok <- File.chmod(part, 0o600),
-             {:ok, ^offset} <- :file.position(file, :eof),
-             {:ok, %{body: %{size: ^remaining}}} <-
-               HttpClient.download_checked(
-                 url,
-                 headers,
-                 adapter(),
-                 address,
-                 file,
-                 remaining,
-                 verify
-               ),
-             :ok <- :file.sync(file) do
-          :ok
-        else
-          {:error, reason} when is_atom(reason) -> {:error, reason}
-          _ -> {:error, :download_incomplete}
-        end
-      after
-        :file.close(file)
-      end
+         {:ok, url, address} <- destination(redirect.headers) do
+      {:ok,
+       fn first, last, write ->
+         transfer(url, address, bytes, etag, first, last, write)
+       end}
     end
   end
 
-  defp check_transfer(status, headers, offset, bytes, etag) do
-    expected = "bytes #{offset}-#{bytes - 1}/#{bytes}"
+  defp transfer(url, address, bytes, etag, first, last, write) do
+    expected = last - first + 1
+    verify = &check_transfer(&1, &2, first, last, bytes, etag)
+
+    headers =
+      if first == 0 and last == bytes - 1 do
+        @headers
+      else
+        stop = if last == bytes - 1, do: "", else: Integer.to_string(last)
+        [{"range", "bytes=#{first}-#{stop}"}, {"if-range", etag} | @headers]
+      end
+
+    case HttpClient.download_checked(url, headers, adapter(), address, write, expected, verify) do
+      {:ok, %{body: %{size: ^expected}}} -> :ok
+      {:error, reason} when is_atom(reason) -> {:error, reason}
+      _ -> {:error, :download_incomplete}
+    end
+  end
+
+  defp check_transfer(status, headers, first, last, bytes, etag) do
+    expected = "bytes #{first}-#{last}/#{bytes}"
     lengths = Headers.get_all(headers, "content-length")
     ranges = Headers.get_all(headers, "content-range")
+    full = first == 0 and last == bytes - 1
 
     cond do
+      status in [401, 403] -> {:error, :address_expired}
       status not in [200, 206] -> {:error, :download_failed}
       Headers.get_all(headers, "etag") != [etag] -> {:error, :snapshot_rotated}
-      lengths not in [[], [Integer.to_string(bytes - offset)]] -> {:error, :invalid_range}
-      offset == 0 and status == 200 and ranges == [] -> :ok
-      offset > 0 and status == 206 and ranges == [expected] -> :ok
+      lengths not in [[], [Integer.to_string(last - first + 1)]] -> {:error, :invalid_range}
+      full and status == 200 and ranges == [] -> :ok
+      not full and status == 206 and ranges == [expected] -> :ok
       true -> {:error, :invalid_range}
     end
   end
@@ -264,7 +236,7 @@ defmodule Singularity.Wikipedia.Client do
   defp request(fetch, expected) do
     # One worker can issue login, manifest, HEAD and download requests in one
     # queue turn. Keep the same minimum spacing inside that turn.
-    Process.sleep(Keyword.get(options(), :delay_ms, 2_000))
+    Process.sleep(request_interval())
 
     case fetch.() do
       {:ok, %{status: ^expected} = response} -> {:ok, response}
@@ -274,6 +246,7 @@ defmodule Singularity.Wikipedia.Client do
     end
   end
 
+  defp request_interval, do: Keyword.get(options(), :delay_ms, 2_000)
   defp options, do: Application.get_env(:singularity, __MODULE__, [])
   defp adapter, do: options()[:adapter]
 end

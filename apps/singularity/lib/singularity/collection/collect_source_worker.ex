@@ -12,12 +12,26 @@ defmodule Singularity.Collection.CollectSourceWorker do
     case Sources.get_source(source_id) do
       %{enabled: true} = source ->
         case collect(source, job) do
-          {:ok, _run} -> :ok
-          {:more, _run} -> {:snooze, 1}
-          {:error, :unavailable} -> {:cancel, :source_type_unavailable}
-          {:error, {:rate_limited, seconds}, _run} -> {:snooze, seconds}
-          {:error, reason, _run} when is_atom(reason) -> {:error, reason}
-          {:error, _, _run} -> {:error, :collection_failed}
+          {:ok, _run} ->
+            :ok
+
+          {:more, _run} ->
+            {:snooze, 1}
+
+          {:error, :unavailable} ->
+            {:cancel, :source_type_unavailable}
+
+          {:error, reason, _run} when reason in [:paused, :cancelled, :source_disabled] ->
+            {:cancel, reason}
+
+          {:error, {:rate_limited, seconds}, _run} ->
+            {:snooze, seconds}
+
+          {:error, reason, _run} when is_atom(reason) ->
+            {:error, reason}
+
+          {:error, _, _run} ->
+            {:error, :collection_failed}
         end
 
       _missing_or_disabled ->

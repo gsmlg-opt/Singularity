@@ -20,8 +20,13 @@ defmodule SingularityWeb.SourceLive.Index do
   end
 
   def handle_event("collect", %{"id" => id}, socket) do
-    {:ok, _job} = Collection.enqueue(String.to_integer(id))
-    {:noreply, put_flash(socket, :info, dgettext("source", "Collection queued"))}
+    case Collection.enqueue(String.to_integer(id)) do
+      {:ok, _job} ->
+        {:noreply, put_flash(socket, :info, dgettext("source", "Collection queued"))}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, dgettext("source", "Could not queue collection."))}
+    end
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
@@ -96,7 +101,14 @@ defmodule SingularityWeb.SourceLive.Index do
         <:col :let={source} label={dgettext("source", "Actions")} label_class="text-right">
           <.row_actions>
             <.row_action
-              :if={source.enabled}
+              :if={source.kind == "wikipedia"}
+              id={"manage-download-#{source.id}"}
+              icon="ui:download"
+              label={dgettext("source", "Manage download")}
+              navigate={~p"/source/sources/#{source.id}"}
+            />
+            <.row_action
+              :if={source.enabled and source.kind != "wikipedia"}
               id={"collect-#{source.id}"}
               icon="ui:play"
               label={dgettext("source", "Collect now")}

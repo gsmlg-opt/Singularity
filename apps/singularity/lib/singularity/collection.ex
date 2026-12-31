@@ -13,6 +13,9 @@ defmodule Singularity.Collection do
 
   def subscribe, do: Phoenix.PubSub.subscribe(Singularity.PubSub, @topic)
 
+  defdelegate download_status(id), to: Singularity.Wikipedia.Transfer, as: :status
+  defdelegate subscribe_download(id), to: Singularity.Wikipedia.Transfer, as: :subscribe
+  defdelegate control_download(id, action), to: Singularity.Wikipedia.Transfer, as: :control
   defdelegate rollback_wikipedia(expected), to: Singularity.Wikipedia.Store, as: :rollback
   defdelegate sync_status(id), to: Singularity.Collection.Sync, as: :status
   defdelegate archive_pages(id), to: Singularity.Collection.Archive, as: :pages
@@ -23,14 +26,33 @@ defmodule Singularity.Collection do
 
   @doc "Queues a collection in the queue of the source's collector (see `Collector.queue/1`)."
   def enqueue(source_id) when is_integer(source_id) do
-    queue =
-      with %Source{kind: kind} <- Repo.get(Source, source_id),
-           {:ok, collector} <- Collector.fetch_module(kind) do
-        Collector.queue(collector)
-      else
-        _unknown -> :collect
-      end
+    case Repo.get(Source, source_id) do
+      %Source{kind: "wikipedia", download: %{"state" => state}}
+      when state in ["paused", "cancelling"] ->
+        {:error, :unavailable}
 
+      %Source{kind: "wikipedia", download: %{"state" => "cancelled"}} ->
+        Repo.transact(fn ->
+          Repo.update_all(
+            from(s in Source, where: s.id == ^source_id and s.download["state"] == "cancelled"),
+            set: [download: %{"state" => "queued"}]
+          )
+
+          enqueue_job(source_id, :wikimedia)
+        end)
+
+      %Source{kind: kind} ->
+        case Collector.fetch_module(kind) do
+          {:ok, collector} -> enqueue_job(source_id, Collector.queue(collector))
+          :error -> enqueue_job(source_id, :collect)
+        end
+
+      _ ->
+        enqueue_job(source_id, :collect)
+    end
+  end
+
+  defp enqueue_job(source_id, queue) do
     %{source_id: source_id} |> CollectSourceWorker.new(queue: queue) |> Styx.insert()
   end
 

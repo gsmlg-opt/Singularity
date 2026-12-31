@@ -129,11 +129,55 @@ retries. Only one subscription is allowed.
    revision links when supplied. Article text is a local projection. Follow
    the revision link for the original rendering.
 
+### Download progress and control
+
+Open the English Wikipedia source under **Source → Sources**. The source
+shows the received bytes, percentage, completed parts, average speed for this
+attempt and estimated time left. During recovery the downloaded count reflects
+local ranges whose hashes have been rechecked. Download completion is followed
+by archive validation and import. Check the run status for publication.
+
+- **Pause** keeps the partial file and prevents automatic collection until
+  **Resume**. Resume enqueues a new attempt. Enable a disabled source first.
+- **Cancel download** discards the incomplete transfer. Published articles
+  remain online. **Collect now** can restart it, and the next monthly check
+  stays scheduled.
+- Keep the same persistent `DATA_DIR/wikipedia` volume across restarts. A
+  matching v0.11.0 partial file can be resumed. Back up the data before
+  upgrading and run the database migration for the new source progress field.
+
+| Service environment variable | Default | Meaning |
+| --- | --- | --- |
+| `WIKIPEDIA_DOWNLOAD_PART_MIB` | `128` | Checkpoint part size in MiB, 4–1024 |
+| `WIKIPEDIA_DOWNLOAD_CONCURRENCY` | `4` | Maximum simultaneous range requests, 1–16 |
+| `WIKIPEDIA_DOWNLOAD_LIMIT_BPS` | `0` | Combined bytes per second across workers, zero for unlimited |
+
+Set these values before starting the service. For example, `10485760` caps
+the transfer at 10 MiB/s. Changing the part size starts a fresh partial file.
+Changing concurrency or the rate cap keeps the existing checkpoints.
+
 ### Updating and recovering
 
-Every new edition downloads a complete tar.gz bundle. Interrupted transfers
-retain a partial file under `DATA_DIR/wikipedia`. The next attempt verifies the
-object identity and byte range before appending. The importer streams NDJSON
+Every new edition downloads one tar.gz bundle. Singularity groups adjacent
+missing parts into long HTTP range requests and writes directly to a single
+sparse `.part` file using positional writes. This avoids a separate merge copy.
+The file's apparent size is not a progress indicator. The coordinator shares
+a short-lived signed URL for new requests, refreshes it as needed and never
+persists it. Per-range retries continue from the first missing byte, up to
+two retries before returning to the collection queue.
+
+The `.part.meta` checkpoint records object identity and per-part SHA-256
+hashes. The default size syncs each completed part. For objects exceeding
+2,048 parts, intermediate checkpoints can batch multiple parts. A graceful
+pause also records partial prefixes. Following a crash, bytes since the last
+durable checkpoint may be downloaded again. A changed version, size or ETag
+invalidates the previous partial download. A local hash mismatch invalidates
+only that range. The client rejects a wrong response interval before writing.
+Disk preflight uses `df -Pk` to compare free space on the target volume with
+the remaining compressed bytes. Allow additional space for the database,
+WAL and concurrent disk usage.
+
+The importer streams NDJSON
 without unpacking files, commits bounded PostgreSQL COPY batches, keeps the
 highest revision per page and reuses unchanged revisions. Restarting a load
 replays the compressed stream up to its last committed checkpoint. It does not

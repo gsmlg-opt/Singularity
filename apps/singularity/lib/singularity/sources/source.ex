@@ -11,6 +11,7 @@ defmodule Singularity.Sources.Source do
     field :kind, :string
     field :name, :string
     field :config, :map, default: %{}
+    field :download, :map
     field :enabled, :boolean, default: true
     field :interval_minutes, :integer
     field :next_run_at, :utc_datetime

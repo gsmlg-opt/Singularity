@@ -158,6 +158,59 @@ defmodule Singularity.Wikipedia.StoreTest do
     assert %{title: "Page 1"} = Knowledge.wikipedia_article!(1)
   end
 
+  test "pause survives scheduling, blocks queued jobs and resumes with a unique job" do
+    s = source()
+    Collection.subscribe_download(s.id)
+    Repo.update!(Ecto.Changeset.change(s, download: %{"state" => "downloading", "bytes" => 123}))
+    assert :ok = Collection.control_download(s.id, :pause)
+    assert_received {:download, _}
+    assert [] = Sources.claim_due_sources(@now)
+    assert {:error, :unavailable} = Collection.enqueue(s.id)
+    assert {:error, :unavailable} = Collection.run(s, @now)
+    assert %{state: :paused, bytes: 123} = Collection.download_status(s.id)
+    assert :ok = Collection.control_download(s.id, :resume)
+    assert {:error, :unavailable} = Collection.control_download(s.id, :resume)
+    assert [%{queue: "wikimedia"}] = Repo.all(Styx.Job)
+    assert {:ok, disabled} = Sources.set_enabled(s, false)
+    assert %{state: :paused} = Collection.download_status(s.id)
+    assert {:error, :unavailable} = Collection.control_download(s.id, :resume)
+    assert {:ok, _} = Sources.set_enabled(disabled, true)
+    assert :ok = Collection.control_download(s.id, :resume)
+    assert [_] = Repo.all(Styx.Job)
+  end
+
+  test "a pending cancellation survives a worker crash and only deletes staging files" do
+    s = source()
+    file = String.duplicate("a", 64) <> ".tar.gz"
+    path = Path.join(DataDir.path!("wikipedia"), file)
+
+    for suffix <- ["", ".part", ".part.meta", ".part.meta.tmp"],
+        do: File.write!(path <> suffix, "example")
+
+    Repo.update!(Ecto.Changeset.change(s, download: %{"state" => "cancelling", "file" => file}))
+    assert {:error, :unavailable} = Collection.enqueue(s.id)
+    assert [] = Sources.claim_due_sources(@now)
+    assert :ok = Singularity.Wikipedia.Transfer.recover_cancel()
+    assert %{state: :cancelled, bytes: 0} = Collection.download_status(s.id)
+    assert [^file] = File.ls!(DataDir.path!("wikipedia"))
+    assert {:error, :unavailable} = Collection.run(s, @now)
+    assert {:ok, %{queue: "wikimedia"}} = Collection.enqueue(s.id)
+    assert %{state: :queued} = Collection.download_status(s.id)
+  end
+
+  test "cancel resets the regular calendar and leaves published articles accessible", %{
+    tmp_dir: dir
+  } do
+    s = source()
+    Store.import!(bundle(dir, [row(1, 2)]), manifest("old", 1))
+    Repo.update!(Ecto.Changeset.change(s, download: %{"state" => "failed"}))
+    current = DateTime.utc_now()
+    assert :ok = Collection.control_download(s.id, :cancel)
+    assert Sources.get_source!(s.id).next_run_at == Wikipedia.next_run_at(current)
+    assert %{state: :cancelled} = Collection.download_status(s.id)
+    assert Knowledge.wikipedia_article!(1).revision_id == 2
+  end
+
   defp info(manifest) do
     HTTP.Test.expect(Client, fn _ ->
       HTTP.Test.json(Map.put(manifest, :identifier, "enwiki_namespace_0"))
@@ -187,10 +240,17 @@ defmodule Singularity.Wikipedia.StoreTest do
     bytes = File.read!(bundle(dir, [row(1, 1), row(1, 4)]))
     manifest = manifest("dec", 2)
     serve(manifest, bytes)
+    obsolete = Path.join(DataDir.path!("wikipedia"), String.duplicate("9", 64) <> ".tar.gz.part")
+    File.write!(obsolete, "old bytes")
+    File.write!(obsolete <> ".meta", "old checkpoint")
 
     assert {:ok, %{item_count: 1, duplicate_count: 1, added_count: 1, status: "ok"}} =
              Collection.run(s, @now)
 
+    assert %{state: :complete, bytes: count, total: count, completed_parts: 1} =
+             Collection.download_status(s.id)
+
+    assert count == byte_size(bytes)
     assert [_] = File.ls!(DataDir.path!("wikipedia"))
     info(manifest)
     assert {:ok, %{unchanged_count: 1, byte_count: 0}} = Collection.run(s, @now)

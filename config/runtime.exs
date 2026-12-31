@@ -158,3 +158,21 @@ if config_env() != :test do
     model: System.get_env("RERANKER_MODEL"),
     api_key: System.get_env("RERANKER_API_KEY")
 end
+
+# One aggregate cap per English Wikipedia transfer. Zero means unthrottled.
+if config_env() != :test do
+  integer = fn key, default, allowed ->
+    case Integer.parse(System.get_env(key, Integer.to_string(default))) do
+      {n, ""} when is_integer(n) ->
+        if n in allowed, do: n, else: raise("Invalid #{key}")
+
+      _ ->
+        raise "Invalid #{key}"
+    end
+  end
+
+  config :singularity, Singularity.Download,
+    chunk_size: integer.("WIKIPEDIA_DOWNLOAD_PART_MIB", 128, 4..1024) * 1024 * 1024,
+    concurrency: integer.("WIKIPEDIA_DOWNLOAD_CONCURRENCY", 4, 1..16),
+    limit_bps: integer.("WIKIPEDIA_DOWNLOAD_LIMIT_BPS", 0, 0..1_099_511_627_776)
+end

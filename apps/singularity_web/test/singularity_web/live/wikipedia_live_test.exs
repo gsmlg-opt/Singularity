@@ -2,7 +2,7 @@ defmodule SingularityWeb.WikipediaLiveTest do
   use SingularityWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  alias Singularity.{Knowledge, Sources}
+  alias Singularity.{Collection, Knowledge, Repo, Sources}
   alias Singularity.Wikipedia.Store
 
   @moduletag :tmp_dir
@@ -27,6 +27,24 @@ defmodule SingularityWeb.WikipediaLiveTest do
     })
   end
 
+  defp seed_download(source, state, attributes \\ %{}) do
+    progress =
+      Map.merge(
+        %{
+          "state" => state,
+          "bytes" => 268_435_456,
+          "total" => 1_073_741_824,
+          "completed_parts" => 2,
+          "total_parts" => 8,
+          "bytes_per_second" => 8_388_608,
+          "eta_seconds" => 96
+        },
+        attributes
+      )
+
+    Repo.update!(Ecto.Changeset.change(source, download: progress))
+  end
+
   test "the opt-in source has a calendar schedule and one instance", %{conn: conn} do
     {:ok, index, _} = live(conn, ~p"/knowledge/wikipedia")
     assert has_element?(index, "#section-menu-navigation[data-active-nav='knowledge-wikipedia']")
@@ -49,6 +67,7 @@ defmodule SingularityWeb.WikipediaLiveTest do
     assert has_element?(settings, "#open-wikipedia[href='/knowledge/wikipedia']")
     assert has_element?(settings, "dd", "Monthly")
     assert has_element?(settings, "#collect-now")
+    refute has_element?(settings, "#source-download")
     {:ok, index, _} = live(conn, ~p"/knowledge/wikipedia")
     assert has_element?(index, "#wikipedia-source[href='/source/sources/#{source.id}']")
     refute has_element?(index, "#wikipedia-add")
@@ -57,6 +76,82 @@ defmodule SingularityWeb.WikipediaLiveTest do
     duplicate |> form("#source-form", source: %{name: "Duplicate"}) |> render_submit()
     assert has_element?(duplicate, "#wikipedia-setup [data-role=error]")
     assert [_] = Sources.list_sources()
+  end
+
+  test "the source page tracks progress and controls the download", %{conn: conn} do
+    {:ok, source} = Sources.create_source(%{name: "Encyclopedia", kind: "wikipedia"})
+    seed_download(source, "downloading")
+
+    {:ok, index, _} = live(conn, ~p"/source/sources")
+
+    assert has_element?(
+             index,
+             "#manage-download-#{source.id}[href='/source/sources/#{source.id}']"
+           )
+
+    refute has_element?(index, "#collect-#{source.id}")
+
+    {:ok, view, _} = live(conn, ~p"/source/sources/#{source.id}")
+    assert has_element?(view, "#download-state", "Downloading")
+    assert has_element?(view, "#download-progress[role=progressbar][aria-valuenow='268435456']")
+    assert has_element?(view, "#download-bytes", "256.0 MiB of 1.0 GiB")
+    assert has_element?(view, "#source-download", "25.0%")
+    assert has_element?(view, "#download-parts", "2 of 8")
+    assert has_element?(view, "#download-speed", "8.0 MiB/s")
+    assert has_element?(view, "#download-eta", "00:01:36")
+    assert has_element?(view, "#cancel-download[data-confirm]")
+    refute has_element?(view, "#collect-now")
+
+    seed_download(source, "downloading", %{
+      "bytes" => 536_870_912,
+      "completed_parts" => 4,
+      "eta_seconds" => nil
+    })
+
+    send(view.pid, {:download, source.id + 1})
+    assert has_element?(view, "#download-parts", "2 of 8")
+    send(view.pid, {:download, source.id})
+    assert has_element?(view, "#download-parts", "4 of 8")
+    assert has_element?(view, "#download-eta", "—")
+
+    view |> element("#pause-download") |> render_click()
+    assert Collection.download_status(source.id).state == :paused
+    assert has_element?(view, "#download-state", "Paused")
+    assert has_element?(view, "#resume-download")
+    refute has_element?(view, "#collect-now")
+    refute has_element?(view, "#download-speed")
+
+    view |> element("#toggle-source") |> render_click()
+    refute has_element?(view, "#resume-download")
+    assert has_element?(view, "#cancel-download[data-confirm]")
+    view |> element("#toggle-source") |> render_click()
+    view |> element("#resume-download") |> render_click()
+    assert Collection.download_status(source.id).state == :queued
+    assert has_element?(view, "#download-state", "Queued")
+    refute has_element?(view, "#resume-download")
+  end
+
+  test "cancellation and completed downloads never offer stale controls", %{conn: conn} do
+    {:ok, source} = Sources.create_source(%{name: "Encyclopedia", kind: "wikipedia"})
+    seed_download(source, "failed")
+    {:ok, view, _} = live(conn, ~p"/source/sources/#{source.id}")
+    assert has_element?(view, "#download-state", "Failed")
+    view |> element("#cancel-download[data-confirm]") |> render_click()
+    assert Collection.download_status(source.id).state in [:cancelled, :cancelling]
+    refute has_element?(view, "#cancel-download")
+
+    seed_download(source, "cancelled", %{"bytes" => 0, "total" => 0})
+    send(view.pid, {:download, source.id})
+    assert has_element?(view, "#download-state", "Cancelled")
+    assert has_element?(view, "#collect-now")
+    refute has_element?(view, "#download-progress")
+
+    seed_download(source, "complete", %{"bytes" => 1_073_741_824, "completed_parts" => 8})
+    send(view.pid, {:download, source.id})
+    assert has_element?(view, "#download-state", "Downloaded")
+    assert has_element?(view, "#download-parts", "8 of 8")
+    refute has_element?(view, "#cancel-download")
+    refute has_element?(view, "#pause-download")
   end
 
   test "browse, search and switch snapshots without accepting a stale rollback", %{

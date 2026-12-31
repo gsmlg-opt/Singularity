@@ -7,6 +7,7 @@ defmodule Singularity.Collection.ScheduleWorker do
 
   @impl Styx.Worker
   def perform(_job) do
+    Singularity.Wikipedia.Transfer.recover_cancel()
     Sources.claim_due_sources(DateTime.utc_now())
     :ok
   end

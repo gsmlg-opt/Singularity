@@ -14,6 +14,7 @@ msgstr ""
 #: lib/singularity_web/components/run_components.ex:14
 #: lib/singularity_web/live/source_live/book_import.ex:46
 #: lib/singularity_web/live/source_live/book_import.ex:95
+#: lib/singularity_web/live/source_live/download.ex:123
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr ""
@@ -23,28 +24,28 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: lib/singularity_web/components/run_components.ex:15
-#: lib/singularity_web/live/source_live/show.ex:136
+#: lib/singularity_web/components/run_components.ex:17
+#: lib/singularity_web/live/source_live/show.ex:171
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:87
+#: lib/singularity_web/live/source_live/index.ex:92
 #, elixir-autogen, elixir-format
 msgid "%{count} item"
 msgid_plural "%{count} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/singularity_web/live/source_live/index.ex:73
-#: lib/singularity_web/live/source_live/show.ex:163
+#: lib/singularity_web/live/source_live/index.ex:78
+#: lib/singularity_web/live/source_live/show.ex:198
 #, elixir-autogen, elixir-format
 msgid "%{count} minute"
 msgid_plural "%{count} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/singularity_web/live/source_live/index.ex:96
+#: lib/singularity_web/live/source_live/index.ex:101
 #: lib/singularity_web/live/source_live/runs.ex:48
 #, elixir-autogen, elixir-format
 msgid "Actions"
@@ -71,8 +72,8 @@ msgstr ""
 msgid "Choose a source type"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:102
-#: lib/singularity_web/live/source_live/show.ex:138
+#: lib/singularity_web/live/source_live/index.ex:114
+#: lib/singularity_web/live/source_live/show.ex:173
 #, elixir-autogen, elixir-format
 msgid "Collect now"
 msgstr ""
@@ -82,8 +83,8 @@ msgstr ""
 msgid "Collection interval (minutes)"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:24
-#: lib/singularity_web/live/source_live/show.ex:86
+#: lib/singularity_web/live/source_live/index.ex:25
+#: lib/singularity_web/live/source_live/show.ex:115
 #, elixir-autogen, elixir-format
 msgid "Collection queued"
 msgstr ""
@@ -94,34 +95,34 @@ msgstr ""
 msgid "Collection runs"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:156
+#: lib/singularity_web/live/source_live/show.ex:191
 #, elixir-autogen, elixir-format
 msgid "Config"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:126
+#: lib/singularity_web/live/source_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:137
+#: lib/singularity_web/live/source_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "Delete this source and its records? Projects are kept."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:111
-#: lib/singularity_web/live/source_live/show.ex:142
+#: lib/singularity_web/live/source_live/index.ex:123
+#: lib/singularity_web/live/source_live/show.ex:177
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:47
+#: lib/singularity_web/live/source_live/index.ex:52
 #, elixir-autogen, elixir-format
 msgid "Disabled"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:120
-#: lib/singularity_web/live/source_live/show.ex:145
+#: lib/singularity_web/live/source_live/index.ex:132
+#: lib/singularity_web/live/source_live/show.ex:180
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr ""
@@ -131,56 +132,56 @@ msgstr ""
 msgid "Edit source"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:112
-#: lib/singularity_web/live/source_live/show.ex:142
+#: lib/singularity_web/live/source_live/index.ex:124
+#: lib/singularity_web/live/source_live/show.ex:177
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:46
+#: lib/singularity_web/live/source_live/index.ex:51
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/run_show.ex:160
 #: lib/singularity_web/live/source_live/runs.ex:47
-#: lib/singularity_web/live/source_live/show.ex:201
+#: lib/singularity_web/live/source_live/show.ex:237
 #, elixir-autogen, elixir-format
 msgid "Error"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/run_show.ex:144
-#: lib/singularity_web/live/source_live/show.ex:196
+#: lib/singularity_web/live/source_live/show.ex:232
 #, elixir-autogen, elixir-format
 msgid "Finished"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:70
-#: lib/singularity_web/live/source_live/show.ex:159
+#: lib/singularity_web/live/source_live/index.ex:75
+#: lib/singularity_web/live/source_live/show.ex:194
 #, elixir-autogen, elixir-format
 msgid "Interval"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/run_show.ex:146
 #: lib/singularity_web/live/source_live/runs.ex:41
-#: lib/singularity_web/live/source_live/show.ex:199
+#: lib/singularity_web/live/source_live/show.ex:235
 #, elixir-autogen, elixir-format
 msgid "Items"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:80
+#: lib/singularity_web/live/source_live/index.ex:85
 #, elixir-autogen, elixir-format
 msgid "Latest run"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/form.ex:434
-#: lib/singularity_web/live/source_live/index.ex:64
+#: lib/singularity_web/live/source_live/index.ex:69
 #: lib/singularity_web/live/source_live/manual.ex:150
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:56
+#: lib/singularity_web/live/source_live/index.ex:61
 #, elixir-autogen, elixir-format
 msgid "New source"
 msgstr ""
@@ -190,18 +191,18 @@ msgstr ""
 msgid "New source: %{type}"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:167
+#: lib/singularity_web/live/source_live/show.ex:202
 #, elixir-autogen, elixir-format
 msgid "Next run"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/runs.ex:33
-#: lib/singularity_web/live/source_live/show.ex:186
+#: lib/singularity_web/live/source_live/show.ex:222
 #, elixir-autogen, elixir-format
 msgid "No collection has run yet."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:184
+#: lib/singularity_web/live/source_live/show.ex:220
 #, elixir-autogen, elixir-format
 msgid "Recent runs"
 msgstr ""
@@ -222,7 +223,7 @@ msgid "Saved"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/run_show.ex:148
-#: lib/singularity_web/live/source_live/show.ex:200
+#: lib/singularity_web/live/source_live/show.ex:236
 #, elixir-autogen, elixir-format
 msgid "Skipped"
 msgstr ""
@@ -239,34 +240,34 @@ msgid "Source type %{kind} is unavailable, so the source cannot be edited"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/index.ex:12
-#: lib/singularity_web/live/source_live/index.ex:54
+#: lib/singularity_web/live/source_live/index.ex:59
 #, elixir-autogen, elixir-format
 msgid "Sources"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/run_show.ex:142
 #: lib/singularity_web/live/source_live/runs.ex:40
-#: lib/singularity_web/live/source_live/show.ex:189
+#: lib/singularity_web/live/source_live/show.ex:225
 #, elixir-autogen, elixir-format
 msgid "Started"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_import.ex:86
-#: lib/singularity_web/live/source_live/index.ex:75
+#: lib/singularity_web/live/source_live/index.ex:80
 #: lib/singularity_web/live/source_live/runs.ex:39
-#: lib/singularity_web/live/source_live/show.ex:165
-#: lib/singularity_web/live/source_live/show.ex:195
+#: lib/singularity_web/live/source_live/show.ex:200
+#: lib/singularity_web/live/source_live/show.ex:231
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:69
-#: lib/singularity_web/live/source_live/show.ex:151
+#: lib/singularity_web/live/source_live/index.ex:74
+#: lib/singularity_web/live/source_live/show.ex:186
 #, elixir-autogen, elixir-format
 msgid "Type"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:42
+#: lib/singularity_web/live/source_live/index.ex:47
 #, elixir-autogen, elixir-format
 msgid "Unavailable (%{kind})"
 msgstr ""
@@ -538,7 +539,9 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
+#: lib/singularity_web/components/run_components.ex:16
 #: lib/singularity_web/live/source_live/book_import.ex:47
+#: lib/singularity_web/live/source_live/download.ex:121
 #, elixir-autogen, elixir-format
 msgid "Cancelled"
 msgstr ""
@@ -581,6 +584,7 @@ msgid "Importing"
 msgstr ""
 
 #: lib/singularity_web/live/source_live/book_import.ex:48
+#: lib/singularity_web/live/source_live/download.ex:119
 #, elixir-autogen, elixir-format
 msgid "Queued"
 msgstr ""
@@ -778,7 +782,7 @@ msgstr[1] ""
 msgid "%{size} bytes"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:61
+#: lib/singularity_web/live/source_live/index.ex:66
 #, elixir-autogen, elixir-format
 msgid "Add a source to begin collecting."
 msgstr ""
@@ -794,7 +798,7 @@ msgstr ""
 msgid "Backfill"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:87
+#: lib/singularity_web/live/source_live/show.ex:116
 #, elixir-autogen, elixir-format
 msgid "Backfill queued"
 msgstr ""
@@ -810,7 +814,7 @@ msgstr ""
 msgid "Checkpoint"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:78
+#: lib/singularity_web/live/source_live/show.ex:107
 #, elixir-autogen, elixir-format
 msgid "Could not queue this request. Check the source status and current run."
 msgstr ""
@@ -820,7 +824,7 @@ msgstr ""
 msgid "Could not replay this run. Check the archive, source configuration and pending work."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:45
+#: lib/singularity_web/live/source_live/show.ex:53
 #, elixir-autogen, elixir-format
 msgid "Could not update this source."
 msgstr ""
@@ -830,6 +834,7 @@ msgstr ""
 msgid "Discard the unfinished checkpoint and fetch the source again from the first page?"
 msgstr ""
 
+#: lib/singularity_web/live/source_live/download.ex:124
 #: lib/singularity_web/live/source_live/sync.ex:144
 #, elixir-autogen, elixir-format
 msgid "Downloaded"
@@ -845,7 +850,7 @@ msgstr ""
 msgid "Entries"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:155
+#: lib/singularity_web/live/source_live/show.ex:190
 #, elixir-autogen, elixir-format
 msgid "Feed host"
 msgstr ""
@@ -905,7 +910,8 @@ msgstr ""
 msgid "Parse this archive again and apply any changes? Items absent from the archive will be kept."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:130
+#: lib/singularity_web/live/source_live/download.ex:44
+#: lib/singularity_web/live/source_live/show.ex:165
 #: lib/singularity_web/live/source_live/sync.ex:25
 #: lib/singularity_web/live/source_live/sync.ex:39
 #: lib/singularity_web/live/source_live/sync.ex:108
@@ -954,12 +960,12 @@ msgstr ""
 msgid "Restart from first page"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:88
+#: lib/singularity_web/live/source_live/show.ex:117
 #, elixir-autogen, elixir-format
 msgid "Restart queued"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:134
+#: lib/singularity_web/live/source_live/show.ex:169
 #, elixir-autogen, elixir-format
 msgid "Resume collection"
 msgstr ""
@@ -1209,7 +1215,7 @@ msgstr ""
 msgid "Allow tens of gigabytes for each download and additional space for the database, search indexes and rollback copy."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:133
+#: lib/singularity_web/live/source_live/index.ex:145
 #, elixir-autogen, elixir-format
 msgid "Delete the Wikipedia source and its run history? Downloaded snapshots remain available."
 msgstr ""
@@ -1224,12 +1230,12 @@ msgstr ""
 msgid "English Wikipedia"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/index.ex:72
+#: lib/singularity_web/live/source_live/index.ex:77
 #, elixir-autogen, elixir-format
 msgid "Monthly"
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:162
+#: lib/singularity_web/live/source_live/show.ex:197
 #, elixir-autogen, elixir-format
 msgid "Monthly on day 2 at 02:00 Shanghai time"
 msgstr ""
@@ -1249,7 +1255,7 @@ msgstr ""
 msgid "One source manages the full English Wikipedia snapshot. Updates run on the second day of each month at 02:00 Shanghai time."
 msgstr ""
 
-#: lib/singularity_web/live/source_live/show.ex:178
+#: lib/singularity_web/live/source_live/show.ex:213
 #, elixir-autogen, elixir-format
 msgid "Read English Wikipedia and manage snapshots"
 msgstr ""
@@ -1257,4 +1263,127 @@ msgstr ""
 #: lib/singularity_web/live/source_live/form.ex:510
 #, elixir-autogen, elixir-format
 msgid "View snapshot status"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:92
+#, elixir-autogen, elixir-format
+msgid "%{completed} of %{total}"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:100
+#, elixir-autogen, elixir-format
+msgid "%{rate}/s"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:74
+#, elixir-autogen, elixir-format
+msgid "%{received} of %{total}"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:142
+#, elixir-autogen, elixir-format
+msgid "%{value} B"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:134
+#, elixir-autogen, elixir-format
+msgid "%{value} GiB"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:140
+#, elixir-autogen, elixir-format
+msgid "%{value} KiB"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:137
+#, elixir-autogen, elixir-format
+msgid "%{value} MiB"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:63
+#, elixir-autogen, elixir-format
+msgid "Cancel download"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:57
+#, elixir-autogen, elixir-format
+msgid "Cancel this download and discard its partial file? Published snapshots will stay available."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:55
+#: lib/singularity_web/live/source_live/download.ex:122
+#, elixir-autogen, elixir-format
+msgid "Cancelling…"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:112
+#, elixir-autogen, elixir-format
+msgid "Check the latest run for the import status."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:90
+#, elixir-autogen, elixir-format
+msgid "Completed parts"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/show.ex:73
+#, elixir-autogen, elixir-format
+msgid "Could not change the download. Check its current status."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/index.ex:28
+#, elixir-autogen, elixir-format
+msgid "Could not queue collection."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:118
+#, elixir-autogen, elixir-format
+msgid "Downloading"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:109
+#, elixir-autogen, elixir-format
+msgid "Enable this source to resume the download."
+msgstr ""
+
+#: lib/singularity_web/live/source_live/index.ex:107
+#, elixir-autogen, elixir-format
+msgid "Manage download"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:35
+#, elixir-autogen, elixir-format
+msgid "Pause"
+msgstr ""
+
+#: lib/singularity_web/components/run_components.ex:15
+#: lib/singularity_web/live/source_live/download.ex:120
+#, elixir-autogen, elixir-format
+msgid "Paused"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:33
+#, elixir-autogen, elixir-format
+msgid "Pausing…"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:46
+#, elixir-autogen, elixir-format
+msgid "Resume"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:18
+#: lib/singularity_web/live/source_live/download.ex:86
+#, elixir-autogen, elixir-format
+msgid "Snapshot download"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:98
+#, elixir-autogen, elixir-format
+msgid "Speed"
+msgstr ""
+
+#: lib/singularity_web/live/source_live/download.ex:102
+#, elixir-autogen, elixir-format
+msgid "Time remaining"
 msgstr ""

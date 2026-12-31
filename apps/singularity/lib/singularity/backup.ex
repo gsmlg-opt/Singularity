@@ -219,6 +219,11 @@ defmodule Singularity.Backup do
     end
 
     rows("""
+    UPDATE sources SET download = NULL WHERE kind = 'wikipedia'
+      AND download->>'state' IN ('queued','downloading','cancelling')
+    """)
+
+    rows("""
     UPDATE fetch_runs SET status = 'failed', error = 'Interrupted before backup',
                           finished_at = timezone('utc', now())
     WHERE status = 'running'
